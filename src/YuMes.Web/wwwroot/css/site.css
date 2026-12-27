@@ -1191,3 +1191,54 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 }
 .btn[data-action-button] > .save-spinner { flex: 0 0 auto; }
 .btn[data-action-button] > .save-spinner[hidden] { display: none; }
+
+.coming-soon-page {
+    max-width: 720px;
+    padding: clamp(20px, 4vw, 36px);
+}
+
+.coming-soon-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.coming-soon-badge {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 10px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.coming-soon-page h1 {
+    margin: 16px 0 6px;
+    font-size: 24px;
+}
+
+.coming-soon-description {
+    margin: 0;
+    color: var(--muted);
+}
+
+.coming-soon-capabilities {
+    margin: 24px 0;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+}
+
+.coming-soon-capabilities h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.coming-soon-capabilities ul {
+    margin: 8px 0 0;
+    padding-inline-start: 22px;
+    color: var(--muted);
+}
+
+.coming-soon-capabilities li + li {
+    margin-top: 6px;
+}

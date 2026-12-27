@@ -1,0 +1,22 @@
+@model YuMes.Web.ViewModels.Workspace.ComingSoonPage
+@{
+    ViewData["Title"] = Model.Title;
+}
+<section class="panel coming-soon-page" aria-labelledby="coming-soon-title">
+    <div class="coming-soon-heading">
+        <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", Model.Icon)</span>
+        <span class="coming-soon-badge">Coming soon</span>
+    </div>
+    <h1 id="coming-soon-title">@Model.Title</h1>
+    <p class="coming-soon-description">@Model.Description</p>
+    <div class="coming-soon-capabilities">
+        <h2>Planned capabilities</h2>
+        <ul>
+            @foreach (var capability in Model.PlannedCapabilities)
+            {
+                <li>@capability</li>
+            }
+        </ul>
+    </div>
+    <a class="btn" asp-controller="Home" asp-action="Index">Back to Overview</a>
+</section>
