@@ -13,22 +13,15 @@
             @if (ViewData["PlaygroundProject"] is YuMes.Domain.Entities.Project project &&
                 ViewData["CatalogAgentStatus"] is AgentStatus projectStatus)
             {
-                var nextStatus = projectStatus == AgentStatus.Active ? AgentStatus.Disabled : AgentStatus.Active;
-                var actionLabel = nextStatus == AgentStatus.Active ? "Enable" : "Disable";
+                var action = projectStatus == AgentStatus.Active ? "Disable" : "Enable";
                 <p>@project.Name · <span class="studio-pill" data-status="@projectStatus">@(projectStatus == AgentStatus.Active ? "Enabled" : "Disabled")</span></p>
-                <form class="studio-form" asp-controller="Agents" asp-action="SetCatalogAvailability"
-                      asp-route-id="@Model.Id" method="post">
-                    <input type="hidden" name="projectId" value="@project.Id" />
-                    <input type="hidden" name="status" value="@nextStatus" />
-                    <label>Type @Model.Name to confirm
-                        <input name="confirmationName" required autocomplete="off" />
-                    </label>
-                    <div class="mcp-management-actions">
-                        <button type="submit" class="btn @(nextStatus == AgentStatus.Active ? "outline-primary" : "outline-danger")">
-                            @actionLabel agent
-                        </button>
-                    </div>
-                </form>
+                <div class="mcp-management-actions">
+                    <a class="btn @(projectStatus == AgentStatus.Active ? "outline-danger" : "outline-primary")"
+                       asp-controller="Agents" asp-action="@action" asp-route-id="@Model.Id"
+                       asp-route-projectId="@project.Id" data-agent-dialog-link aria-controls="agent-profile-dialog">
+                        @action agent
+                    </a>
+                </div>
             }
             else
             {
