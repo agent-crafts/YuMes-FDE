@@ -29,6 +29,14 @@
         button.addEventListener('click', () => button.closest('dialog')?.close());
     });
 
+    document.addEventListener('input', event => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || !input.matches('[data-expected-name]') ||
+            input.closest('#agent-profile-dialog')) return;
+        input.setCustomValidity(input.value && input.value !== input.dataset.expectedName
+            ? 'The name must match the current name exactly.' : '');
+    });
+
     const assignModal = document.getElementById('agent-assign-tools');
     if (assignModal) {
         const form = assignModal.querySelector('form');

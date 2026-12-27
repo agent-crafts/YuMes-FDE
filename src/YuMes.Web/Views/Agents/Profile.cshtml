@@ -181,14 +181,24 @@
                             <form class="studio-form" asp-action="SetToolStatus" asp-route-id="@Model.Id" asp-route-projectId="@Model.ProjectId" asp-route-toolId="@tool.Id" method="post" data-agent-save>
                                 <input type="hidden" name="operation" value="@operation" />
                                 <partial name="_ModalHeading" model='new ModalModel($"status-agent-tool-title-{tool.Id}", $"{operation} {tool.DisplayName}?", "check")' />
-                                <p>This changes tool availability only for this agent in @Model.ProjectName. Other agents and projects are unaffected. Existing assignments and permissions are retained.</p>
+                                <div class="@(operation == "Enable" ? "studio-enable-message" : "studio-delete-message")">
+                                    <p>@(operation == "Enable"
+                                        ? "Enable this tool for the agent in this project."
+                                        : "Disable this tool for the agent in this project.") Other agents and projects are unaffected.</p>
+                                    <dl class="studio-metadata studio-confirmation-details">
+                                        <div><dt>Tool</dt><dd>@tool.DisplayName</dd></div>
+                                        <div><dt>Agent</dt><dd>@Model.Name</dd></div>
+                                        <div><dt>Project</dt><dd>@Model.ProjectName</dd></div>
+                                    </dl>
+                                </div>
                                 <div class="studio-field studio-confirmation-field">
                                     <label for="status-agent-tool-name-@tool.Id">Type the tool’s exact name to confirm</label>
-                                    <input id="status-agent-tool-name-@tool.Id" name="confirmationName" required maxlength="100" autocomplete="off" spellcheck="false" autofocus />
+                                    <input id="status-agent-tool-name-@tool.Id" name="confirmationName" required maxlength="100" autocomplete="off" spellcheck="false"
+                                           data-expected-name="@tool.DisplayName" autofocus />
                                 </div>
                                 <modal-footer>
                                     <button type="button" class="btn" data-agent-tool-remove-close>Cancel</button>
-                                    <partial name="_ActionButton" model='(ActionButtonModel.Confirm(operation) with { Variant = operation == "Enable" ? "primary" : "studio-danger" })' />
+                                    <partial name="_ActionButton" model='(ActionButtonModel.Confirm($"Confirm {operation.ToLowerInvariant()}") with { Variant = operation == "Enable" ? "primary" : "studio-danger" })' />
                                 </modal-footer>
                             </form>
                         </shared-modal>
