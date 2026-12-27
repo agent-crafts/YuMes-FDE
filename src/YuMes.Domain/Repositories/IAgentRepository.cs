@@ -12,8 +12,8 @@ public interface IAgentRepository : IGenericRepository<Agent>
     Task<bool> ArchiveActiveVersionAsync(AgentVersion? previous, CancellationToken token);
 }
 
-/// <summary>Catalog identity with availability projected for the current project (disabled when unassigned).</summary>
-public sealed record AgentSummary(Guid Id, string Name, string DisciplineName, AgentStatus Status, int? ActiveVersionNumber, string? ActiveModel, string? Description = null);
+/// <summary>Global catalog identity and published catalog version.</summary>
+public sealed record AgentSummary(Guid Id, string Name, string DisciplineName, int? ActiveVersionNumber, string? ActiveModel, string? Description = null);
 
 public enum AgentSaveResult { Saved, NotFound, DuplicateName, Conflict, InvalidTransition, ConfirmationMismatch, InvalidDiscipline }
 public sealed record ProjectAgentSummary(Guid Id, string Name, string DisciplineName, AgentStatus Status, int? ActiveVersionNumber, int ActiveToolCount, string? ActiveModel = null);

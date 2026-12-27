@@ -140,7 +140,7 @@ public class GetAgentListingTests
     }
 
     private static AgentSummary Summary() =>
-        new(Guid.NewGuid(), "Catalog agent", "Engineering", AgentStatus.Active, 1, "model");
+        new(Guid.NewGuid(), "Catalog agent", "Engineering", 1, "model");
 
     private sealed class ListingContext(Guid? userId, Guid? projectId) : IApplicationContext
     {

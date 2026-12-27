@@ -30,7 +30,9 @@ public sealed class GetToolProfileHandler(
 {
     public async ValueTask<ToolProfilePage?> Handle(GetToolProfileQuery query, CancellationToken token)
     {
-        var project = await sender.Send(new GetManageableProjectQuery(query.ProjectId), token);
+        var project = query.IsOwner && !query.ProjectId.HasValue
+            ? null
+            : await sender.Send(new GetManageableProjectQuery(query.ProjectId), token);
 
         if (project is null && (query.ProjectId.HasValue || !query.IsOwner))
         {
@@ -62,14 +64,13 @@ public sealed class GetToolProfileHandler(
             includeSchema: true, includeAssignments: query.IsOwner);
         IReadOnlyList<AgentSummary> profileAgents;
 
-        if (query.IsOwner)
+        if (project is null)
         {
             profileAgents = await agents.ListAsync(token);
-
         }
         else
         {
-            var registered = await projectAgents.ListStatusesAsync(project!.Id, token);
+            var registered = await projectAgents.ListStatusesAsync(project.Id, token);
             var assignedIds = tool.Permissions.Select(p => p.AgentId).ToHashSet();
             var scoped = (await agents.ListForProjectAsync(project.Id, token))
                 .Where(agent => registered.ContainsKey(agent.Id) && assignedIds.Contains(agent.Id))
@@ -79,7 +80,6 @@ public sealed class GetToolProfileHandler(
                     agent.Id,
                     agent.Name,
                     agent.DisciplineName,
-                    agent.Status,
                     agent.ActiveVersionNumber,
                     agent.ActiveModel))
                 .ToArray();

@@ -77,7 +77,7 @@
                     <section class="panel studio-profile-panel studio-roster" aria-labelledby="agents-heading">
                         <div class="studio-profile-panel-heading">
                             <div class="studio-profile-heading-copy"><h2 id="agents-heading">Agents</h2>
-                                <p class="studio-profile-description">@(owner ? "Agents assigned to this tool." : "Assigned agents registered in this project.")</p>
+                                <p class="studio-profile-description">@(project is null ? "Agents assigned to this tool." : "Assigned agents registered in this project.")</p>
                             </div>
 
                         </div>
@@ -98,7 +98,6 @@
                                                 <p class="studio-card-role">@agent.DisciplineName</p>
                                             </div>
                                         </div>
-                                        <span class="studio-pill" data-status="@agent.Status">@(agent.Status == AgentStatus.Active ? "Enabled" : "Disabled")</span>
                                         <div class="studio-card-footer">
                                             <div class="mcp-card-badges">
                                                 <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>

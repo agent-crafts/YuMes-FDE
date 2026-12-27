@@ -59,10 +59,6 @@ internal sealed class AgentRepository(YuMesDbContext context) : GenericRepositor
                     .Where(d => d.Id == a.DisciplineId)
                     .Select(d => d.Name)
                     .FirstOrDefault() ?? "Unavailable",
-                context.ProjectAgents
-                    .Where(p => p.ProjectId == context.CurrentProjectId && p.AgentId == a.Id)
-                    .Select(p => (AgentStatus?)p.Status)
-                    .FirstOrDefault() ?? AgentStatus.Disabled,
                 a.Versions
                     .Where(v => v.Status == AgentVersionStatus.Active)
                     .Select(v => (int?)v.VersionNumber)

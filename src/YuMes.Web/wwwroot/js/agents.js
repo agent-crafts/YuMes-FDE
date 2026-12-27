@@ -6,16 +6,12 @@
         const cards = document.querySelectorAll('#studio-card-grid [data-agent-discipline]');
         const rosterCount = document.querySelector('[data-agent-roster-count]');
         const filterCards = () => {
-            let active = 0;
-            let disabled = 0;
+            let visible = 0;
             for (const card of cards) {
                 card.hidden = disciplineFilter.value !== '' && card.dataset.agentDiscipline !== disciplineFilter.value;
-                if (!card.hidden) {
-                    if (card.dataset.agentStatus === 'Active') active++;
-                    else disabled++;
-                }
+                if (!card.hidden) visible++;
             }
-            rosterCount.textContent = `${active} enabled · ${disabled} disabled`;
+            rosterCount.textContent = `${visible} agents`;
         };
         disciplineFilter.addEventListener('change', filterCards);
         filterCards();

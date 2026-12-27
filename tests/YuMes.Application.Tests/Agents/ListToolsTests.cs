@@ -33,7 +33,7 @@ public class ListToolsTests
         var tool = Tool.Create("list_engineering_agents", "List agents", "Description", ToolType.Native, """{"type":"object"}""");
         var agents = new AgentRepository();
         var handler = new GetToolProfileHandler(
-            TestProxy<Mediator.ISender>.Create((method, args) => new ValueTask<Project?>((Project?)null)),
+            TestProxy<Mediator.ISender>.Create((method, args) => throw new InvalidOperationException("Catalog profiles must not resolve project scope.")),
             new Repository(tool),
             agents,
             null!,
@@ -88,6 +88,74 @@ public class ListToolsTests
         Assert.Null(typeof(ToolSummary).GetProperty("Status"));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Project_tool_profile_only_lists_registered_assigned_agents(bool isOwner)
+    {
+        var project = Project.Create("Project");
+        var tool = Tool.Create("test", "Test", "Description", ToolType.Native);
+        var assigned = Guid.NewGuid();
+        var unregistered = Guid.NewGuid();
+        var unassigned = Guid.NewGuid();
+        tool.GrantPermission(assigned);
+        tool.GrantPermission(unregistered);
+
+        var sender = TestProxy<Mediator.ISender>.Create((method, args) =>
+        {
+            var query = Assert.IsType<YuMes.Application.Projects.Queries.GetManageableProjectQuery>(args![0]);
+            Assert.Equal(project.Id, query.ProjectId);
+            return new ValueTask<Project?>(project);
+        });
+        var agents = TestProxy<IAgentRepository>.Create((method, args) =>
+        {
+            Assert.Equal(nameof(IAgentRepository.ListForProjectAsync), method.Name);
+            Assert.Equal(project.Id, args![0]);
+            IReadOnlyList<ProjectAgentSummary> summaries =
+            [
+                new(assigned, "Assigned", "Engineering", AgentStatus.Active, 1, 1),
+                new(unregistered, "Unregistered", "Engineering", AgentStatus.Disabled, null, 0),
+                new(unassigned, "Unassigned", "Engineering", AgentStatus.Active, 1, 0)
+            ];
+            return Task.FromResult(summaries);
+        });
+        var projectAgents = TestProxy<IProjectAgentRepository>.Create((method, args) =>
+        {
+            Assert.Equal(nameof(IProjectAgentRepository.ListStatusesAsync), method.Name);
+            Assert.Equal(project.Id, args![0]);
+            IReadOnlyDictionary<Guid, AgentStatus> registered = new Dictionary<Guid, AgentStatus>
+            {
+                [assigned] = AgentStatus.Active,
+                [unassigned] = AgentStatus.Active
+            };
+            return Task.FromResult(registered);
+        });
+
+        var handler = new GetToolProfileHandler(sender, new Repository(tool), agents, null!, null!, projectAgents);
+        var result = await handler.Handle(new(tool.Id, project.Id, isOwner), default);
+        Assert.NotNull(result);
+        Assert.Equal(project.Id, result.Project!.Id);
+        Assert.Equal(assigned, Assert.Single(result.Profile.AvailableAgents).Id);
+        Assert.Equal(assigned, Assert.Single(result.Profile.Tool.AssignedAgentIds));
+        Assert.Equal(1, result.Profile.Tool.AssignedAgentCount);
+    }
+
+    [Fact]
+    public async Task Owner_catalog_does_not_resolve_ambient_project()
+    {
+        var sender = TestProxy<Mediator.ISender>.Create((method, args) =>
+        {
+            var query = Assert.IsType<ListToolsQuery>(args![0]);
+            Assert.Null(query.ProjectId);
+            Assert.True(query.IncludeAssignments);
+            return new ValueTask<ToolCatalogResult>(new ToolCatalogResult(query.Type, [], [], null));
+        });
+        var handler = new GetToolCatalogPageHandler(sender);
+        var result = await handler.Handle(new(ToolType.Native, null, null, true), default);
+        Assert.NotNull(result);
+        Assert.Null(result.Project);
+    }
+
     private sealed class ServerRepository(IReadOnlyList<McpServer> servers) : IMcpServerRepository
     {
         public int ListCalls { get; private set; }
@@ -117,7 +185,7 @@ public class ListToolsTests
 
     private sealed class AgentRepository : IAgentRepository
     {
-        public AgentSummary Summary { get; } = new(Guid.NewGuid(), "Engineer", "Engineering", AgentStatus.Active, null, null);
+        public AgentSummary Summary { get; } = new(Guid.NewGuid(), "Engineer", "Engineering", null, null);
         public int ListCalls { get; private set; }
         public Task<IReadOnlyList<AgentSummary>> ListAsync(CancellationToken token)
         {
