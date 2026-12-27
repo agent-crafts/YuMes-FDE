@@ -1,3 +1,5 @@
+using YuMes.Application.ProjectAgents.Queries;
+using YuMes.Application.ProjectAgents.Commands;
 using Mediator;
 using YuMes.Application.Disciplines.Queries;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -11,7 +13,6 @@ using YuMes.Application.Conversations.Enums;
 using YuMes.Application.Conversations.Queries;
 using YuMes.Application.Tools.Commands;
 using YuMes.Application.Agents.Queries;
-using YuMes.Application.ProjectAgents.Commands;
 using YuMes.Application.ProjectAgentTools.Commands;
 using YuMes.Application.Projects.Queries;
 using YuMes.Domain.Entities;
@@ -77,7 +78,14 @@ public sealed class AgentsController(
 
         if (!profile.ProjectVersions)
         {
-            ViewData["PlaygroundProject"] = await sender.Send(new GetManageableProjectQuery(), token);
+            var selectedProject = await sender.Send(new GetManageableProjectQuery(), token);
+            ViewData["PlaygroundProject"] = selectedProject;
+            if (selectedProject is not null)
+            {
+                var agents = await sender.Send(new ListProjectAgentsQuery(selectedProject.Id), token);
+                ViewData["CatalogAgentStatus"] = agents?.FirstOrDefault(agent => agent.Id == id)?.Status
+                    ?? AgentStatus.Disabled;
+            }
         }
 
         ViewData["ProjectVersions"] = profile.ProjectVersions;
@@ -89,6 +97,35 @@ public sealed class AgentsController(
         }
 
         return View("Profile", profile.Agent);
+    }
+
+    [HttpPost("{id:guid}/availability")]
+    public async Task<IActionResult> SetCatalogAvailability(
+        [FromRoute] Guid id, [FromForm] Guid projectId, [FromForm] AgentStatus? status,
+        [FromForm] string? confirmationName, CancellationToken token)
+    {
+        if (!ModelState.IsValid || status is null || !Enum.IsDefined(status.Value))
+        {
+            return BadRequest();
+        }
+
+        var selectedProject = await sender.Send(new GetManageableProjectQuery(), token);
+        if (selectedProject?.Id != projectId)
+        {
+            return NotFound();
+        }
+
+        var result = await sender.Send(
+            new SetProjectAgentStatusCommand(projectId, id, status.Value, confirmationName), token);
+        TempData["AgentNoticeError"] = result != AgentSaveResult.Saved;
+        TempData["AgentNotice"] = result switch
+        {
+            AgentSaveResult.Saved => "Agent availability updated for this project.",
+            AgentSaveResult.ConfirmationMismatch => "The agent name must match exactly.",
+            AgentSaveResult.InvalidTransition => "Configure an active catalog version before enabling.",
+            _ => "Availability could not be updated. Reload and try again."
+        };
+        return RedirectToAction(nameof(Profile), new { id });
     }
 
     [HttpPost("/projects/{projectId:guid}/agents/{id:guid}/tools/{toolId:guid}/status")]
