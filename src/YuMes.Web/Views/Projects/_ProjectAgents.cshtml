@@ -3,7 +3,7 @@
 @{
     var projectId = (Guid)ViewData["ProjectProfileId"]!;
     var candidates = (ViewData["ProjectAgentCandidates"] as IReadOnlyList<YuMes.Domain.Repositories.ProjectAgentSummary> ?? [])
-        .OrderBy(agent => agent.Name).ToArray();
+        .Where(agent => agent.Status != AgentStatus.Active).ToArray();
 }
 <section class="panel studio-profile-panel project-integration-roster" aria-labelledby="project-agents-heading">
     <div class="studio-profile-panel-heading">
@@ -15,31 +15,27 @@
     <dialog class="studio-profile-dialog" id="project-add-agents" aria-labelledby="project-add-agents-title">
         <form class="studio-form" asp-controller="Projects" asp-action="EnableAgents" asp-route-id="@projectId" method="post">
             <div class="studio-dialog-heading"><h2 id="project-add-agents-title">Add agents from catalog</h2></div>
-            <p>Availability is shown for this project. Select disabled agents to enable them. Existing project versions are preserved.</p>
+            <p>Select agents to enable in this project. Existing project versions are preserved.</p>
             @if (candidates.Length == 0)
             {
-                <p>No catalog agents available.</p>
+                <p>No additional agents available.</p>
             }
             else
             {
                 <fieldset class="studio-fieldset">
-                    <legend>Agent catalog</legend>
+                    <legend>Available agents</legend>
                     @foreach (var agent in candidates)
                     {
                         <label class="tool-permission-option">
-                            <input type="checkbox" name="agentIds" value="@agent.Id"
-                                   disabled="@(agent.Status == AgentStatus.Active)" />
+                            <input type="checkbox" name="agentIds" value="@agent.Id" />
                             <span>@agent.Name · @agent.DisciplineName</span>
-                            <span class="studio-pill" data-status="@agent.Status">
-                                @(agent.Status == AgentStatus.Active ? "Enabled" : "Disabled")
-                            </span>
                         </label>
                     }
                 </fieldset>
             }
             <div class="studio-footer">
                 <button type="button" class="btn" data-close-project-dialog>Cancel</button>
-                <button type="submit" class="btn primary" disabled="@(!candidates.Any(agent => agent.Status != AgentStatus.Active))">Enable selected</button>
+                <button type="submit" class="btn primary" disabled="@(candidates.Length == 0)">Enable selected</button>
             </div>
         </form>
     </dialog>
