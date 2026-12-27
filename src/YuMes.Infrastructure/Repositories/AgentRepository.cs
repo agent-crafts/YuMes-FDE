@@ -84,6 +84,9 @@ internal sealed class AgentRepository(YuMesDbContext context) : GenericRepositor
     public Task<Agent?> GetIdentityByIdAsync(Guid id, CancellationToken token = default) =>
         context.Agents.SingleOrDefaultAsync(a => a.Id == id, token);
 
+    public async Task<IReadOnlyList<Agent>> ListWithVersionsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token) =>
+        await context.Agents.Where(agent => ids.Contains(agent.Id)).Include(agent => agent.Versions).ToListAsync(token);
+
     public override Task<Agent?> GetByIdAsync(Guid id, CancellationToken token = default) =>
         context.Agents.Include(a => a.Versions).SingleOrDefaultAsync(a => a.Id == id, token);
 

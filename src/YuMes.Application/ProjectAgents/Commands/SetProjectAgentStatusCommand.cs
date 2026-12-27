@@ -79,7 +79,7 @@ public sealed class SetProjectAgentStatusHandler(
                     assignment.Enable();
                     if (initializeTools)
                     {
-                        await InitializeProjectAgentTools.EnableAsync(assignment, tools, projectAgentTools, ct);
+                        await InitializeProjectAgentTools.EnableAsync([assignment], tools, projectAgentTools, ct);
                     }
                 }
                 else

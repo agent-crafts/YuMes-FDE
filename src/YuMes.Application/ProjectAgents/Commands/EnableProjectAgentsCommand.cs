@@ -33,16 +33,20 @@ public sealed class EnableProjectAgentsHandler(
                 return AgentSaveResult.NotFound;
             }
 
-            var selections = new List<(ProjectAgent? Assignment, Agent Agent, AgentVersion? Source)>();
-            foreach (var id in command.AgentIds.Distinct())
+            var agentIds = command.AgentIds.Distinct().ToArray();
+            var agentsById = (await agents.ListWithVersionsAsync(agentIds, ct)).ToDictionary(agent => agent.Id);
+            if (agentsById.Count != agentIds.Length || agentsById.Values.Any(agent => !agent.IsActive))
             {
-                var agent = await agents.GetByIdAsync(id, ct);
-                if (agent is null || !agent.IsActive)
-                {
-                    return AgentSaveResult.NotFound;
-                }
+                return AgentSaveResult.NotFound;
+            }
 
-                var assignment = await assignments.GetTrackedAsync(command.ProjectId, id, ct);
+            var assignmentsByAgent = (await assignments.ListTrackedForAgentsAsync(command.ProjectId, agentIds, ct))
+                .ToDictionary(assignment => assignment.AgentId);
+            var selections = new List<(ProjectAgent? Assignment, Agent Agent, AgentVersion? Source)>();
+            foreach (var id in agentIds)
+            {
+                var agent = agentsById[id];
+                var assignment = assignmentsByAgent.GetValueOrDefault(id);
                 var source = agent.Versions.SingleOrDefault(version => version.Status == AgentVersionStatus.Active);
                 if ((assignment is null || assignment.Versions.Count == 0) &&
                     (source is null || !source.HasConfiguredModel))
@@ -53,6 +57,7 @@ public sealed class EnableProjectAgentsHandler(
                 selections.Add((assignment, agent, source));
             }
 
+            var agentsToInitialize = new List<ProjectAgent>();
             foreach (var (existing, agent, source) in selections)
             {
                 var assignment = existing ?? ProjectAgent.Create(command.ProjectId, agent.Id);
@@ -61,18 +66,16 @@ public sealed class EnableProjectAgentsHandler(
                     assignments.Add(assignment);
                 }
 
-                var initializeTools = assignment.Versions.Count == 0;
-                if (initializeTools)
+                if (assignment.Versions.Count == 0)
                 {
                     assignment.InitializeVersion(source!);
+                    agentsToInitialize.Add(assignment);
                 }
 
                 assignment.Enable();
-                if (initializeTools)
-                {
-                    await InitializeProjectAgentTools.EnableAsync(assignment, tools, projectAgentTools, ct);
-                }
             }
+
+            await InitializeProjectAgentTools.EnableAsync(agentsToInitialize, tools, projectAgentTools, ct);
 
             return AgentSaveResult.Saved;
         }, AgentSaveResult.Saved, _ => AgentSaveResult.Conflict, token);

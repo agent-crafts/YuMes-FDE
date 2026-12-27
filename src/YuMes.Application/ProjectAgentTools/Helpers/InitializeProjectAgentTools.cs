@@ -6,19 +6,33 @@ namespace YuMes.Application.ProjectAgentTools.Helpers;
 internal static class InitializeProjectAgentTools
 {
     internal static async Task EnableAsync(
-        ProjectAgent agent, IToolRepository tools, IProjectAgentToolRepository assignments, CancellationToken token)
+        IReadOnlyCollection<ProjectAgent> agents,
+        IToolRepository tools,
+        IProjectAgentToolRepository assignments,
+        CancellationToken token)
     {
-        var catalog = await tools.ListAsync(token);
-        foreach (var tool in catalog.Where(tool => tool.IsActive && tool.IsAllowed(agent.AgentId)))
+        if (agents.Count == 0)
         {
-            var assignment = await assignments.GetTrackedAsync(agent.Id, tool.Id, token);
-            if (assignment is null)
-            {
-                assignment = ProjectAgentTool.Create(agent.Id, tool.Id);
-                assignments.Add(assignment);
-            }
+            return;
+        }
 
-            assignment.Enable();
+        var catalog = await tools.ListAsync(token);
+        var agentIds = agents.Select(agent => agent.Id).ToArray();
+        var existing = (await assignments.ListTrackedForAgentsAsync(agentIds, token))
+            .ToDictionary(assignment => (assignment.ProjectAgentId, assignment.ToolId));
+
+        foreach (var agent in agents)
+        {
+            foreach (var tool in catalog.Where(tool => tool.IsActive && tool.IsAllowed(agent.AgentId)))
+            {
+                if (!existing.TryGetValue((agent.Id, tool.Id), out var assignment))
+                {
+                    assignment = ProjectAgentTool.Create(agent.Id, tool.Id);
+                    assignments.Add(assignment);
+                }
+
+                assignment.Enable();
+            }
         }
     }
 }

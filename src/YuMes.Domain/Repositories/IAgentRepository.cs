@@ -5,6 +5,7 @@ namespace YuMes.Domain.Repositories;
 
 public interface IAgentRepository : IGenericRepository<Agent>
 {
+    Task<IReadOnlyList<Agent>> ListWithVersionsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token);
     Task<Agent?> GetIdentityByIdAsync(Guid id, CancellationToken token = default) => throw new NotSupportedException();
     Task<IReadOnlyList<ProjectAgentSummary>> ListForProjectAsync(Guid projectId, CancellationToken token) => throw new NotSupportedException();
     Task<IReadOnlyList<AgentSummary>> ListAsync(CancellationToken token);

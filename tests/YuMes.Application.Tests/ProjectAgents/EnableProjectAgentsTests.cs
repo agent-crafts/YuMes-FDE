@@ -39,12 +39,16 @@ public sealed class EnableProjectAgentsTests
         agent.Activate(version);
         var users = TestProxy<IUserRepository>.Create((_, _) => Task.FromResult<User?>(owner));
         var projects = TestProxy<IProjectRepository>.Create((_, _) => Task.FromResult<Project?>(project));
-        var agents = TestProxy<IAgentRepository>.Create((_, _) => Task.FromResult<Agent?>(agent));
+        var agents = TestProxy<IAgentRepository>.Create((method, _) =>
+        {
+            Assert.Equal(nameof(IAgentRepository.ListWithVersionsAsync), method.Name);
+            return Task.FromResult<IReadOnlyList<Agent>>([agent]);
+        });
         ProjectAgent? added = null;
         var assignments = TestProxy<IProjectAgentRepository>.Create((method, args) =>
         {
-            if (method.Name == nameof(IProjectAgentRepository.GetTrackedAsync))
-                return Task.FromResult<ProjectAgent?>(null);
+            if (method.Name == nameof(IProjectAgentRepository.ListTrackedForAgentsAsync))
+                return Task.FromResult<IReadOnlyList<ProjectAgent>>([]);
             if (method.Name == nameof(IProjectAgentRepository.Add))
             {
                 added = (ProjectAgent)args![0]!;
@@ -64,8 +68,8 @@ public sealed class EnableProjectAgentsTests
         ProjectAgentTool? addedTool = null;
         var toolAssignments = TestProxy<IProjectAgentToolRepository>.Create((method, args) =>
         {
-            if (method.Name == nameof(IProjectAgentToolRepository.GetTrackedAsync))
-                return Task.FromResult<ProjectAgentTool?>(null);
+            if (method.Name == nameof(IProjectAgentToolRepository.ListTrackedForAgentsAsync))
+                return Task.FromResult<IReadOnlyList<ProjectAgentTool>>([]);
             if (method.Name == nameof(IProjectAgentToolRepository.Add))
             {
                 addedTool = (ProjectAgentTool)args![0]!;
@@ -91,6 +95,74 @@ public sealed class EnableProjectAgentsTests
     }
 
     [Fact]
+    public async Task Multiple_agents_load_catalog_and_assignments_once()
+    {
+        var owner = User.CreateOwner("owner", "owner@example.com");
+        var project = Project.Create("Project");
+        var first = Agent.Create("First", null, Guid.NewGuid());
+        var second = Agent.Create("Second", null, Guid.NewGuid());
+        first.Activate(first.AddDraft("Instructions", "model", 0.2m));
+        second.Activate(second.AddDraft("Instructions", "model", 0.2m));
+        var tool = Tool.Create("test_tool", "Test tool", "Description", ToolType.Native);
+        tool.GrantPermission(first.Id);
+        tool.GrantPermission(second.Id);
+
+        var users = TestProxy<IUserRepository>.Create((_, _) => Task.FromResult<User?>(owner));
+        var projects = TestProxy<IProjectRepository>.Create((_, _) => Task.FromResult<Project?>(project));
+        var agents = TestProxy<IAgentRepository>.Create((method, _) =>
+        {
+            Assert.Equal(nameof(IAgentRepository.ListWithVersionsAsync), method.Name);
+            return Task.FromResult<IReadOnlyList<Agent>>([first, second]);
+        });
+        var assignments = TestProxy<IProjectAgentRepository>.Create((method, _) =>
+        {
+            if (method.Name == nameof(IProjectAgentRepository.ListTrackedForAgentsAsync))
+                return Task.FromResult<IReadOnlyList<ProjectAgent>>([]);
+            if (method.Name == nameof(IProjectAgentRepository.Add))
+                return null;
+            throw new NotSupportedException(method.Name);
+        });
+        var catalogReads = 0;
+        var tools = TestProxy<IToolRepository>.Create((method, _) =>
+        {
+            Assert.Equal(nameof(IToolRepository.ListAsync), method.Name);
+            catalogReads++;
+            return Task.FromResult<IReadOnlyList<Tool>>([tool]);
+        });
+        var assignmentReads = 0;
+        var addedTools = new List<ProjectAgentTool>();
+        var toolAssignments = TestProxy<IProjectAgentToolRepository>.Create((method, args) =>
+        {
+            if (method.Name == nameof(IProjectAgentToolRepository.ListTrackedForAgentsAsync))
+            {
+                assignmentReads++;
+                Assert.Equal(2, ((Guid[])args![0]!).Length);
+                return Task.FromResult<IReadOnlyList<ProjectAgentTool>>([]);
+            }
+            if (method.Name == nameof(IProjectAgentToolRepository.Add))
+            {
+                addedTools.Add((ProjectAgentTool)args![0]!);
+                return null;
+            }
+            throw new NotSupportedException(method.Name);
+        });
+
+        var handler = new EnableProjectAgentsHandler(
+            new ProjectManagementAccess(new Context(owner.Id), projects, users),
+            agents, assignments, tools, toolAssignments, new Work());
+        Assert.Equal(AgentSaveResult.Saved,
+            await handler.Handle(new(project.Id, [first.Id, second.Id]), default));
+        Assert.Equal(1, catalogReads);
+        Assert.Equal(1, assignmentReads);
+        Assert.Equal(2, addedTools.Count);
+        Assert.All(addedTools, assignment =>
+        {
+            Assert.Equal(tool.Id, assignment.ToolId);
+            Assert.Equal(ToolStatus.Active, assignment.Status);
+        });
+    }
+
+    [Fact]
     public async Task Reenabling_preserves_existing_tool_settings()
     {
         var owner = User.CreateOwner("owner", "owner@example.com");
@@ -103,8 +175,16 @@ public sealed class EnableProjectAgentsTests
 
         var users = TestProxy<IUserRepository>.Create((_, _) => Task.FromResult<User?>(owner));
         var projects = TestProxy<IProjectRepository>.Create((_, _) => Task.FromResult<Project?>(project));
-        var agents = TestProxy<IAgentRepository>.Create((_, _) => Task.FromResult<Agent?>(agent));
-        var assignments = TestProxy<IProjectAgentRepository>.Create((_, _) => Task.FromResult<ProjectAgent?>(assignment));
+        var agents = TestProxy<IAgentRepository>.Create((method, _) =>
+        {
+            Assert.Equal(nameof(IAgentRepository.ListWithVersionsAsync), method.Name);
+            return Task.FromResult<IReadOnlyList<Agent>>([agent]);
+        });
+        var assignments = TestProxy<IProjectAgentRepository>.Create((method, _) =>
+        {
+            Assert.Equal(nameof(IProjectAgentRepository.ListTrackedForAgentsAsync), method.Name);
+            return Task.FromResult<IReadOnlyList<ProjectAgent>>([assignment]);
+        });
         var handler = new EnableProjectAgentsHandler(
             new ProjectManagementAccess(new Context(owner.Id), projects, users),
             agents, assignments, null!, null!, new Work());
