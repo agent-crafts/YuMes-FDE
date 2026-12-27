@@ -9,7 +9,7 @@ description: Implement or modify YuMes application native tools, including provi
 
 Implement new application native tool providers using `IFunctionProvider` from `YuMes.Agentic.Tools`. Return the native tool metadata and handler through `GetDefinition()`. This contract does not grant tool access; authorization remains explicit.
 
-Use singular native tool provider names ending in `Tool`; each provider returns one definition. Keep application native tool implementations in `Tools/Native`, grouped by business capability (for example, `AgentManagement`). Authorize tools through persisted direct agent assignments in `agent_tools`, shared across tool categories. Agent roles do not grant tool access. Reuse existing application use cases; do not duplicate business logic in tool adapters.
+Use singular native tool provider names ending in `Tool`; each provider returns one definition. Keep application native tool implementations in `Tools/Native`, grouped by business capability (for example, `AgentManagement`). Authorize runtime tools for the authenticated user in an explicit active project. Require an enabled project agent, a global assignment in `agent_tools`, an enabled assignment in `project_agent_tools`, and the user's role in `tool_permissions`. Missing project-agent tool activation denies access. MCP tools also require an enabled project integration and valid credentials when applicable. Unscoped native definitions may provide metadata for registration but must not execute project-scoped operations. Reuse existing application use cases; do not duplicate business logic in tool adapters.
 
 ## Naming convention
 
