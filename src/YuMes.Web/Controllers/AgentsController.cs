@@ -32,10 +32,6 @@ public sealed class AgentsController(
 {
     private bool IsOwner => User.IsInRole(nameof(UserRole.Owner));
 
-    private async Task<Project?> GetScopeAsync(CancellationToken token) =>
-        await sender.Send(new GetManageableProjectQuery(null), token);
-
-
 
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken token)
@@ -192,21 +188,21 @@ public sealed class AgentsController(
     }
 
     [HttpGet("/projects/{projectId:guid}/agents/{id:guid}/playground")]
-    public async Task<IActionResult> Playground(Guid id, CancellationToken token, [FromRoute] Guid? projectId = null)
+    public async Task<IActionResult> Playground(Guid id, CancellationToken token, [FromRoute] Guid projectId)
     {
         Response.Headers.CacheControl = "no-store";
 
-        var selection = await sender.Send(new GetAgentPlaygroundQuery(id, ProjectId: projectId), token);
+        var selection = await sender.Send(new GetAgentPlaygroundQuery(id, projectId), token);
 
         return selection.Agent is null ? NotFound() : PartialView("_AgentPlayground", selection.Agent);
     }
 
     [HttpGet("/projects/{projectId:guid}/agents/{id:guid}/versions/{versionId:guid}/playground")]
-    public async Task<IActionResult> TestDraft(Guid id, Guid versionId, CancellationToken token, [FromRoute] Guid? projectId = null)
+    public async Task<IActionResult> TestDraft(Guid id, Guid versionId, CancellationToken token, [FromRoute] Guid projectId)
     {
         Response.Headers.CacheControl = "no-store";
 
-        var selection = await sender.Send(new GetAgentPlaygroundQuery(id, versionId, projectId), token);
+        var selection = await sender.Send(new GetAgentPlaygroundQuery(id, projectId, versionId), token);
         if (selection.Status != AgentSelectionStatus.Found)
         {
             return SelectionFailure(selection.Status);
@@ -218,7 +214,7 @@ public sealed class AgentsController(
 
     [HttpPost("/projects/{routeProjectId:guid}/agents/{id:guid}/playground", Name = "RunProjectAgentPlayground")]
     public async Task<IActionResult> RunPlayground([FromRoute] Guid id, [FromForm] string? prompt,
-        [FromForm] List<AgentConversationTurn> history, [FromForm] Guid? conversationVersion, [FromForm] Guid? projectId,
+        [FromForm] List<AgentConversationTurn> history, [FromForm] Guid? conversationVersion,
         [FromForm] Guid? selectedVersionId,
         CancellationToken token, [FromRoute] Guid routeProjectId)
     {
@@ -291,7 +287,6 @@ public sealed class AgentsController(
     [HttpPost("/projects/{routeProjectId:guid}/agents/{id:guid}/playground/conversations")]
     public async Task<IActionResult> StartPlaygroundConversation(
         Guid id,
-        [FromForm] Guid? projectId,
         CancellationToken token, [FromRoute] Guid routeProjectId)
     {
         Response.Headers.CacheControl = "no-store";
@@ -316,7 +311,6 @@ public sealed class AgentsController(
     public async Task<IActionResult> UpgradePlaygroundConversation(
         Guid id,
         Guid conversationId,
-        [FromForm] Guid? projectId,
         CancellationToken token, [FromRoute] Guid routeProjectId)
     {
         Response.Headers.CacheControl = "no-store";
@@ -390,7 +384,6 @@ public sealed class AgentsController(
         Guid id,
         Guid conversationId,
         [FromForm] string? prompt,
-        [FromForm] Guid? projectId,
         CancellationToken token, [FromRoute] Guid routeProjectId)
     {
         Response.Headers.CacheControl = "no-store";
@@ -793,11 +786,6 @@ public sealed class AgentsController(
         }
 
         ViewData["OpenAgentForm"] = form;
-
-        if (agent is null)
-        {
-            ViewData["AgentProject"] = await GetScopeAsync(token);
-        }
 
         return agent is null
             ? View("Index", await sender.Send(new ListAgentsQuery(), token))

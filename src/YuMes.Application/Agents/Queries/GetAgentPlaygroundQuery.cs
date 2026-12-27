@@ -2,24 +2,23 @@ using Mediator;
 using YuMes.Application.Agents.Enums;
 using YuMes.Application.ProjectAgents.Queries;
 using YuMes.Domain.Enums;
-using YuMes.Domain.Services;
 
 namespace YuMes.Application.Agents.Queries;
 
-public sealed record GetAgentPlaygroundQuery(Guid AgentId, Guid? VersionId = null, Guid? ProjectId = null)
+public sealed record GetAgentPlaygroundQuery(Guid AgentId, Guid ProjectId, Guid? VersionId = null)
     : IQuery<AgentPlaygroundSelection>;
 
 public sealed record AgentPlaygroundSelection(AgentSelectionStatus Status, AgentDetails? Agent = null);
 
-public sealed class GetAgentPlaygroundHandler(IApplicationContext context, ISender sender)
+public sealed class GetAgentPlaygroundHandler(ISender sender)
     : IQueryHandler<GetAgentPlaygroundQuery, AgentPlaygroundSelection>
 {
     public async ValueTask<AgentPlaygroundSelection> Handle(
         GetAgentPlaygroundQuery query,
         CancellationToken token)
     {
-        if ((query.ProjectId ?? context.ProjectId) is not Guid projectId ||
-            await sender.Send(new GetProjectAgentVersionsQuery(projectId, query.AgentId), token) is not { } agent)
+        if (query.ProjectId == Guid.Empty ||
+            await sender.Send(new GetProjectAgentVersionsQuery(query.ProjectId, query.AgentId), token) is not { } agent)
         {
             return new(AgentSelectionStatus.NotFound);
         }
