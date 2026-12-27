@@ -82,7 +82,7 @@ namespace YuMes.Infrastructure.Migrations
                         .HasDatabaseName("ux_agents_live_name")
                         .HasFilter("is_active");
 
-                    b.ToTable("agents", (string)null);
+                    b.ToTable("agents", "catalog");
                 });
 
             modelBuilder.Entity("YuMes.Domain.Entities.AgentTool", b =>
@@ -116,7 +116,7 @@ namespace YuMes.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_agent_tools_agent_tool");
 
-                    b.ToTable("agent_tools", (string)null);
+                    b.ToTable("agent_tools", "catalog");
                 });
 
             modelBuilder.Entity("YuMes.Domain.Entities.AgentVersion", b =>
@@ -187,7 +187,7 @@ namespace YuMes.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_agent_versions_number");
 
-                    b.ToTable("agent_versions", null, t =>
+                    b.ToTable("agent_versions", "catalog", t =>
                         {
                             t.HasCheckConstraint("ck_agent_versions_activation", "(status = 0 AND activated_at_utc IS NULL) OR (status <> 0 AND activated_at_utc IS NOT NULL AND lower(btrim(model)) NOT IN ('', 'unconfigured'))");
 
@@ -247,7 +247,7 @@ namespace YuMes.Infrastructure.Migrations
                     b.HasIndex("OwnerUserId", "CreatedAtUtc")
                         .HasDatabaseName("ix_conversations_owner_created_at_utc");
 
-                    b.ToTable("conversations", (string)null);
+                    b.ToTable("conversations", "project");
                 });
 
             modelBuilder.Entity("YuMes.Domain.Entities.ConversationMessage", b =>
@@ -298,7 +298,7 @@ namespace YuMes.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_conversation_messages_conversation_sequence");
 
-                    b.ToTable("conversation_messages", null, t =>
+                    b.ToTable("conversation_messages", "project", t =>
                         {
                             t.HasCheckConstraint("ck_conversation_messages_content", "btrim(content) <> '' AND ((role = 0 AND char_length(content) <= 12000) OR (role = 1 AND char_length(content) <= 64000))");
 
@@ -349,7 +349,7 @@ namespace YuMes.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_disciplines");
 
-                    b.ToTable("disciplines", (string)null);
+                    b.ToTable("disciplines", "catalog");
                 });
 
             modelBuilder.Entity("YuMes.Domain.Entities.McpServer", b =>
@@ -406,7 +406,7 @@ namespace YuMes.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_mcp_servers");
 
-                    b.ToTable("mcp_servers", (string)null);
+                    b.ToTable("mcp_servers", "catalog");
                 });
 
             modelBuilder.Entity("YuMes.Domain.Entities.McpTool", b =>
@@ -457,7 +457,7 @@ namespace YuMes.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_mcp_tools_server_remote_name");
 
-                    b.ToTable("mcp_tools", (string)null);
+                    b.ToTable("mcp_tools", "catalog");
                 });
 
             modelBuilder.Entity("YuMes.Domain.Entities.Project", b =>
@@ -512,7 +512,7 @@ namespace YuMes.Infrastructure.Migrations
 
                     b.HasIndex("ProjectManagerId");
 
-                    b.ToTable("projects", (string)null);
+                    b.ToTable("projects", "project");
                 });
 
             modelBuilder.Entity("YuMes.Domain.Entities.ProjectAgent", b =>
@@ -559,7 +559,7 @@ namespace YuMes.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_project_agents_project_agent");
 
-                    b.ToTable("project_agents", null, t =>
+                    b.ToTable("project_agents", "project", t =>
                         {
                             t.HasCheckConstraint("ck_project_agents_status", "status IN (0,1)");
                         });
@@ -639,7 +639,7 @@ namespace YuMes.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_project_agent_versions_number");
 
-                    b.ToTable("project_agent_versions", null, t =>
+                    b.ToTable("project_agent_versions", "project", t =>
                         {
                             t.HasCheckConstraint("ck_project_agent_versions_activation", "(status = 0 AND activated_at_utc IS NULL) OR (status <> 0 AND activated_at_utc IS NOT NULL AND lower(btrim(model)) NOT IN ('', 'unconfigured'))");
 
@@ -709,7 +709,7 @@ namespace YuMes.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_project_mcp_servers_project_server");
 
-                    b.ToTable("project_mcp_servers", (string)null);
+                    b.ToTable("project_mcp_servers", "project");
                 });
 
             modelBuilder.Entity("YuMes.Domain.Entities.ProjectMember", b =>
@@ -747,7 +747,7 @@ namespace YuMes.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_project_members_project_user");
 
-                    b.ToTable("project_members", null, t =>
+                    b.ToTable("project_members", "project", t =>
                         {
                             t.HasCheckConstraint("ck_project_members_role", "role IN (1,2)");
                         });
@@ -797,7 +797,7 @@ namespace YuMes.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_project_agent_tools_agent_tool");
 
-                    b.ToTable("project_agent_tools", null, t =>
+                    b.ToTable("project_agent_tools", "project", t =>
                         {
                             t.HasCheckConstraint("ck_project_agent_tools_status", "status IN (0,1)");
                         });
@@ -884,7 +884,7 @@ namespace YuMes.Infrastructure.Migrations
 
                     b.HasIndex("ReportsToId");
 
-                    b.ToTable("team_members", null, t =>
+                    b.ToTable("team_members", "project", t =>
                         {
                             t.HasCheckConstraint("ck_team_members_inactive", "is_active OR status = 0");
 
@@ -956,7 +956,7 @@ namespace YuMes.Infrastructure.Migrations
                         .HasDatabaseName("ux_tools_native_name")
                         .HasFilter("type = 0");
 
-                    b.ToTable("tools", null, t =>
+                    b.ToTable("tools", "catalog", t =>
                         {
                             t.HasCheckConstraint("ck_tools_mcp_schema", "type <> 1 OR input_schema IS NOT NULL");
 
@@ -993,7 +993,7 @@ namespace YuMes.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_tool_permissions_tool_role");
 
-                    b.ToTable("tool_permissions", null, t =>
+                    b.ToTable("tool_permissions", "catalog", t =>
                         {
                             t.HasCheckConstraint("ck_tool_permissions_user_role", "role IN (0,1,2)");
                         });

@@ -9,7 +9,7 @@ internal sealed class ConversationConfiguration : BaseEntityConfiguration<Conver
     public override void Configure(EntityTypeBuilder<Conversation> builder)
     {
         base.Configure(builder);
-        builder.ToTable("conversations");
+        builder.ToTable("conversations", "project");
         builder.HasKey(c => c.Id).HasName("pk_conversations");
 
         // Ownership and version association are immutable getter-only properties, so they are mapped explicitly.

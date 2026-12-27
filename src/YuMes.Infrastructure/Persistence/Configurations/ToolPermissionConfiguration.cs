@@ -9,7 +9,7 @@ internal sealed class ToolPermissionConfiguration : BaseEntityConfiguration<Tool
         base.Configure(builder);
         builder.Ignore(p => p.UpdatedAtUtc);
         builder.Ignore(p => p.UpdatedBy);
-        builder.ToTable("tool_permissions", t => t.HasCheckConstraint("ck_tool_permissions_user_role", "role IN (0,1,2)"));
+        builder.ToTable("tool_permissions", "catalog", t => t.HasCheckConstraint("ck_tool_permissions_user_role", "role IN (0,1,2)"));
         builder.HasKey(p => p.Id).HasName("pk_tool_permissions");
         builder.Property(p => p.ToolId).HasColumnName("tool_id");
         builder.Property(p => p.Role).HasColumnName("role").HasConversion<int>();

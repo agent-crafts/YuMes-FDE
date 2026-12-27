@@ -9,7 +9,7 @@ internal sealed class ProjectMcpServerConfiguration : BaseEntityConfiguration<Pr
     public override void Configure(EntityTypeBuilder<ProjectMcpServer> builder)
     {
         base.Configure(builder);
-        builder.ToTable("project_mcp_servers");
+        builder.ToTable("project_mcp_servers", "project");
         builder.HasKey(x => x.Id).HasName("pk_project_mcp_servers");
         builder.Property(x => x.ProjectId).HasColumnName("project_id");
         builder.Property(x => x.McpServerId).HasColumnName("mcp_server_id");

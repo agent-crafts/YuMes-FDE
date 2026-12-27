@@ -9,7 +9,7 @@ internal sealed class AgentConfiguration : BaseEntityConfiguration<Agent>
     public override void Configure(EntityTypeBuilder<Agent> builder)
     {
         base.Configure(builder);
-        builder.ToTable("agents");
+        builder.ToTable("agents", "catalog");
         builder.HasKey(a => a.Id).HasName("pk_agents");
         builder.Property(a => a.DisciplineId).HasColumnName("discipline_id").IsRequired();
         builder.HasOne<Discipline>().WithMany().HasForeignKey(a => a.DisciplineId).OnDelete(DeleteBehavior.Restrict);

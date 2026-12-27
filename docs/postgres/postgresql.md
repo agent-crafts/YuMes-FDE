@@ -30,3 +30,11 @@ psql -h localhost -p 5432 -U postgres -d yumes -v ON_ERROR_STOP=1 -f docs/postgr
 Alternatively, open the SQL script in pgAdmin's Query Tool connected to `yumes` and execute it.
 
 The script seeds the demo workspace. Existing fixture records are not overwritten. Use demo data only in local development.
+
+## Database schemas
+
+The latest migration moves project-owned tables into `project` and shared agent and tool definitions into `catalog`. User identities and EF migration history remain in `public`.
+
+Apply migrations using the normal EF command above. The schema migration moves existing tables in place, preserving their rows and foreign key references. The migration login needs permission to create schemas and move tables. The demo script sets a transaction-local search path for the three schemas.
+
+For an existing database, back up and validate the upgrade on a disposable copy before applying it to a shared environment. The down migration moves tables back to `public`.

@@ -10,7 +10,7 @@ internal sealed class ConversationMessageConfiguration : BaseEntityConfiguration
     public override void Configure(EntityTypeBuilder<ConversationMessage> builder)
     {
         base.Configure(builder);
-        builder.ToTable("conversation_messages", table =>
+        builder.ToTable("conversation_messages", "project", table =>
         {
             table.HasCheckConstraint("ck_conversation_messages_sequence", "sequence > 0");
             table.HasCheckConstraint("ck_conversation_messages_role", "role IN (0,1)");

@@ -9,7 +9,7 @@ internal sealed class ProjectConfiguration : BaseEntityConfiguration<Project>
     public override void Configure(EntityTypeBuilder<Project> builder)
     {
         base.Configure(builder);
-        builder.ToTable("projects");
+        builder.ToTable("projects", "project");
         builder.HasKey(a => a.Id).HasName("pk_projects");
         builder.Property(a => a.Name).HasColumnName("name").HasMaxLength(Project.NameLimit).IsRequired();
         builder.Property(a => a.Description).HasColumnName("description").HasMaxLength(Project.DescriptionLimit);

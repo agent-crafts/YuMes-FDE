@@ -10,7 +10,7 @@ internal sealed class AgentToolConfiguration : BaseEntityConfiguration<AgentTool
         base.Configure(builder);
         builder.Ignore(p => p.UpdatedAtUtc);
         builder.Ignore(p => p.UpdatedBy);
-        builder.ToTable("agent_tools");
+        builder.ToTable("agent_tools", "catalog");
         builder.HasKey(p => p.Id).HasName("pk_agent_tools");
         builder.Property(p => p.ToolId).HasColumnName("tool_id");
         builder.Property(p => p.AgentId).HasColumnName("agent_id");

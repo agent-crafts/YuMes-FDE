@@ -9,7 +9,7 @@ internal sealed class TeamMemberConfiguration : BaseEntityConfiguration<TeamMemb
     public override void Configure(EntityTypeBuilder<TeamMember> builder)
     {
         base.Configure(builder);
-        builder.ToTable("team_members", table =>
+        builder.ToTable("team_members", "project", table =>
         {
             table.HasCheckConstraint("ck_team_members_status", "status IN (0,1,2,3,4,5)");
             table.HasCheckConstraint("ck_team_members_reporting", "reports_to_id <> id");

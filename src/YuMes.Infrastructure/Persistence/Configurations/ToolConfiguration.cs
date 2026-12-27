@@ -9,7 +9,7 @@ internal sealed class ToolConfiguration : BaseEntityConfiguration<Tool>
     public override void Configure(EntityTypeBuilder<Tool> builder)
     {
         base.Configure(builder);
-        builder.ToTable("tools", table =>
+        builder.ToTable("tools", "catalog", table =>
         {
             table.HasCheckConstraint("ck_tools_type", "type IN (0,1)");
             table.HasCheckConstraint("ck_tools_mcp_schema", "type <> 1 OR input_schema IS NOT NULL");
