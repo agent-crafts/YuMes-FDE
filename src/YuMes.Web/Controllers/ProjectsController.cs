@@ -28,7 +28,7 @@ public sealed class ProjectsController(
         foreach (var project in projects)
         {
             var agents = await sender.Send(new ListProjectAgentsQuery(project.Id, true), token);
-            var integrations = await sender.Send(new ListProjectMcpServersQuery(project.Id, true), token);
+            var integrations = await sender.Send(new ListProjectMcpServersQuery(project.Id), token);
 
             if (agents is null || integrations is null)
             {
@@ -91,7 +91,7 @@ public sealed class ProjectsController(
             return View(new ProjectProfileViewModel(item, assigned, null, []));
         }
 
-        var integrations = await sender.Send(new ListProjectMcpServersQuery(id, User.IsInRole("Owner")), token);
+        var integrations = await sender.Send(new ListProjectMcpServersQuery(id), token);
 
         if (integrations is null)
         {
