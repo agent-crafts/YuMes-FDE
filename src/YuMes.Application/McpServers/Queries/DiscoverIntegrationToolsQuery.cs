@@ -20,7 +20,7 @@ public sealed class DiscoverIntegrationToolsHandler(ISender sender, ILogger<Disc
 
         try
         {
-            var tools = await sender.Send(new DiscoverMcpServerToolsQuery(profile.Server), token);
+            var tools = await sender.Send(new DiscoverMcpServerToolsQuery(profile.Server, profile.Project?.Id), token);
             return new(profile, tools);
         }
         catch (Exception ex) when (!token.IsCancellationRequested)

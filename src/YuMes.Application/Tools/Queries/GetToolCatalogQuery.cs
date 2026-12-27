@@ -17,7 +17,7 @@ public sealed class GetToolCatalogPageHandler(ISender sender, IApplicationContex
 {
     public async ValueTask<ToolCatalogPage?> Handle(GetToolCatalogQuery query, CancellationToken token)
     {
-        var project = await sender.Send(new GetProjectToolScopeQuery(query.ProjectId, query.IsOwner), token);
+        var project = await sender.Send(new GetProjectToolScopeQuery(query.ProjectId), token);
         if (project is null && (query.ProjectId.HasValue || !query.IsOwner)) return null;
         var catalog = await sender.Send(new ListToolsQuery(query.Type, query.ServerId, project?.Id, query.IsOwner), token);
         McpToolSyncAvailability? sync = null;

@@ -171,23 +171,12 @@ public class ListToolsTests
 
     internal sealed class Repository(Tool tool, bool enabled = false) : IToolRepository
     {
-        public async Task<IReadOnlyList<AuthorizedTool>> ListAuthorizedAsync(
-            Guid agentId,
-            Guid userId,
-            CancellationToken token = default) =>
-            (await ListAllowedNamesAsync(agentId, userId, ToolType.Native, token)).Count == 0
-                ? [] : [new(tool.Id, tool.Name, tool.Description, tool.Type)];
-        public async Task<bool> IsAuthorizedAsync(
-            AuthorizedTool candidate,
-            Guid agentId,
-            Guid userId,
-            CancellationToken token = default) =>
-            (await ListAuthorizedAsync(agentId, userId, token)).Contains(candidate);
-
-        public async Task<IReadOnlyList<AuthorizedTool>> ListAuthorizedForProjectAsync(
+        public Task<IReadOnlyList<AuthorizedTool>> ListAuthorizedForProjectAsync(
             Guid projectId, Guid agentId, Guid userId, CancellationToken token = default) =>
-            (await ListAuthorizedAsync(agentId, userId, token))
-                .Select(candidate => candidate with { ProjectId = projectId }).ToArray();
+            Task.FromResult<IReadOnlyList<AuthorizedTool>>(
+                enabled && tool.IsActive && tool.IsAllowed(agentId) && userId != Guid.Empty &&
+                tool.UserPermissions.Any(p => p.Role == UserRole.Owner)
+                    ? [new(tool.Id, tool.Name, tool.Description, tool.Type, ProjectId: projectId)] : []);
 
         public async Task<bool> IsAuthorizedForProjectAsync(
             Guid projectId, AuthorizedTool candidate, Guid agentId, Guid userId,
@@ -206,13 +195,6 @@ public class ListToolsTests
                 tool.Type == type && (type != ToolType.Mcp || serverId is not null) ? [tool] : []);
         }
 
-        public Task<IReadOnlyList<string>> ListAllowedNamesAsync(
-            Guid agentId,
-            Guid userId,
-            ToolType type,
-            CancellationToken token = default) =>
-            Task.FromResult<IReadOnlyList<string>>(tool.Type == type && enabled
-                && tool.IsActive && tool.IsAllowed(agentId) && userId != Guid.Empty && tool.UserPermissions.Any(p => p.Role == UserRole.Owner) ? [tool.Name] : []);
         public Task<IReadOnlyList<Tool>> ListTrackedByIdsAsync(
             IReadOnlyCollection<Guid> ids,
             CancellationToken token = default) =>

@@ -16,7 +16,7 @@ public sealed class ImportIntegrationToolsHandler(ISender sender, ILogger<Import
         {
             var profile = await sender.Send(new GetIntegrationProfileQuery(command.ServerId, command.ProjectId, command.IsOwner), token);
             if (profile?.SyncAvailability.CanSync != true) return false;
-            return await sender.Send(new AddMcpServerToolsCommand(command.ServerId, command.Selected), token);
+            return await sender.Send(new AddMcpServerToolsCommand(command.ServerId, command.Selected, profile.Project?.Id), token);
         }
         catch (Exception ex) when (!token.IsCancellationRequested)
         {

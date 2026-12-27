@@ -5,7 +5,7 @@ using YuMes.Domain.Services;
 
 namespace YuMes.Application.ProjectTools.Queries;
 
-public sealed record GetProjectToolScopeQuery(Guid? ProjectId, bool IsOwner) : IQuery<Project?>;
+public sealed record GetProjectToolScopeQuery(Guid? ProjectId) : IQuery<Project?>;
 
 public sealed class GetProjectToolScopeHandler(ProjectManagementAccess access, IApplicationContext application)
     : IQueryHandler<GetProjectToolScopeQuery, Project?>

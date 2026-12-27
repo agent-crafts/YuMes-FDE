@@ -37,9 +37,12 @@ public sealed class AddMcpServerToolsTests
             nameof(IToolRepository.Add) => Increment(ref toolAdds),
             _ => throw new NotSupportedException(method.Name)
         });
-        var discoveryHandler = new DiscoverMcpServerToolsHandler(discovery);
+        var sender = TestProxy<Mediator.ISender>.Create((method, args) =>
+            method.Name == "Send" && args![0] is DiscoverMcpServerToolsQuery query
+                ? new ValueTask<IReadOnlyList<McpToolMetadata>>(discovery.DiscoverAsync(new McpConnectionOptions(new Uri(query.Server.Endpoint))))
+                : throw new NotSupportedException(method.Name));
         var handler = new AddMcpServerToolsHandler(
-            discoveryHandler,
+            sender,
             servers,
             remoteTools,
             tools,

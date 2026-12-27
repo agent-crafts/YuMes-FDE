@@ -8,12 +8,6 @@ namespace YuMes.Infrastructure.Repositories;
 
 internal sealed class ToolRepository(YuMesDbContext context, IDbContextFactory<YuMesDbContext> factory) : GenericRepository<Tool>(context), IToolRepository
 {
-    public async Task<IReadOnlyList<AuthorizedTool>> ListAuthorizedAsync(Guid agentId, Guid userId, CancellationToken token = default)
-    {
-        if (context.CurrentProjectId is not Guid projectId) return [];
-        return await ListAuthorizedForProjectAsync(projectId, agentId, userId, token);
-    }
-
     public async Task<IReadOnlyList<AuthorizedTool>> ListAuthorizedForProjectAsync(Guid projectId, Guid agentId, Guid userId, CancellationToken token = default)
     {
         var allowed = context.Tools.AsNoTracking().Where(t => context.Projects.Any(p => p.Id == projectId && p.IsActive)
@@ -35,12 +29,6 @@ internal sealed class ToolRepository(YuMesDbContext context, IDbContextFactory<Y
             .ToListAsync(token);
     }
 
-    public async Task<bool> IsAuthorizedAsync(AuthorizedTool tool, Guid agentId, Guid userId, CancellationToken token = default)
-    {
-        if (tool.ProjectId is not Guid projectId || context.CurrentProjectId != projectId) return false;
-        return await IsAuthorizedForProjectAsync(projectId, tool, agentId, userId, token);
-    }
-
     public async Task<bool> IsAuthorizedForProjectAsync(Guid projectId, AuthorizedTool tool, Guid agentId, Guid userId, CancellationToken token = default)
     {
         if (tool.ProjectId != projectId) return false;
@@ -59,10 +47,6 @@ internal sealed class ToolRepository(YuMesDbContext context, IDbContextFactory<Y
                     && readContext.Set<McpServer>().Any(s => s.Id == m.McpServerId && s.IsActive && s.Endpoint == tool.Endpoint && s.Id == tool.ServerId && s.AuthenticationType == tool.AuthenticationType)
                     && readContext.ProjectMcpServers.Any(i => i.ProjectId == projectId && i.McpServerId == m.McpServerId && i.IsEnabled)))), token);
     }
-
-    public async Task<IReadOnlyList<string>> ListAllowedNamesAsync(Guid agentId, Guid userId, ToolType type, CancellationToken token = default) =>
-        (await ListAuthorizedAsync(agentId, userId, token)).Where(t => t.Type == type)
-            .Select(t => t.Name).ToArray();
 
     public async Task<IReadOnlyList<Tool>> ListAsync(CancellationToken token) =>
         await context.Tools.Include(t => t.Permissions).Include(t => t.UserPermissions).AsSplitQuery().AsNoTracking().OrderBy(tool => tool.Name).ThenBy(tool => tool.Id).ToListAsync(token);

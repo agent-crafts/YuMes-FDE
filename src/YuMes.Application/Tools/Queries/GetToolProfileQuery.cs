@@ -32,7 +32,7 @@ public sealed class GetToolProfileHandler(
 {
     public async ValueTask<ToolProfilePage?> Handle(GetToolProfileQuery query, CancellationToken token)
     {
-        var project = await sender.Send(new GetProjectToolScopeQuery(query.ProjectId, query.IsOwner), token);
+        var project = await sender.Send(new GetProjectToolScopeQuery(query.ProjectId), token);
 
         if (project is null && (query.ProjectId.HasValue || !query.IsOwner))
         {

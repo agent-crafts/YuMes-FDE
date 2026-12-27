@@ -42,7 +42,7 @@ public sealed class TestIntegrationConnectionHandler(ISender sender, IApplicatio
             var discovered = command.Temporary
                 ? await sender.Send(new DiscoverMcpToolsQuery(server.Endpoint, server.AuthenticationType, command.Credentials.BearerToken, null)
                     { Credential = command.Credentials.Create(server.AuthenticationType) }, token)
-                : await sender.Send(new DiscoverMcpServerToolsQuery(server), token);
+                : await sender.Send(new DiscoverMcpServerToolsQuery(server, projectId ?? application.ProjectId), token);
             return new(projectId, new(true, $"{discovered.Count} tools discovered."));
         }
         catch (Exception ex) when (!token.IsCancellationRequested)

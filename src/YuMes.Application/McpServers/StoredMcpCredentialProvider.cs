@@ -12,8 +12,8 @@ internal sealed class StoredMcpCredentialProvider(
     IProjectMcpServerRepository servers,
     YuMes.Domain.Services.IApplicationContext application,
     ISecretProtector protector,
-    IUserRepository? users = null,
-    IProjectRepository? projects = null) : IMcpCredentialProvider
+    IUserRepository users,
+    IProjectRepository projects) : IMcpCredentialProvider
 {
     private const string UnavailableCredential = "MCP credential is unavailable or unauthorized.";
 
@@ -22,23 +22,25 @@ internal sealed class StoredMcpCredentialProvider(
         CancellationToken cancellationToken = default)
     {
         var parts = connection.CredentialReference?.Split(':');
-        if (parts is null || parts.Length is < 1 or > 2 || !Guid.TryParse(parts[^1], out var serverId))
-            throw new UnauthorizedAccessException("Invalid MCP credential reference.");
-
-        Guid projectId;
-        if (parts.Length == 2)
+        if (parts is null || parts.Length != 2 ||
+            !Guid.TryParse(parts[0], out var projectId) || projectId == Guid.Empty ||
+            !Guid.TryParse(parts[1], out var serverId) || serverId == Guid.Empty)
         {
-            if (!Guid.TryParse(parts[0], out projectId) || projectId == Guid.Empty || application.UserId is not Guid userId || users is null || projects is null)
-                throw new UnauthorizedAccessException(UnavailableCredential);
-            var user = await users.GetByIdAsync(userId, cancellationToken);
-            if (user is null || !user.IsActive ||
-                (user.Role != UserRole.Owner && !await projects.IsAssignedAsync(projectId, userId, cancellationToken)))
-                throw new UnauthorizedAccessException(UnavailableCredential);
+            throw new UnauthorizedAccessException("Invalid MCP credential reference.");
         }
-        else if (application.ProjectId is Guid selectedProjectId)
-            projectId = selectedProjectId;
-        else
+
+        if (application.UserId is not Guid userId)
+        {
             throw new UnauthorizedAccessException(UnavailableCredential);
+        }
+
+        var user = await users.GetByIdAsync(userId, cancellationToken);
+        if (user is null || !user.IsActive ||
+            (user.Role != UserRole.Owner && !await projects.IsAssignedAsync(projectId, userId, cancellationToken)))
+        {
+            throw new UnauthorizedAccessException(UnavailableCredential);
+        }
+
         return await ReadAsync(servers, protector, projectId, serverId, connection.Endpoint, cancellationToken);
     }
 

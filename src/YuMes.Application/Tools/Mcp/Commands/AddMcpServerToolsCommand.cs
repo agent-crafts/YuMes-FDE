@@ -7,10 +7,10 @@ using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.Tools.Mcp.Commands;
 
-public sealed record AddMcpServerToolsCommand(Guid ServerId, string[] Selected) : ICommand<bool>;
+public sealed record AddMcpServerToolsCommand(Guid ServerId, string[] Selected, Guid? ProjectId = null) : ICommand<bool>;
 
 public sealed class AddMcpServerToolsHandler(
-    DiscoverMcpServerToolsHandler discovery,
+    ISender sender,
     IMcpServerRepository servers,
     IMcpToolRepository remoteTools,
     IToolRepository tools,
@@ -26,7 +26,7 @@ public sealed class AddMcpServerToolsHandler(
             return false;
 
         var endpoint = server.Endpoint;
-        var discovered = await discovery.Handle(new DiscoverMcpServerToolsQuery(server), token);
+        var discovered = await sender.Send(new DiscoverMcpServerToolsQuery(server, command.ProjectId), token);
 
         return await unitOfWork.ExecuteAsync(async ct =>
         {

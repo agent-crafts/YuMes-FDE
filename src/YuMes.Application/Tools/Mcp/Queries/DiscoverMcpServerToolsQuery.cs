@@ -6,7 +6,7 @@ using YuMes.Domain.Enums;
 
 namespace YuMes.Application.Tools.Mcp.Queries;
 
-public sealed record DiscoverMcpServerToolsQuery(McpServer Server) : IQuery<IReadOnlyList<McpToolMetadata>>;
+public sealed record DiscoverMcpServerToolsQuery(McpServer Server, Guid? ProjectId = null) : IQuery<IReadOnlyList<McpToolMetadata>>;
 
 public sealed class DiscoverMcpServerToolsHandler(
     IMcpToolDiscovery discovery,
@@ -29,7 +29,12 @@ public sealed class DiscoverMcpServerToolsHandler(
             credentialProvider is null)
             throw new UnauthorizedAccessException("MCP credential is unavailable or expired.");
 
-        var connection = new McpConnectionOptions(endpoint, server.Id.ToString("D"));
+        if (query.ProjectId is not Guid projectId || projectId == Guid.Empty)
+        {
+            throw new UnauthorizedAccessException("A project is required for stored MCP credentials.");
+        }
+
+        var connection = new McpConnectionOptions(endpoint, $"{projectId:D}:{server.Id:D}");
 
         return await discovery.DiscoverAsync(connection, credentialProvider, token);
     }
