@@ -1,7 +1,7 @@
 @model YuMes.Domain.Repositories.TeamDirectoryResult
 @using YuMes.Domain.Enums
 @{
-    ViewData["Title"] = "Headquarters";
+    ViewData["Title"] = "Overview";
     var rooms = Model.Disciplines.Select(d => (Name: d.Name, Id: d.Id, People: Model.Members.Where(m => m.DisciplineId == d.Id).OrderBy(m => m.ReportsToId.HasValue).ThenBy(m => m.Name).ToArray())).Where(room => room.People.Length > 0).ToArray();
     var statuses = new[] { TeamMemberStatus.Working, TeamMemberStatus.Idle, TeamMemberStatus.Waiting, TeamMemberStatus.Blocked, TeamMemberStatus.Error, TeamMemberStatus.Offline };
     var counts = Model.Members.ToLookup(m => m.Status);
@@ -12,7 +12,7 @@
             <div class="flex items-center gap-[12px]">
                 <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "office")</span>
                 <div>
-                    <h1 id="office-title" class="m-0 text-[18px] tracking-tight">Headquarters</h1>
+                    <h1 id="office-title" class="m-0 text-[18px] tracking-tight">Overview</h1>
                     <p class="studio-roster-description">A shared workspace for your engineering team.</p>
                 </div>
             </div>

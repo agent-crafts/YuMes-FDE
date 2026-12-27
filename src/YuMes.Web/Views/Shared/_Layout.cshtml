@@ -83,7 +83,7 @@
         <div class="sidebar-navigation">
         <div id="workspace-heading" class="navlabel">WORKSPACE</div>
         <nav aria-labelledby="workspace-heading">
-            <a asp-controller="Home" asp-action="Index" class="@navLink" aria-current="@(isHome ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "office")<span>FDE</span></a>
+            <a asp-controller="Home" asp-action="Index" class="@navLink" aria-current="@(isHome ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "office")<span>Overview</span></a>
             @foreach (var item in upcomingItems)
             {
                 <span class="@navLink" role="link" aria-disabled="true" title="Page not yet available">@await Html.PartialAsync("_SidebarIcon", item.Icon)<span>@item.Label</span></span>
@@ -217,7 +217,7 @@
         </header>
         <main id="main" class="@(isAgents || isTools || isIntegrations || isProjects || isDisciplines || isTeamDirectory || isHome ? "agent-studio-main" : null)" tabindex="-1">@RenderBody()</main>
         <nav class="mobile-bottom-nav" aria-label="Mobile workspace navigation">
-            <a asp-controller="Home" asp-action="Index" aria-current="@(isHome ? "page" : null)"><span class="mobile-tab-icon">@await Html.PartialAsync("_SidebarIcon", "office")</span><span>FDE</span></a>
+            <a asp-controller="Home" asp-action="Index" aria-current="@(isHome ? "page" : null)"><span class="mobile-tab-icon">@await Html.PartialAsync("_SidebarIcon", "office")</span><span>Overview</span></a>
             @if (canManageTeam)
             {
             <a asp-controller="TeamDirectory" asp-action="Index" aria-current="@(isTeamDirectory ? "page" : null)"><span class="mobile-tab-icon">@await Html.PartialAsync("_SidebarIcon", "directory")</span><span>Team</span></a>
