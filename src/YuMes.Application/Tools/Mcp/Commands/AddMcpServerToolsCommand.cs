@@ -1,3 +1,5 @@
+using YuMes.Application.Agents.Helpers;
+using YuMes.Domain.Services;
 using YuMes.Application.Tools.Mcp.Helpers;
 using Mediator;
 using YuMes.Application.Tools.Mcp.Queries;
@@ -14,10 +16,13 @@ public sealed class AddMcpServerToolsHandler(
     IMcpServerRepository servers,
     IMcpToolRepository remoteTools,
     IToolRepository tools,
-    IUnitOfWork unitOfWork) : ICommandHandler<AddMcpServerToolsCommand, bool>
+    IUnitOfWork unitOfWork,
+    IApplicationContext context,
+    IUserRepository users) : ICommandHandler<AddMcpServerToolsCommand, bool>
 {
     public async ValueTask<bool> Handle(AddMcpServerToolsCommand command, CancellationToken token)
     {
+        if (!await CatalogAgentAccess.IsOwnerAsync(context, users, token)) return false;
         if (!McpToolImport.IsValidSelection(command.Selected))
             return false;
 

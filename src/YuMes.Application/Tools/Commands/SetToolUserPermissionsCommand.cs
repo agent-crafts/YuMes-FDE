@@ -1,3 +1,5 @@
+using YuMes.Application.Agents.Helpers;
+using YuMes.Domain.Services;
 using Mediator;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Extensions;
@@ -7,7 +9,7 @@ namespace YuMes.Application.Tools.Commands;
 
 public sealed record SetToolUserPermissionsCommand(Guid Id, IReadOnlyCollection<UserRole> Roles) : ICommand<SetToolPermissionsResult>;
 
-public sealed class SetToolUserPermissionsHandler(IToolRepository repository, IUnitOfWork work) : ICommandHandler<SetToolUserPermissionsCommand, SetToolPermissionsResult>
+public sealed class SetToolUserPermissionsHandler(IToolRepository repository, IUnitOfWork work, IApplicationContext context, IUserRepository users) : ICommandHandler<SetToolUserPermissionsCommand, SetToolPermissionsResult>
 {
     public async ValueTask<SetToolPermissionsResult> Handle(SetToolUserPermissionsCommand command, CancellationToken token)
     {
@@ -15,6 +17,7 @@ public sealed class SetToolUserPermissionsHandler(IToolRepository repository, IU
         if (roles.Any(role => !Enum.IsDefined(role))) return SetToolPermissionsResult.Invalid;
         return await work.ExecuteAsync(async ct =>
         {
+            if (!await CatalogAgentAccess.IsOwnerAsync(context, users, ct)) return SetToolPermissionsResult.NotFound;
             var tool = await repository.GetByIdAsync(id, ct);
             if (tool is null) return SetToolPermissionsResult.NotFound;
             tool.SetUserPermissions(roles);

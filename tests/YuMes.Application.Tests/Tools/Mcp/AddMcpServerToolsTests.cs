@@ -1,3 +1,4 @@
+using YuMes.Domain.Services;
 using YuMes.Agentic.Mcp;
 using YuMes.Application.Tests.Agents;
 using YuMes.Application.Tools.Mcp.Commands;
@@ -41,12 +42,16 @@ public sealed class AddMcpServerToolsTests
             method.Name == "Send" && args![0] is DiscoverMcpServerToolsQuery query
                 ? new ValueTask<IReadOnlyList<McpToolMetadata>>(discovery.DiscoverAsync(new McpConnectionOptions(new Uri(query.Server.Endpoint))))
                 : throw new NotSupportedException(method.Name));
+        var owner = User.CreateOwner("owner", "owner@example.com");
         var handler = new AddMcpServerToolsHandler(
             sender,
             servers,
             remoteTools,
             tools,
-            unitOfWork);
+            unitOfWork,
+            TestProxy<IApplicationContext>.Create((method, _) =>
+                method.Name == "get_UserId" ? owner.Id : throw new NotSupportedException(method.Name)),
+            TestProxy<IUserRepository>.Create((_, _) => Task.FromResult<User?>(owner)));
 
         var added = await handler.Handle(
             new AddMcpServerToolsCommand(server.Id, ["missing_tool"]),
