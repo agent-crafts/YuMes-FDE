@@ -47,24 +47,6 @@ public sealed class ProjectsController(
         return View(projects);
     }
 
-    [HttpPost]
-    [Authorize(Policy = YuMesAuthentication.ProjectManagementPolicy)]
-    public async Task<IActionResult> EnableAgents(
-        Guid id, [FromForm] Guid[] agentIds, [FromServices] ISender sender, CancellationToken token)
-    {
-        if (!ModelState.IsValid) return BadRequest();
-        var result = await sender.Send(new EnableProjectAgentsCommand(id, agentIds ?? []), token);
-        TempData["ProjectNoticeError"] = result != AgentSaveResult.Saved;
-        TempData["ProjectNotice"] = result switch
-        {
-            AgentSaveResult.Saved => "Selected agents enabled for this project.",
-            AgentSaveResult.NotFound => "Project or agent unavailable.",
-            AgentSaveResult.InvalidTransition => "Select agents with a configured active catalog version.",
-            _ => "Agents changed concurrently. Reload and try again."
-        };
-        return RedirectToAction(nameof(Profile), new { id, tab = "agents" });
-    }
-
     [HttpGet]
     public IActionResult Current() => HttpContext.Items[ProjectContextMiddleware.SelectedKey] is Guid id
         ? RedirectToAction(nameof(Profile), new { id }) : Forbid();
@@ -124,7 +106,6 @@ public sealed class ProjectsController(
             return NotFound();
         }
 
-        ViewData["ProjectAgentCandidates"] = agents;
         ViewData["ProjectAgents"] = agents.Where(agent => agent.Status == AgentStatus.Active).ToArray();
         return View(new ProjectProfileViewModel(item, assigned, candidates, integrations.Items.Where(integration => integration.IsEnabled).ToArray()));
     }
