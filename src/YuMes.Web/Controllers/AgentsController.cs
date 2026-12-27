@@ -50,6 +50,7 @@ public sealed class AgentsController(
 
         ViewData["CatalogProjectStatuses"] = listing.CatalogProjectStatuses;
         ViewData["StatusProjectName"] = listing.StatusProjectName;
+        ViewData["StatusProjectId"] = listing.StatusProjectId;
         return View(listing.CatalogAgents);
     }
 

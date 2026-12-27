@@ -45,6 +45,7 @@ public class GetAgentListingTests
         var result = await handler.Handle(new GetAgentListingQuery(CatalogOnly: true), default);
 
         Assert.Equal(project.Name, result.StatusProjectName);
+        Assert.Equal(project.Id, result.StatusProjectId);
         Assert.Equal(AgentStatus.Active, result.CatalogProjectStatuses![agent.Id]);
         Assert.Null(result.Project);
     }

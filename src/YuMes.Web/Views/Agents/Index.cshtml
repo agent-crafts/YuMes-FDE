@@ -11,6 +11,7 @@
     ViewData["Title"] = "Agents";
     var statuses = ViewData["CatalogProjectStatuses"] as IReadOnlyDictionary<Guid, AgentStatus>;
     var statusProjectName = ViewData["StatusProjectName"] as string;
+    var statusProjectId = ViewData["StatusProjectId"] as Guid?;
     var disciplines = Model.Select(agent => agent.DisciplineName).Distinct().OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase);
     var agents = Model.OrderBy(agent => agent.DisciplineName, StringComparer.CurrentCultureIgnoreCase)
         .ThenBy(agent => agent.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(agent => agent.Id);
@@ -90,6 +91,16 @@
                             <div class="mcp-card-badges">
                                 <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
                             </div>
+                            @if (statusProjectId is Guid projectId && statuses is not null &&
+                                statuses.TryGetValue(agent.Id, out var status) && status == AgentStatus.Active)
+                            {
+                                <button type="button" class="btn studio-icon-button"
+                                        data-playground-url="@Url.Action("Playground", new { id = agent.Id, projectId })"
+                                        aria-label="Open Playground for @agent.Name" title="Open Playground"
+                                        aria-haspopup="dialog" aria-controls="agent-playground-dialog">
+                                    @await Html.PartialAsync("_SidebarIcon", "playground")
+                                </button>
+                            }
                         </div>
                     </li>
                 }

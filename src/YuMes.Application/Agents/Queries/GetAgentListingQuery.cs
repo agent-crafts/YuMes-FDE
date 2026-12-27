@@ -14,7 +14,8 @@ public sealed record AgentListingResult(
     IReadOnlyList<AgentSummary>? CatalogAgents,
     IReadOnlyList<ProjectAgentSummary>? ProjectAgents,
     IReadOnlyDictionary<Guid, AgentStatus>? CatalogProjectStatuses = null,
-    string? StatusProjectName = null);
+    string? StatusProjectName = null,
+    Guid? StatusProjectId = null);
 
 public sealed class GetAgentListingHandler(
     IApplicationContext context,
@@ -45,7 +46,7 @@ public sealed class GetAgentListingHandler(
             var statuses = selected is null
                 ? null
                 : await projectAgents.ListStatusesAsync(selected.Id, token);
-            return new AgentListingResult(null, await agents.ListAsync(token), null, statuses, selected?.Name);
+            return new AgentListingResult(null, await agents.ListAsync(token), null, statuses, selected?.Name, selected?.Id);
         }
 
         var project = context.ProjectId is Guid projectId
