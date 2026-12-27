@@ -1,7 +1,7 @@
 using Mediator;
 using YuMes.Application.McpServers.Models;
 using YuMes.Application.ProjectMcpServers.Queries;
-using YuMes.Application.ProjectTools.Queries;
+using YuMes.Application.Projects.Queries;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Services;
@@ -17,13 +17,13 @@ public sealed class GetToolCatalogPageHandler(ISender sender, IApplicationContex
 {
     public async ValueTask<ToolCatalogPage?> Handle(GetToolCatalogQuery query, CancellationToken token)
     {
-        var project = await sender.Send(new GetProjectToolScopeQuery(query.ProjectId), token);
+        var project = await sender.Send(new GetManagedProjectScopeQuery(query.ProjectId), token);
         if (project is null && (query.ProjectId.HasValue || !query.IsOwner)) return null;
         var catalog = await sender.Send(new ListToolsQuery(query.Type, query.ServerId, project?.Id, query.IsOwner), token);
         McpToolSyncAvailability? sync = null;
         if (catalog.SelectedServer is { } server && query.IsOwner)
         {
-            var integration = project is null ? null : await sender.Send(new GetProjectMcpServerQuery(project.Id, server.Id, query.IsOwner), token);
+            var integration = project is null ? null : await sender.Send(new GetProjectMcpServerQuery(project.Id, server.Id), token);
             sync = McpToolSyncAvailability.Evaluate(server, project?.Id, application.ProjectId, integration, query.IsOwner);
         }
         return new(project, catalog, sync);

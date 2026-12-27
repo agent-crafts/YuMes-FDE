@@ -13,8 +13,7 @@ public sealed record SetProjectAgentStatusCommand(
     Guid ProjectId,
     Guid AgentId,
     AgentStatus Status,
-    string? ConfirmationName,
-    bool IsOwner) : ICommand<AgentSaveResult>;
+    string? ConfirmationName) : ICommand<AgentSaveResult>;
 
 public sealed class SetProjectAgentStatusHandler(
     ProjectManagementAccess access,

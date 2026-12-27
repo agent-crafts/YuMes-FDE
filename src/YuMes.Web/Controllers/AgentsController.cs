@@ -522,7 +522,7 @@ public sealed class AgentsController(
             return BadRequest();
         }
 
-        var result = await sender.Send(new SetProjectAgentStatusCommand(projectId, id, status.Value, confirmationName, IsOwner), token);
+        var result = await sender.Send(new SetProjectAgentStatusCommand(projectId, id, status.Value, confirmationName), token);
 
         if (result == AgentSaveResult.ConfirmationMismatch)
         {

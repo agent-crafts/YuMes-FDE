@@ -1,7 +1,7 @@
 using Mediator;
 using YuMes.Application.McpServers.Models;
 using YuMes.Application.ProjectMcpServers.Queries;
-using YuMes.Application.ProjectTools.Queries;
+using YuMes.Application.Projects.Queries;
 using YuMes.Application.Tools.Mcp.Queries;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Repositories;
@@ -23,10 +23,10 @@ public sealed class GetIntegrationProfileHandler(ISender sender, IApplicationCon
     {
         var server = await sender.Send(new GetMcpServerQuery(query.ServerId), token);
         if (server is null) return null;
-        var project = await sender.Send(new GetProjectToolScopeQuery(query.ProjectId), token);
+        var project = await sender.Send(new GetManagedProjectScopeQuery(query.ProjectId), token);
         if (project is null && query.ProjectId.HasValue && !query.IsOwner) return null;
         var integration = project is null ? null
-            : await sender.Send(new GetProjectMcpServerQuery(project.Id, server.Id, query.IsOwner), token);
+            : await sender.Send(new GetProjectMcpServerQuery(project.Id, server.Id), token);
         var sync = McpToolSyncAvailability.Evaluate(server, project?.Id, application.ProjectId, integration, query.IsOwner);
         if (!query.IsOwner && project is null) return new(server, null, null, null, null, sync);
         var catalog = await sender.Send(new ListMcpServerToolsQuery(server.Id), token);

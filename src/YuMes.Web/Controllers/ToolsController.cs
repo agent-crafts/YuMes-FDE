@@ -107,14 +107,14 @@ public sealed class ToolsController(ISender sender) : Controller
         return RedirectToAction(nameof(Profile), new { id, projectId });
     }
 
+    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
     [HttpPost("{id:guid}/manage")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Manage(Guid id, [FromForm] ToolManagementAction? operation, [FromForm] string? confirmationName, CancellationToken token, Guid? projectId = null)
+    public async Task<IActionResult> Manage(Guid id, [FromForm] ToolManagementAction? operation,
+        [FromForm] string? confirmationName, CancellationToken token, Guid? projectId = null)
     {
         if (!ModelState.IsValid || operation != ToolManagementAction.Delete) return BadRequest();
-        var result = await sender.Send(new ManageScopedToolCommand(id, operation.Value, confirmationName,
-            projectId, User.IsInRole("Owner")), token);
-        if (result == ToolManagementResult.Forbidden) return Forbid();
+        var result = await sender.Send(new ManageToolCommand(id, operation.Value, confirmationName), token);
         if (result == ToolManagementResult.NotFound) return NotFound();
         if (result == ToolManagementResult.Invalid) return BadRequest();
         if (result == ToolManagementResult.Conflict) return Conflict("Tool changed concurrently. Reload and retry.");
@@ -124,12 +124,8 @@ public sealed class ToolsController(ISender sender) : Controller
             TempData["ToolNoticeError"] = true;
             return RedirectToAction(nameof(Profile), new { id, projectId });
         }
-        TempData["ToolNotice"] = operation.Value switch
-        {
-            ToolManagementAction.Enable => "Tool enabled.",
-            ToolManagementAction.Disable => "Tool disabled.",
-            _ => "Tool deleted."
-        };
-        return operation == ToolManagementAction.Delete ? RedirectToAction(nameof(Index), new { projectId }) : RedirectToAction(nameof(Profile), new { id, projectId });
+
+        TempData["ToolNotice"] = "Tool deleted.";
+        return RedirectToAction(nameof(Index), new { projectId });
     }
 }

@@ -4,7 +4,7 @@ using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.ProjectMcpServers.Queries;
 
-public sealed record GetProjectMcpServerQuery(Guid ProjectId, Guid ServerId, bool IsOwner) : IQuery<ProjectMcpServerItem?>;
+public sealed record GetProjectMcpServerQuery(Guid ProjectId, Guid ServerId) : IQuery<ProjectMcpServerItem?>;
 
 public sealed class GetProjectMcpServerHandler(ProjectManagementAccess access, IProjectMcpServerRepository integrations)
     : IQueryHandler<GetProjectMcpServerQuery, ProjectMcpServerItem?>

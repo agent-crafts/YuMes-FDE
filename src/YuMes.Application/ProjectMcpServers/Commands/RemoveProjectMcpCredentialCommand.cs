@@ -6,7 +6,7 @@ using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.ProjectMcpServers.Commands;
 
-public sealed record RemoveProjectMcpCredentialCommand(Guid ProjectId, Guid ServerId, bool IsOwner, bool IsValid) : ICommand<ProjectMcpOperationResult>;
+public sealed record RemoveProjectMcpCredentialCommand(Guid ProjectId, Guid ServerId, bool IsValid) : ICommand<ProjectMcpOperationResult>;
 
 public sealed class RemoveProjectMcpCredentialHandler(ProjectManagementAccess access, IProjectMcpServerRepository projects, IUnitOfWork work)
     : ICommandHandler<RemoveProjectMcpCredentialCommand, ProjectMcpOperationResult>

@@ -6,7 +6,7 @@ using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.ProjectMcpServers.Commands;
 
-public sealed record SetProjectMcpServerStatusCommand(Guid ProjectId, Guid ServerId, bool IsOwner, bool Enabled,
+public sealed record SetProjectMcpServerStatusCommand(Guid ProjectId, Guid ServerId, bool Enabled,
     string? ConfirmationName, bool IsValid) : ICommand<IntegrationManagementResult>;
 
 public sealed class SetProjectMcpServerStatusHandler(ProjectManagementAccess access, IProjectMcpServerRepository integrations, IUnitOfWork work)

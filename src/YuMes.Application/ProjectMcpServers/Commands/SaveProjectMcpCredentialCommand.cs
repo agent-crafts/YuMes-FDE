@@ -9,7 +9,7 @@ using YuMes.Domain.Repositories;
 using YuMes.Domain.Services;
 namespace YuMes.Application.ProjectMcpServers.Commands;
 
-public sealed record SaveProjectMcpCredentialCommand(Guid ProjectId, Guid ServerId, bool IsOwner, string? BearerToken,
+public sealed record SaveProjectMcpCredentialCommand(Guid ProjectId, Guid ServerId, string? BearerToken,
     string? Username, string? Password, string? ApiKeyHeader, string? ApiKey, DateOnly? ExpirationDate, bool IsValid) : ICommand<ProjectMcpOperationResult>
 {
     public override string ToString() => nameof(SaveProjectMcpCredentialCommand);

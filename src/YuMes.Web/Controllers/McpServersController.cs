@@ -270,8 +270,7 @@ public sealed class McpServersController(
     [HttpPost("{id:guid}/project-status"), ValidateAntiForgeryToken]
     public async Task<IActionResult> ProjectStatus(Guid id, Guid projectId, bool enabled, string confirmationName, CancellationToken token)
     {
-        var result = await sender.Send(new SetProjectMcpServerStatusCommand(projectId, id, User.IsInRole("Owner"),
-            enabled, confirmationName, ModelState.IsValid), token);
+        var result = await sender.Send(new SetProjectMcpServerStatusCommand(projectId, id, enabled, confirmationName, ModelState.IsValid), token);
         if (result == IntegrationManagementResult.NotFound) return NotFound();
         if (result == IntegrationManagementResult.Invalid) return BadRequest();
         if (result != IntegrationManagementResult.Saved)

@@ -1,5 +1,5 @@
 using Mediator;
-using YuMes.Application.ProjectTools.Queries;
+using YuMes.Application.Projects.Queries;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
@@ -32,7 +32,7 @@ public sealed class GetToolProfileHandler(
 {
     public async ValueTask<ToolProfilePage?> Handle(GetToolProfileQuery query, CancellationToken token)
     {
-        var project = await sender.Send(new GetProjectToolScopeQuery(query.ProjectId), token);
+        var project = await sender.Send(new GetManagedProjectScopeQuery(query.ProjectId), token);
 
         if (project is null && (query.ProjectId.HasValue || !query.IsOwner))
         {
