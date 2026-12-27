@@ -19,6 +19,24 @@ public sealed class AuthorizedToolProviderTests
         Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Rejects_catalog_entries_without_matching_project_scope(bool missingScope)
+    {
+        var entry = new AuthorizedTool(Guid.NewGuid(), "native_tool", "A native tool.", ToolType.Native,
+            ProjectId: missingScope ? null : Guid.NewGuid());
+        var catalog = TestProxy<IToolRepository>.Create((method, _) =>
+        {
+            Assert.Equal(nameof(IToolRepository.ListAuthorizedForProjectAsync), method.Name);
+            return Task.FromResult<IReadOnlyList<AuthorizedTool>>([entry]);
+        });
+
+        var provider = new AuthorizedToolProvider(catalog, [new NativeTool("native_tool")], new RecordingLogger());
+
+        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId));
+    }
+
     [Fact]
     public async Task Resolves_authorized_native_definition_and_preserves_invocation_authorization()
     {
@@ -272,7 +290,8 @@ public sealed class AuthorizedToolProviderTests
         var catalog = TestProxy<IToolRepository>.Create((method, args) => method.Name switch
         {
             nameof(IToolRepository.ListAuthorizedForProjectAsync) =>
-                Task.FromResult(authorizedTools),
+                Task.FromResult<IReadOnlyList<AuthorizedTool>>(authorizedTools
+                    .Select(tool => tool with { ProjectId = tool.ProjectId ?? (Guid)args![0]! }).ToArray()),
             nameof(IToolRepository.IsAuthorizedForProjectAsync) =>
                 authorize!((AuthorizedTool)args![1]!, (CancellationToken)args[4]!),
             _ => throw new NotSupportedException(method.Name)

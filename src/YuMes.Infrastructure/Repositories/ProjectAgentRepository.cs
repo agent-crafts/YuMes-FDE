@@ -19,12 +19,6 @@ internal sealed class ProjectAgentRepository(YuMesDbContext context) : IProjectA
             .Include(x => x.Versions)
             .SingleOrDefaultAsync(x => x.ProjectId == projectId && x.AgentId == agentId, token);
 
-    public async Task<AgentStatus> GetStatusAsync(Guid projectId, Guid agentId, CancellationToken token) =>
-        await context.ProjectAgents.AsNoTracking()
-            .Where(x => x.ProjectId == projectId && x.AgentId == agentId)
-            .Select(x => (AgentStatus?)x.Status)
-            .SingleOrDefaultAsync(token) ?? AgentStatus.Disabled;
-
     public Task<bool> IsEnabledForUserAsync(
         Guid projectId,
         Guid agentId,

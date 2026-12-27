@@ -89,7 +89,7 @@ public sealed class StructuredOutputCompositionTests
         TestProxy<IToolRepository>.Create((method, args) => method.Name switch
         {
             "ListAuthorizedForProjectAsync" => Task.FromResult<IReadOnlyList<AuthorizedTool>>(
-                [new AuthorizedTool(Guid.NewGuid(), "lookup", "Looks something up.", ToolType.Native)]),
+                [new AuthorizedTool(Guid.NewGuid(), "lookup", "Looks something up.", ToolType.Native, ProjectId: (Guid)args![0]!)]),
             "IsAuthorizedForProjectAsync" => AuthorizeAsync(onAuthorize),
             _ => throw new NotSupportedException(method.Name)
         });

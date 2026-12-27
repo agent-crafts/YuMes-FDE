@@ -416,10 +416,6 @@ public class RunAgentPlaygroundTests
             Guid projectId,
             Guid id,
             CancellationToken token) => Task.FromResult<ProjectAgent?>(projectId == Assignment.ProjectId && id == Assignment.AgentId ? Assignment : null);
-        public Task<AgentStatus> GetStatusAsync(
-            Guid projectId,
-            Guid id,
-            CancellationToken token) => throw new NotSupportedException();
         public void Add(ProjectAgent assignment) => throw new NotSupportedException();
     }
 

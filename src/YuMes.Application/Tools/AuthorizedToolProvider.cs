@@ -35,6 +35,12 @@ public sealed class AuthorizedToolProvider(
 
         foreach (var entry in allowed)
         {
+            if (entry.ProjectId != scope)
+            {
+                logger.LogWarning("Authorized tool {ToolId} was returned for a different or missing project scope.", entry.Id);
+                continue;
+            }
+
             var definition = ResolveDefinition(entry, native, scope, out var reason);
             if (definition is null)
             {

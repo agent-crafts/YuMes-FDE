@@ -53,7 +53,7 @@ public sealed class GetAgentProfileHandler(
 
         if (project is null)
         {
-            details = await sender.Send(new GetAgentQuery(query.AgentId, CatalogOnly: true), token);
+            details = await sender.Send(new GetAgentQuery(query.AgentId), token);
         }
         else
         {

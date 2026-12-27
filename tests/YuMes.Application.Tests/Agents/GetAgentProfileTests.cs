@@ -173,8 +173,6 @@ public sealed class GetAgentProfileTests
             var agents = TestProxy<IAgentRepository>.Create((method, args) => method.Name switch
             {
                 "GetIdentityByIdAsync" => Task.FromResult<Agent?>(Equals(args![0], Agent.Id) ? Agent : null),
-                "GetActiveVersionSummaryAsync" => Task.FromResult<AgentVersionSummary?>(
-                    new(1, published.Instructions, published.Model, published.Temperature, published.ActivatedAtUtc)),
                 _ => throw new NotSupportedException(method.Name)
             });
             var assignments = TestProxy<IProjectAgentRepository>.Create((_, _) =>
@@ -189,7 +187,7 @@ public sealed class GetAgentProfileTests
                 {
                     case GetProjectAgentVersionsQuery query:
                         return projectVersions.Handle(query, (CancellationToken)args[1]!);
-                    case GetAgentQuery { CatalogOnly: true }:
+                    case GetAgentQuery:
                         return ValueTask.FromResult<AgentDetails?>(new AgentDetails(
                             Agent.Id, Agent.Name, null, AgentStatus.Disabled, Agent.CreatedAtUtc, null, [],
                             ActiveVersion: new(1, published.Instructions, published.Model, published.Temperature,

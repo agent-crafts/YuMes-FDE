@@ -1,39 +1,41 @@
-using Mediator;
 using YuMes.Agentic.Tools;
-using YuMes.Application.Agents.Queries;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.Tools.Native.AgentManagement;
 
-internal sealed class ListEngineeringAgentsTool(ISender sender, IAgentRepository agentsRepository) : IFunctionProvider
+internal sealed class ListEngineeringAgentsTool(IAgentRepository agentsRepository) : IFunctionProvider
 {
     public const string ToolName = "list_engineering_agents";
 
-    public FunctionDefinition GetDefinition() => new FunctionDefinition(
+    public FunctionDefinition GetDefinition() => new(
         Name: ToolName,
-        Description: "Lists only enabled YuMes agents in the selected project with their IDs, names, disciplines, descriptions and status. Does not indicate duty or workload availability.",
-        Handler: (Func<CancellationToken, Task<IReadOnlyList<EngineeringTeamMember>>>)ListEngineeringAgentsAsync);
+        Description: "Lists only enabled YuMes agents in the specified project with their IDs, names, disciplines and status. Does not indicate duty or workload availability.",
+        Handler: (Func<CancellationToken, Task<IReadOnlyList<EngineeringTeamMember>>>)RequireProjectScopeAsync);
 
     internal FunctionDefinition GetDefinition(Guid projectId) => GetDefinition() with
     {
-        Handler = (Func<CancellationToken, Task<IReadOnlyList<EngineeringTeamMember>>>)(async token =>
-            (await agentsRepository.ListForProjectAsync(projectId, token))
-                .Where(agent => agent.Status == AgentStatus.Active)
-                .Select(agent => new EngineeringTeamMember(agent.Id, agent.Name, agent.DisciplineName, null, agent.Status.ToString())).ToArray())
+        Handler = (Func<CancellationToken, Task<IReadOnlyList<EngineeringTeamMember>>>)
+            (token => ListEngineeringAgentsAsync(projectId, token))
     };
 
-    private async Task<IReadOnlyList<EngineeringTeamMember>> ListEngineeringAgentsAsync(CancellationToken token)
-    {
-        var agents = await sender.Send(new ListAgentsQuery(), token);
+    private static Task<IReadOnlyList<EngineeringTeamMember>> RequireProjectScopeAsync(CancellationToken token) =>
+        Task.FromException<IReadOnlyList<EngineeringTeamMember>>(
+            new UnauthorizedAccessException("An authorized project scope is required."));
 
-        return agents.Where(agent => agent.Status == AgentStatus.Active)
+    private async Task<IReadOnlyList<EngineeringTeamMember>> ListEngineeringAgentsAsync(
+        Guid projectId, CancellationToken token)
+    {
+        if (projectId == Guid.Empty)
+        {
+            throw new UnauthorizedAccessException("An authorized project scope is required.");
+        }
+
+        return (await agentsRepository.ListForProjectAsync(projectId, token))
+            .Where(agent => agent.Status == AgentStatus.Active)
             .Select(agent => new EngineeringTeamMember(
-                agent.Id,
-                agent.Name,
-                agent.DisciplineName,
-                agent.Description,
-                agent.Status.ToString())).ToArray();
+                agent.Id, agent.Name, agent.DisciplineName, null, agent.Status.ToString()))
+            .ToArray();
     }
 }
 

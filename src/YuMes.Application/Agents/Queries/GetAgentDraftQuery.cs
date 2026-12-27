@@ -78,7 +78,7 @@ public sealed class GetAgentDraftHandler(
 
         if (scope.Project is null)
         {
-            return await sender.Send(new GetAgentQuery(query.AgentId, CatalogOnly: true), token);
+            return await sender.Send(new GetAgentQuery(query.AgentId), token);
         }
 
         var agent = await agents.GetIdentityByIdAsync(query.AgentId, token);

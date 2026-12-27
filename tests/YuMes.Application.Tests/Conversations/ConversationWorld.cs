@@ -289,9 +289,6 @@ internal sealed class ConversationWorld
             CancellationToken token) =>
             throw new NotSupportedException();
 
-        public Task<AgentStatus> GetStatusAsync(Guid projectId, Guid agentId, CancellationToken token) =>
-            throw new NotSupportedException();
-
         public void Add(ProjectAgent agent) => throw new NotSupportedException();
     }
 
