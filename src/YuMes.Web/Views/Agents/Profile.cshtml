@@ -38,6 +38,17 @@
                 {
                 <a class="btn studio-icon-button" asp-action="Edit" asp-route-id="@Model.Id" asp-route-projectVersions="@projectVersions" aria-label="Edit profile" title="Edit profile" data-agent-dialog-link>@await Html.PartialAsync("_SidebarIcon", "edit")</a>
                 }
+                @if (!projectVersions &&
+                    ViewData["PlaygroundProject"] is YuMes.Domain.Entities.Project selectedProject &&
+                    ViewData["CatalogAgentStatus"] is AgentStatus.Active)
+                {
+                    <button type="button" class="btn studio-icon-button"
+                            data-playground-url="@Url.Action("CatalogPlayground", new { id = Model.Id, projectId = selectedProject.Id })"
+                            aria-label="Open Playground" title="Open Playground" aria-haspopup="dialog"
+                            aria-controls="agent-playground-dialog">
+                        @await Html.PartialAsync("_SidebarIcon", "playground")
+                    </button>
+                }
                 @if (Model.ProjectId.HasValue)
                 {
                 <a class="btn" asp-action="@(disabled ? "Enable" : "Disable")" asp-route-id="@Model.Id" asp-route-projectId="@Model.ProjectId" data-agent-dialog-link>@(disabled ? "Enable" : "Disable")</a>
@@ -61,7 +72,7 @@
     @if (!projectVersions)
     {
         <p class="studio-notice">
-            This is the catalog template. Run Playground from the agent's project profile.
+            This is the catalog template. Playground runs a temporary preview for the selected project.
             @if (ViewData["PlaygroundProject"] is YuMes.Domain.Entities.Project project)
             {
                 <a asp-controller="Agents" asp-action="ProjectProfile" asp-route-id="@Model.Id" asp-route-projectId="@project.Id">Open in @project.Name</a>
