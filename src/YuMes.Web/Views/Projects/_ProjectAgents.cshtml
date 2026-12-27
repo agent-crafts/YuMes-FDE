@@ -2,9 +2,43 @@
 @model IReadOnlyList<YuMes.Domain.Repositories.ProjectAgentSummary>
 @{
     var projectId = (Guid)ViewData["ProjectProfileId"]!;
+    var candidates = (ViewData["ProjectAgentCandidates"] as IReadOnlyList<YuMes.Domain.Repositories.ProjectAgentSummary> ?? [])
+        .Where(agent => agent.Status != AgentStatus.Active).ToArray();
 }
 <section class="panel studio-profile-panel project-integration-roster" aria-labelledby="project-agents-heading">
-    <h2 id="project-agents-heading">Agents</h2>
+    <div class="studio-profile-panel-heading">
+        <h2 id="project-agents-heading">Agents</h2>
+        <button type="button" class="btn primary" data-project-dialog="project-add-agents">
+            Add agents
+        </button>
+    </div>
+    <dialog class="studio-profile-dialog" id="project-add-agents" aria-labelledby="project-add-agents-title">
+        <form class="studio-form" asp-controller="Projects" asp-action="EnableAgents" asp-route-id="@projectId" method="post">
+            <div class="studio-dialog-heading"><h2 id="project-add-agents-title">Add agents from catalog</h2></div>
+            <p>Select agents to enable in this project. Existing project versions are preserved.</p>
+            @if (candidates.Length == 0)
+            {
+                <p>No additional agents available.</p>
+            }
+            else
+            {
+                <fieldset class="studio-fieldset">
+                    <legend>Available agents</legend>
+                    @foreach (var agent in candidates)
+                    {
+                        <label class="tool-permission-option">
+                            <input type="checkbox" name="agentIds" value="@agent.Id" />
+                            <span>@agent.Name · @agent.DisciplineName</span>
+                        </label>
+                    }
+                </fieldset>
+            }
+            <div class="studio-footer">
+                <button type="button" class="btn" data-close-project-dialog>Cancel</button>
+                <button type="submit" class="btn primary" disabled="@(candidates.Length == 0)">Enable selected</button>
+            </div>
+        </form>
+    </dialog>
     <p class="studio-profile-description">Manage agents available to this project and review their availability, disciplines, and tools.</p>
     @if (Model.Count == 0)
     {
