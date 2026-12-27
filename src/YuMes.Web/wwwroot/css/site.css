@@ -1191,3 +1191,133 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 }
 .btn[data-action-button] > .save-spinner { flex: 0 0 auto; }
 .btn[data-action-button] > .save-spinner[hidden] { display: none; }
+
+.coming-soon-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 16px;
+    width: 100%;
+    align-items: stretch;
+}
+
+.coming-soon-intro {
+    min-width: 0;
+    padding: clamp(20px, 3vw, 36px);
+    border-radius: 14px;
+    background: #173529;
+    color: #fff;
+}
+
+.coming-soon-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.coming-soon-intro .tile {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: #c6eb96;
+    color: #173529;
+}
+
+.coming-soon-badge {
+    border: 1px solid #c4d6ad;
+    border-radius: 999px;
+    padding: 4px 10px;
+    background: #edf5df;
+    color: #426126;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.coming-soon-intro h1 {
+    margin: 18px 0 8px;
+    color: #fff;
+    font-size: clamp(28px, 3vw, 42px);
+    line-height: 1.15;
+}
+
+.coming-soon-description {
+    margin: 0;
+    color: #c9ddcc;
+    max-width: 60ch;
+}
+
+.coming-soon-illustration {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 150px;
+    margin-top: 24px;
+    border-radius: 12px;
+    background: radial-gradient(#52745a 1px, transparent 1px) 0 0 / 13px 13px;
+}
+
+.coming-soon-ring,
+.coming-soon-center {
+    position: absolute;
+    width: 112px;
+    height: 112px;
+    border: 1px solid #769675;
+    border-radius: 50%;
+}
+
+.coming-soon-ring:nth-child(2) {
+    width: 78px;
+    height: 78px;
+}
+
+.coming-soon-center {
+    width: 42px;
+    height: 42px;
+    border-color: #c6eb96;
+    background: #c6eb96;
+}
+
+.coming-soon-capabilities {
+    min-width: 0;
+    padding: clamp(18px, 2.5vw, 28px);
+    border-radius: 14px;
+}
+
+.coming-soon-capabilities h2 {
+    margin: 0 0 14px;
+    font-size: 19px;
+}
+
+.coming-soon-capabilities ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.coming-soon-capabilities li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #f9fbf6;
+    color: var(--ink);
+}
+
+.coming-soon-check {
+    color: #4c7238;
+    font-weight: 700;
+    flex: none;
+}
+
+.coming-soon-footer {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+    .coming-soon-page {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -46,14 +46,14 @@
             <ul class="studio-card-grid" role="list">
                 @foreach (var project in Model)
                 {
-                    <li class="panel studio-agent-card">
+                    <li class="panel studio-agent-card project-card">
                         <div class="studio-person">
                             <span class="studio-icon">
                             @if (!string.IsNullOrWhiteSpace(project.LogoUrl) && YuMes.Web.ViewModels.Projects.ProjectForm.IsSafeLogo(project.LogoUrl))
                             { <img src="@project.LogoUrl" alt="" width="32" height="32" referrerpolicy="no-referrer" /> }
                             else { @await Html.PartialAsync("_SidebarIcon", "overview") }
                             </span>
-                            <div><h3><a asp-action="Profile" asp-route-id="@project.Id">@project.Name</a></h3><p>@project.Description</p></div>
+                            <div><h3><a asp-action="Profile" asp-route-id="@project.Id">@project.Name</a></h3><p title="@project.Description">@project.Description</p></div>
                         </div>
                         <div class="studio-card-footer">
                             @if (badges is not null && badges.TryGetValue(project.Id, out var summary))

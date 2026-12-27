@@ -19,12 +19,14 @@
     var isDisciplines = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Disciplines", StringComparison.OrdinalIgnoreCase);
     var isTeamDirectory = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "TeamDirectory", StringComparison.OrdinalIgnoreCase);
     const string navLink = "mb-[4px] flex flex-row flex-nowrap items-center whitespace-nowrap gap-[12px] rounded-[7px] font-medium hover:bg-[#23382b] aria-[current=page]:bg-[var(--lime)] aria-[current=page]:text-[#213629] motion-safe:transition-colors min-[721px]:gap-[9px]";
-    var upcomingItems = new (string Label, string Icon)[]
+    var isComingSoon = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ComingSoon", StringComparison.OrdinalIgnoreCase);
+    var comingSoonAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var workspaceItems = new (string Label, string Icon, string Action)[]
     {
-        ("My agent", "agents"),
-        ("Work Queue", "work"),
-        ("Approvals", "approvals"),
-        ("Conversations", "memory")
+        ("Approvals", "approvals", "Approvals"),
+        ("Agent Runs", "workflow", "AgentRuns"),
+        ("Deliverables", "reports", "Deliverables"),
+        ("Work Queue", "work", "WorkQueue")
     };
 }
 <!doctype html>
@@ -83,10 +85,10 @@
         <div class="sidebar-navigation">
         <div id="workspace-heading" class="navlabel">WORKSPACE</div>
         <nav aria-labelledby="workspace-heading">
-            <a asp-controller="Home" asp-action="Index" class="@navLink" aria-current="@(isHome ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "office")<span>FDE</span></a>
-            @foreach (var item in upcomingItems)
+            <a asp-controller="Home" asp-action="Index" class="@navLink" aria-current="@(isHome ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "office")<span>Overview</span></a>
+            @foreach (var item in workspaceItems)
             {
-                <span class="@navLink" role="link" aria-disabled="true" title="Page not yet available">@await Html.PartialAsync("_SidebarIcon", item.Icon)<span>@item.Label</span></span>
+                <a asp-controller="ComingSoon" asp-action="@item.Action" class="@navLink" aria-current="@(isComingSoon && comingSoonAction == item.Action ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", item.Icon)<span>@item.Label</span></a>
             }
         </nav>
         @if (User.Identity?.IsAuthenticated == true)
@@ -130,11 +132,10 @@
                 <div id="agent-studio-heading" class="navlabel">AGENT STUDIO</div>
                 <nav aria-labelledby="agent-studio-heading">
                     <a asp-controller="Agents" asp-action="Index" class="@navLink" aria-current="@(isAgents ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "agents")<span>Agents</span></a>
-                    <span class="@navLink" role="link" aria-disabled="true" title="Page not yet available">@await Html.PartialAsync("_SidebarIcon", "memory")<span>Skills</span></span>
+                    <a asp-controller="ComingSoon" asp-action="Skills" class="@navLink" aria-current="@(isComingSoon && comingSoonAction == "Skills" ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "memory")<span>Skills</span></a>
                     <a asp-controller="Tools" asp-action="Index" class="@navLink" aria-current="@(isTools ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "tools")<span>Tools</span></a>
                     <a asp-controller="McpServers" asp-action="Index" class="@navLink" aria-current="@(isIntegrations ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "tool-mcp")<span>Integrations</span></a>
-                    <span class="@navLink" role="link" aria-disabled="true" title="Page not yet available">@await Html.PartialAsync("_SidebarIcon", "workflow")<span>Workflows</span></span>
-                    <span class="@navLink" role="link" aria-disabled="true" title="Page not yet available">@await Html.PartialAsync("_SidebarIcon", "memory")<span>Knowledge</span></span>
+                    <a asp-controller="ComingSoon" asp-action="Workflows" class="@navLink" aria-current="@(isComingSoon && comingSoonAction == "Workflows" ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "workflow")<span>Workflows</span></a>
                 </nav>
             </div>
             <div class="pt-[12px]">
@@ -142,14 +143,7 @@
                 <nav aria-labelledby="administration-heading">
                     <a asp-controller="Users" asp-action="Index" class="@navLink" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "users")<span>Users</span></a>
                     <a asp-controller="Disciplines" asp-action="Index" class="@navLink" aria-current="@(isDisciplines ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "shapes")<span>Disciplines</span></a>
-                    <span class="@navLink" role="link" aria-disabled="true" title="Page not yet available">@await Html.PartialAsync("_SidebarIcon", "approvals")<span>Roles &amp; Permissions</span></span>
-                    <span class="@navLink" role="link" aria-disabled="true" title="Page not yet available">@await Html.PartialAsync("_SidebarIcon", "reports")<span>Audit Logs</span></span>
-                </nav>
-            </div>
-            <div class="pt-[12px]">
-                <div id="settings-heading" class="navlabel">SETTINGS</div>
-                <nav aria-labelledby="settings-heading">
-                    <span class="@navLink" role="link" aria-disabled="true" title="Page not yet available">@await Html.PartialAsync("_SidebarIcon", "agents")<span>Models</span></span>
+                    <a asp-controller="ComingSoon" asp-action="AuditLogs" class="@navLink" aria-current="@(isComingSoon && comingSoonAction == "AuditLogs" ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "reports")<span>Audit Logs</span></a>
                 </nav>
             </div>
         }
@@ -223,9 +217,9 @@
                 else { <a class="btn" asp-controller="Account" asp-action="Login">Sign in</a> }
             </div>
         </header>
-        <main id="main" class="@(isAgents || isTools || isIntegrations || isProjects || isDisciplines || isTeamDirectory || isHome ? "agent-studio-main" : null)" tabindex="-1">@RenderBody()</main>
+        <main id="main" class="@(isAgents || isTools || isIntegrations || isProjects || isDisciplines || isTeamDirectory || isHome || isComingSoon ? "agent-studio-main" : null)" tabindex="-1">@RenderBody()</main>
         <nav class="mobile-bottom-nav" aria-label="Mobile workspace navigation">
-            <a asp-controller="Home" asp-action="Index" aria-current="@(isHome ? "page" : null)"><span class="mobile-tab-icon">@await Html.PartialAsync("_SidebarIcon", "office")</span><span>FDE</span></a>
+            <a asp-controller="Home" asp-action="Index" aria-current="@(isHome ? "page" : null)"><span class="mobile-tab-icon">@await Html.PartialAsync("_SidebarIcon", "office")</span><span>Overview</span></a>
             @if (canManageTeam)
             {
             <a asp-controller="TeamDirectory" asp-action="Index" aria-current="@(isTeamDirectory ? "page" : null)"><span class="mobile-tab-icon">@await Html.PartialAsync("_SidebarIcon", "directory")</span><span>Team</span></a>
