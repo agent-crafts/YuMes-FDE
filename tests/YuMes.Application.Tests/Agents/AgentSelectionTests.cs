@@ -144,6 +144,9 @@ public sealed class AgentSelectionTests
 
     private sealed class Repository(Agent agent) : IAgentRepository
     {
+        public Task<IReadOnlyList<Agent>> ListWithVersionsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token) =>
+            throw new NotSupportedException();
+
         public Task<Agent?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult<Agent?>(agent.Id == id && agent.IsActive ? agent : null);
         public Task<bool> ExistAllAsync(IReadOnlyCollection<Guid> ids, CancellationToken token = default) => throw new NotSupportedException();

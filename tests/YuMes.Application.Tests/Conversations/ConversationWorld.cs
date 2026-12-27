@@ -265,6 +265,10 @@ internal sealed class ConversationWorld
 
     private sealed class WorldProjectAgents(ConversationWorld world) : IProjectAgentRepository
     {
+        public Task<IReadOnlyList<ProjectAgent>> ListTrackedForAgentsAsync(
+            Guid projectId, IReadOnlyCollection<Guid> agentIds, CancellationToken token) =>
+            throw new NotSupportedException();
+
         public Task<bool> IsEnabledForUserAsync(Guid projectId, Guid agentId, Guid userId, CancellationToken token)
         {
             world.ObservedTokens.Add(token);

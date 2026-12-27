@@ -185,6 +185,9 @@ public class ListToolsTests
 
     private sealed class AgentRepository : IAgentRepository
     {
+        public Task<IReadOnlyList<Agent>> ListWithVersionsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token) =>
+            throw new NotSupportedException();
+
         public AgentSummary Summary { get; } = new(Guid.NewGuid(), "Engineer", "Engineering", null, null);
         public int ListCalls { get; private set; }
         public Task<IReadOnlyList<AgentSummary>> ListAsync(CancellationToken token)

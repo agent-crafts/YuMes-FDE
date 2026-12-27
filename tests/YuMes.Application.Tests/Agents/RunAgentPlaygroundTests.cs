@@ -419,6 +419,10 @@ public class RunAgentPlaygroundTests
 
     private sealed class ProjectAgents : IProjectAgentRepository
     {
+        public Task<IReadOnlyList<ProjectAgent>> ListTrackedForAgentsAsync(
+            Guid projectId, IReadOnlyCollection<Guid> agentIds, CancellationToken token) =>
+            throw new NotSupportedException();
+
         public ProjectAgent Assignment { get; }
         public ProjectAgents(Agent agent, Guid projectId, bool enabled = true)
         {
@@ -473,6 +477,9 @@ public class RunAgentPlaygroundTests
 
     private sealed class TestRepository(Agent agent) : IAgentRepository
     {
+        public Task<IReadOnlyList<Agent>> ListWithVersionsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token) =>
+            throw new NotSupportedException();
+
         public Task<Agent?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult<Agent?>(agent.Id == id && agent.IsActive ? agent : null);
 
