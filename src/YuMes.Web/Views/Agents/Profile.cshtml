@@ -39,8 +39,7 @@
                 <a class="btn studio-icon-button" asp-action="Edit" asp-route-id="@Model.Id" asp-route-projectVersions="@projectVersions" aria-label="Edit profile" title="Edit profile" data-agent-dialog-link>@await Html.PartialAsync("_SidebarIcon", "edit")</a>
                 }
                 @if (!projectVersions &&
-                    ViewData["PlaygroundProject"] is YuMes.Domain.Entities.Project selectedProject &&
-                    ViewData["CatalogAgentStatus"] is AgentStatus.Active)
+                    ViewData["PlaygroundProject"] is YuMes.Domain.Entities.Project selectedProject)
                 {
                     <button type="button" class="btn studio-icon-button"
                             data-playground-url="@Url.Action("CatalogPlayground", new { id = Model.Id, projectId = selectedProject.Id })"

@@ -91,8 +91,7 @@
                             <div class="mcp-card-badges">
                                 <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
                             </div>
-                            @if (statusProjectId is Guid projectId && statuses is not null &&
-                                statuses.TryGetValue(agent.Id, out var playgroundStatus) && playgroundStatus == AgentStatus.Active)
+                            @if (statusProjectId is Guid projectId)
                             {
                                 <div class="studio-card-actions">
                                 <button type="button" class="btn studio-icon-button"
@@ -101,6 +100,15 @@
                                         aria-haspopup="dialog" aria-controls="agent-playground-dialog">
                                     @await Html.PartialAsync("_SidebarIcon", "playground")
                                 </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="studio-card-actions">
+                                    <button type="button" class="btn studio-icon-button" disabled
+                                            aria-label="Select a project to open Playground" title="Select a project to open Playground">
+                                        @await Html.PartialAsync("_SidebarIcon", "playground")
+                                    </button>
                                 </div>
                             }
                         </div>
