@@ -134,7 +134,6 @@
                     <a asp-controller="Tools" asp-action="Index" class="@navLink" aria-current="@(isTools ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "tools")<span>Tools</span></a>
                     <a asp-controller="McpServers" asp-action="Index" class="@navLink" aria-current="@(isIntegrations ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "tool-mcp")<span>Integrations</span></a>
                     <span class="@navLink" role="link" aria-disabled="true" title="Page not yet available">@await Html.PartialAsync("_SidebarIcon", "workflow")<span>Workflows</span></span>
-                    <span class="@navLink" role="link" aria-disabled="true" title="Page not yet available">@await Html.PartialAsync("_SidebarIcon", "memory")<span>Knowledge</span></span>
                 </nav>
             </div>
             <div class="pt-[12px]">
