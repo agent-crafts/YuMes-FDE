@@ -35,7 +35,7 @@ public sealed class GetAgentProfileTests
         };
         var agentId = selection == "missing-agent" ? Guid.NewGuid() : fixture.Agent.Id;
 
-        var result = await fixture.PlaygroundHandler.Handle(new(agentId, versionId), default);
+        var result = await fixture.PlaygroundHandler.Handle(new(agentId, selected ? fixture.ProjectId : Guid.Empty, versionId), default);
 
         Assert.Equal(expected, result.Status);
         if (expected == AgentSelectionStatus.Found)
@@ -51,10 +51,10 @@ public sealed class GetAgentProfileTests
     [Theory]
     [InlineData(true, true, false, false, false, false, "catalog")]
     [InlineData(true, true, true, false, false, false, "project")]
-    [InlineData(false, true, false, true, false, false, "project")]
+    [InlineData(false, true, true, true, false, false, "project")]
     [InlineData(false, true, false, false, false, false, null)]
     [InlineData(false, true, false, true, true, false, null)]
-    [InlineData(true, false, true, false, false, false, null)]
+    [InlineData(true, false, true, false, false, false, "project")]
     [InlineData(false, false, false, true, false, false, null)]
     [InlineData(false, true, true, true, false, true, null)]
     public async Task Version_scope_requires_authorization_without_falling_back_from_project_mode(
@@ -63,7 +63,7 @@ public sealed class GetAgentProfileTests
     {
         var fixture = new Fixture(owner, selected, manager, inactive);
         var id = missingAgent ? Guid.NewGuid() : fixture.Agent.Id;
-        var result = await fixture.VersionHandler.Handle(new(id, projectVersions), default);
+        var result = await fixture.VersionHandler.Handle(new(id, projectVersions ? fixture.ProjectId : null), default);
 
         if (expectedModel is null)
         {
@@ -73,10 +73,10 @@ public sealed class GetAgentProfileTests
         {
             Assert.NotNull(result);
             Assert.Equal(expectedModel, result.ActiveVersion?.Model);
-            Assert.Equal(expectedModel == "project" ? fixture.Context.ProjectId : null, result.ProjectId);
+            Assert.Equal(expectedModel == "project" ? fixture.ProjectId : null, result.ProjectId);
         }
 
-        Assert.Equal(selected && !inactive && (owner ? projectVersions : manager) ? 1 : 0, fixture.ProjectReads);
+        Assert.Equal(projectVersions && !inactive && (owner || manager) ? 1 : 0, fixture.ProjectReads);
         Assert.Equal(0, fixture.ToolReads);
     }
 
@@ -84,20 +84,23 @@ public sealed class GetAgentProfileTests
     [InlineData(true, false, false, "catalog")]
     [InlineData(true, true, false, "catalog")]
     [InlineData(true, true, true, "project")]
-    [InlineData(false, true, false, "project")]
+    [InlineData(false, true, true, "project")]
+    [InlineData(true, false, true, "project")]
+    [InlineData(false, false, true, "project")]
     public async Task Profile_preserves_scope_summary_and_tool_visibility(
         bool owner, bool selected, bool projectVersions, string expectedModel)
     {
         var fixture = new Fixture(owner, selected, manager: !owner);
         var result = Assert.IsType<AgentProfile>(await fixture.Handler.Handle(
-            new(fixture.Agent.Id, projectVersions), default));
+            new(fixture.Agent.Id, projectVersions ? fixture.ProjectId : null), default));
 
-        Assert.Equal(fixture.Context.ProjectId, result.Agent.ProjectId);
+        Assert.Equal(expectedModel == "project" ? fixture.ProjectId : null, result.Agent.ProjectId);
         Assert.Equal(expectedModel, result.Agent.ActiveVersion?.Model);
         Assert.Equal(!owner || projectVersions, result.ProjectVersions);
         Assert.Equal(fixture.Tool, Assert.Single(result.Tools));
-        Assert.Equal(owner, result.AssignmentCatalog is not null);
-        Assert.Equal(selected ? 1 : 0, fixture.ProjectReads);
+        Assert.Equal(owner && !projectVersions, result.AssignmentCatalog is not null);
+        Assert.Equal(projectVersions ? 1 : 0, fixture.ProjectReads);
+        Assert.Equal(result.Agent.ProjectId, fixture.ToolProjectId);
     }
 
     [Theory]
@@ -109,8 +112,18 @@ public sealed class GetAgentProfileTests
         var fixture = new Fixture(owner: false, selected: true, manager: inactive || missingAgent, inactive);
         var id = missingAgent ? Guid.NewGuid() : fixture.Agent.Id;
 
-        Assert.Null(await fixture.Handler.Handle(new(id), default));
+        Assert.Null(await fixture.Handler.Handle(new(id, fixture.ProjectId), default));
         Assert.Equal(0, fixture.ToolReads);
+    }
+
+    [Fact]
+    public async Task Explicit_project_playground_does_not_require_ambient_selection()
+    {
+        var fixture = new Fixture(owner: false, selected: false, manager: true);
+        var result = await fixture.PlaygroundHandler.Handle(
+            new(fixture.Agent.Id, fixture.ProjectId, fixture.DraftId), default);
+        Assert.Equal(AgentSelectionStatus.Found, result.Status);
+        Assert.Equal(fixture.ProjectId, result.Agent!.ProjectId);
     }
 
     private sealed class Context(Guid userId, Guid? projectId) : IApplicationContext
@@ -127,10 +140,12 @@ public sealed class GetAgentProfileTests
         public GetAgentProfileHandler Handler { get; }
         public GetAgentVersionScopeHandler VersionHandler { get; }
         public GetAgentPlaygroundHandler PlaygroundHandler { get; }
+        public Guid ProjectId { get; }
         public Guid DraftId { get; }
         public Guid ActiveId { get; }
         public int ProjectReads { get; private set; }
         public int ToolReads { get; private set; }
+        public Guid? ToolProjectId { get; private set; }
 
         public Fixture(bool owner, bool selected, bool manager, bool inactive = false)
         {
@@ -142,6 +157,7 @@ public sealed class GetAgentProfileTests
             }
 
             var project = Project.Create("Project");
+            ProjectId = project.Id;
             Context = new Context(user.Id, selected ? project.Id : null);
             var published = Agent.AddDraft("Catalog instructions", "catalog", 0.2m);
             Agent.Activate(published);
@@ -167,8 +183,6 @@ public sealed class GetAgentProfileTests
             var agents = TestProxy<IAgentRepository>.Create((method, args) => method.Name switch
             {
                 "GetIdentityByIdAsync" => Task.FromResult<Agent?>(Equals(args![0], Agent.Id) ? Agent : null),
-                "GetActiveVersionSummaryAsync" => Task.FromResult<AgentVersionSummary?>(
-                    new(1, published.Instructions, published.Model, published.Temperature, published.ActivatedAtUtc)),
                 _ => throw new NotSupportedException(method.Name)
             });
             var assignments = TestProxy<IProjectAgentRepository>.Create((_, _) =>
@@ -176,24 +190,24 @@ public sealed class GetAgentProfileTests
             var disciplines = TestProxy<IDisciplineRepository>.Create((_, _) =>
                 Task.FromResult<Discipline?>(null));
             var access = new ProjectManagementAccess(Context, projects, users);
-            var projectVersions = new GetProjectAgentVersionsHandler(assignments, agents, access, Context, disciplines);
+            var projectVersions = new GetProjectAgentVersionsHandler(assignments, agents, access, disciplines);
             var sender = TestProxy<ISender>.Create((method, args) =>
             {
                 switch (args![0])
                 {
                     case GetProjectAgentVersionsQuery query:
                         return projectVersions.Handle(query, (CancellationToken)args[1]!);
-                    case GetAgentQuery { CatalogOnly: true }:
+                    case GetAgentQuery:
                         return ValueTask.FromResult<AgentDetails?>(new AgentDetails(
                             Agent.Id, Agent.Name, null, AgentStatus.Disabled, Agent.CreatedAtUtc, null, [],
                             ActiveVersion: new(1, published.Instructions, published.Model, published.Temperature,
                                 published.ActivatedAtUtc)));
                     case GetAgentToolsQuery tools:
-                        Assert.Equal(Context.ProjectId, tools.ProjectId);
+                        ToolProjectId = tools.ProjectId;
                         ToolReads++;
                         return ValueTask.FromResult<IReadOnlyList<AgentToolSummary>>([Tool]);
                     case GetAgentToolAssignmentCatalogQuery catalog when owner:
-                        Assert.Equal(Context.ProjectId, catalog.ProjectId);
+                        Assert.Equal(Agent.Id, catalog.AgentId);
                         return ValueTask.FromResult(new AgentToolAssignmentCatalog([], []));
                     default:
                         throw new NotSupportedException(method.Name);
@@ -201,7 +215,7 @@ public sealed class GetAgentProfileTests
             });
             Handler = new(Context, users, access, agents, assignments, disciplines, sender);
             VersionHandler = new(new AgentVersionScopeAccess(Context, users, access), agents, assignments, disciplines, sender);
-            PlaygroundHandler = new(Context, sender);
+            PlaygroundHandler = new(sender);
         }
     }
 }

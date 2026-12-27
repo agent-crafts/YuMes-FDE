@@ -1,3 +1,4 @@
+using YuMes.Application.ProjectAgentTools.Helpers;
 using Mediator;
 using YuMes.Application.ProjectAgents.Helpers;
 using YuMes.Application.Projects.Helpers;
@@ -13,13 +14,14 @@ public sealed record SetProjectAgentStatusCommand(
     Guid ProjectId,
     Guid AgentId,
     AgentStatus Status,
-    string? ConfirmationName,
-    bool IsOwner) : ICommand<AgentSaveResult>;
+    string? ConfirmationName) : ICommand<AgentSaveResult>;
 
 public sealed class SetProjectAgentStatusHandler(
     ProjectManagementAccess access,
     IAgentRepository agents,
     IProjectAgentRepository projectAgents,
+    IToolRepository tools,
+    IProjectAgentToolRepository projectAgentTools,
     IUnitOfWork work)
     : ICommandHandler<SetProjectAgentStatusCommand, AgentSaveResult>
 {
@@ -33,7 +35,7 @@ public sealed class SetProjectAgentStatusHandler(
         return await work.ExecuteAsync(
             async ct =>
             {
-                if (!await access.CanManageCurrentProjectAsync(command.ProjectId, ct))
+                if (await access.GetAsync(command.ProjectId, ct) is null)
                 {
                     return AgentSaveResult.NotFound;
                 }
@@ -68,12 +70,17 @@ public sealed class SetProjectAgentStatusHandler(
 
                 if (command.Status == AgentStatus.Active)
                 {
-                    if (assignment.Versions.Count == 0)
+                    var initializeTools = assignment.Versions.Count == 0;
+                    if (initializeTools)
                     {
                         assignment.InitializeVersion(source!);
                     }
 
                     assignment.Enable();
+                    if (initializeTools)
+                    {
+                        await InitializeProjectAgentTools.EnableAsync([assignment], tools, projectAgentTools, ct);
+                    }
                 }
                 else
                 {

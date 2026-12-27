@@ -10,6 +10,33 @@ namespace YuMes.Application.Tests.Tools;
 
 public sealed class AuthorizedToolProviderTests
 {
+    private static readonly Guid ProjectId = Guid.NewGuid();
+
+    [Fact]
+    public async Task Missing_project_scope_denies_tool_resolution()
+    {
+        var provider = CreateProvider([], [], new RecordingLogger());
+        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Rejects_catalog_entries_without_matching_project_scope(bool missingScope)
+    {
+        var entry = new AuthorizedTool(Guid.NewGuid(), "native_tool", "A native tool.", ToolType.Native,
+            ProjectId: missingScope ? null : Guid.NewGuid());
+        var catalog = TestProxy<IToolRepository>.Create((method, _) =>
+        {
+            Assert.Equal(nameof(IToolRepository.ListAuthorizedForProjectAsync), method.Name);
+            return Task.FromResult<IReadOnlyList<AuthorizedTool>>([entry]);
+        });
+
+        var provider = new AuthorizedToolProvider(catalog, [new NativeTool("native_tool")], new RecordingLogger());
+
+        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId));
+    }
+
     [Fact]
     public async Task Resolves_authorized_native_definition_and_preserves_invocation_authorization()
     {
@@ -28,7 +55,7 @@ public sealed class AuthorizedToolProviderTests
                 return Task.FromResult(true);
             });
 
-        var resolved = await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default);
+        var resolved = await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId);
         var tool = Assert.IsType<FunctionDefinition>(Assert.Single(resolved));
 
         Assert.Equal("native_tool", tool.Name);
@@ -64,10 +91,10 @@ public sealed class AuthorizedToolProviderTests
             logger);
 
         var tool = Assert.IsType<McpToolDefinition>(
-            Assert.Single(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default)));
+            Assert.Single(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId)));
 
         Assert.Equal(
-            requiresCredentialReference ? serverId.ToString("D") : null,
+            requiresCredentialReference ? $"{ProjectId:D}:{serverId:D}" : null,
             tool.Connection.CredentialReference);
         Assert.Empty(logger.Entries);
     }
@@ -84,7 +111,7 @@ public sealed class AuthorizedToolProviderTests
             [],
             logger);
 
-        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default));
+        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId));
 
         var warning = Assert.Single(logger.Entries);
         Assert.Equal(LogLevel.Warning, warning.Level);
@@ -115,7 +142,7 @@ public sealed class AuthorizedToolProviderTests
             McpAuthenticationType.ApiKey);
         var provider = CreateProvider([tool], [], logger);
 
-        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default));
+        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId));
 
         var warning = Assert.Single(logger.Entries);
         Assert.Contains(expectedReason, warning.Message);
@@ -150,7 +177,7 @@ public sealed class AuthorizedToolProviderTests
             logger);
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default));
+            () => provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId));
 
         Assert.Equal(message, error.Message);
         Assert.DoesNotContain(endpoint, error.Message);
@@ -177,7 +204,7 @@ public sealed class AuthorizedToolProviderTests
             [],
             logger);
 
-        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default));
+        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId));
 
         var warning = Assert.Single(logger.Entries);
         Assert.Contains("MCP server identifier is missing or invalid.", warning.Message);
@@ -204,7 +231,7 @@ public sealed class AuthorizedToolProviderTests
             [],
             logger);
 
-        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default));
+        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId));
 
         var warning = Assert.Single(logger.Entries);
         Assert.Contains("MCP authentication type is unsupported.", warning.Message);
@@ -218,7 +245,7 @@ public sealed class AuthorizedToolProviderTests
         var logger = new RecordingLogger();
         var provider = CreateProvider([], [], logger);
 
-        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default));
+        Assert.Empty(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId));
         Assert.Empty(logger.Entries);
     }
 
@@ -240,7 +267,7 @@ public sealed class AuthorizedToolProviderTests
             });
 
         var tool = Assert.Single(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default,
-            _ => Task.FromResult(executionAllowed)));
+            _ => Task.FromResult(executionAllowed), ProjectId));
 
         Assert.True(await tool.Authorize!(default));
 
@@ -262,10 +289,11 @@ public sealed class AuthorizedToolProviderTests
     {
         var catalog = TestProxy<IToolRepository>.Create((method, args) => method.Name switch
         {
-            nameof(IToolRepository.ListAuthorizedAsync) =>
-                Task.FromResult(authorizedTools),
-            nameof(IToolRepository.IsAuthorizedAsync) =>
-                authorize!((AuthorizedTool)args![0]!, (CancellationToken)args[3]!),
+            nameof(IToolRepository.ListAuthorizedForProjectAsync) =>
+                Task.FromResult<IReadOnlyList<AuthorizedTool>>(authorizedTools
+                    .Select(tool => tool with { ProjectId = tool.ProjectId ?? (Guid)args![0]! }).ToArray()),
+            nameof(IToolRepository.IsAuthorizedForProjectAsync) =>
+                authorize!((AuthorizedTool)args![1]!, (CancellationToken)args[4]!),
             _ => throw new NotSupportedException(method.Name)
         });
 

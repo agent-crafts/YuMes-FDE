@@ -5,7 +5,7 @@ using YuMes.Domain.Repositories;
 namespace YuMes.Application.ProjectMcpServers.Queries;
 
 public sealed record ProjectMcpServerList(Guid ProjectId, string ProjectName, IReadOnlyList<ProjectMcpServerItem> Items);
-public sealed record ListProjectMcpServersQuery(Guid ProjectId, bool IsOwner) : IQuery<ProjectMcpServerList?>;
+public sealed record ListProjectMcpServersQuery(Guid ProjectId) : IQuery<ProjectMcpServerList?>;
 public sealed class ListProjectMcpServersHandler(ProjectManagementAccess access, IProjectMcpServerRepository integrations)
     : IQueryHandler<ListProjectMcpServersQuery, ProjectMcpServerList?>
 {

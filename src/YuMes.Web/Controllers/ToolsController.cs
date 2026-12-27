@@ -21,7 +21,6 @@ public sealed class ToolsController(ISender sender) : Controller
         var result = await sender.Send(new GetToolCatalogQuery(type, serverId, projectId, User.IsInRole("Owner")), token);
         if (result is null) return NotFound();
         ViewData["ToolProject"] = result.Project;
-        ViewData["ToolSyncAvailability"] = result.SyncAvailability;
         return View(result.Catalog);
     }
 
@@ -51,30 +50,6 @@ public sealed class ToolsController(ISender sender) : Controller
         if (result is null) return NotFound();
         ViewData["ToolProject"] = result.Project;
         return View(result.Profile);
-    }
-    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
-    [HttpGet("{id:guid}/agents/search")]
-    public async Task<IActionResult> SearchAgents(Guid id, [FromQuery] string? query, CancellationToken token)
-    {
-        if (query?.Length > 100) return BadRequest();
-        var matches = await sender.Send(new SearchToolAgentsQuery(id, query ?? ""), token);
-        if (matches is null) return NotFound();
-        Response.Headers.CacheControl = "no-store";
-        return PartialView("_AgentSearchResults", matches);
-    }
-
-    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
-    [HttpPost("{id:guid}/permissions")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Permissions(Guid id, [FromForm] Guid[] agentIds, CancellationToken token, Guid? projectId = null)
-    {
-        if (!ModelState.IsValid) return BadRequest();
-        var result = await sender.Send(new SetToolPermissionsCommand(id, agentIds ?? []), token);
-        if (result == SetToolPermissionsResult.NotFound) return NotFound();
-        if (result == SetToolPermissionsResult.Invalid) return BadRequest();
-        if (result == SetToolPermissionsResult.Conflict) return Conflict("Permissions changed concurrently. Reload and retry.");
-        TempData["ToolNotice"] = "Agent assignments saved.";
-        return RedirectToAction(nameof(Profile), new { id, projectId });
     }
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
     [HttpPost("{id:guid}/user-permissions")]
@@ -107,13 +82,14 @@ public sealed class ToolsController(ISender sender) : Controller
         return RedirectToAction(nameof(Profile), new { id, projectId });
     }
 
-    [HttpPost("{id:guid}/manage")]
+    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
+    [HttpPost("{id:guid}/delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Manage(Guid id, [FromForm] ToolManagementAction? operation, [FromForm] string? confirmationName, CancellationToken token, Guid? projectId = null)
+    public async Task<IActionResult> Delete(Guid id, [FromForm] string? confirmationName,
+        CancellationToken token, Guid? projectId = null)
     {
-        if (!ModelState.IsValid || operation is null) return BadRequest();
-        var result = await sender.Send(new ManageScopedToolCommand(id, operation.Value, confirmationName,
-            projectId, User.IsInRole("Owner")), token);
+        if (!ModelState.IsValid) return BadRequest();
+        var result = await sender.Send(new DeleteToolCommand(id, confirmationName), token);
         if (result == ToolManagementResult.Forbidden) return Forbid();
         if (result == ToolManagementResult.NotFound) return NotFound();
         if (result == ToolManagementResult.Invalid) return BadRequest();
@@ -124,12 +100,8 @@ public sealed class ToolsController(ISender sender) : Controller
             TempData["ToolNoticeError"] = true;
             return RedirectToAction(nameof(Profile), new { id, projectId });
         }
-        TempData["ToolNotice"] = operation.Value switch
-        {
-            ToolManagementAction.Enable => "Tool enabled.",
-            ToolManagementAction.Disable => "Tool disabled.",
-            _ => "Tool deleted."
-        };
-        return operation == ToolManagementAction.Delete ? RedirectToAction(nameof(Index), new { projectId }) : RedirectToAction(nameof(Profile), new { id, projectId });
+
+        TempData["ToolNotice"] = "Tool deleted.";
+        return RedirectToAction(nameof(Index), new { projectId });
     }
 }

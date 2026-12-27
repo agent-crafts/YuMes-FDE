@@ -5,6 +5,7 @@ using YuMes.Agentic.Mcp.Authentication;
 using YuMes.Application;
 using YuMes.Application.Tests.Agents;
 using YuMes.Domain.Enums;
+using YuMes.Domain.Entities;
 using YuMes.Domain.Repositories;
 using YuMes.Domain.Services;
 
@@ -14,6 +15,8 @@ public sealed class StoredMcpCredentialProviderTests
 {
     private static readonly Guid ProjectId = Guid.NewGuid();
     private static readonly Guid ServerId = Guid.NewGuid();
+    private static readonly User Owner = User.CreateOwner("owner", "owner@example.test");
+    private static readonly User Member = User.CreateMember("member", "member@example.test");
     private static readonly Uri Endpoint = new("https://mcp.example.test/mcp");
 
     [Theory]
@@ -99,13 +102,32 @@ public sealed class StoredMcpCredentialProviderTests
     }
 
     [Fact]
-    public async Task Rejects_credentials_without_a_current_project()
+    public async Task Rejects_credentials_without_a_current_user()
     {
         var error = await Assert.ThrowsAsync<UnauthorizedAccessException>(
             () => GetCredentialAsync(
                 null,
                 new TestSecretProtector("unused"),
                 applicationContext: new TestApplicationContext(null)));
+
+        Assert.Equal("MCP credential is unavailable or unauthorized.", error.Message);
+    }
+
+    [Fact]
+    public async Task Rejects_a_server_only_reference_even_with_a_current_project()
+    {
+        var error = await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            GetCredentialAsync(null, new TestSecretProtector("unused"), ServerId.ToString("D")));
+
+        Assert.Equal("Invalid MCP credential reference.", error.Message);
+    }
+
+    [Fact]
+    public async Task Rejects_a_project_reference_for_an_unassigned_user()
+    {
+        var error = await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            GetCredentialAsync(null, new TestSecretProtector("unused"),
+                applicationContext: new TestApplicationContext(ProjectId, Member.Id)));
 
         Assert.Equal("MCP credential is unavailable or unauthorized.", error.Message);
     }
@@ -127,6 +149,14 @@ public sealed class StoredMcpCredentialProviderTests
             .AddApplication()
             .AddSingleton(repository ?? CreateRepository(credential))
             .AddSingleton<IApplicationContext>(applicationContext ?? new TestApplicationContext(ProjectId))
+            .AddSingleton(TestProxy<IUserRepository>.Create((method, _) =>
+                method.Name == nameof(IUserRepository.GetByIdAsync)
+                    ? Task.FromResult<User?>(applicationContext?.UserId == Member.Id ? Member : Owner)
+                    : throw new NotSupportedException(method.Name)))
+            .AddSingleton(TestProxy<IProjectRepository>.Create((method, _) =>
+                method.Name == nameof(IProjectRepository.IsAssignedAsync)
+                    ? Task.FromResult(false)
+                    : throw new NotSupportedException(method.Name)))
             .AddSingleton(protector)
             .BuildServiceProvider();
 
@@ -135,7 +165,7 @@ public sealed class StoredMcpCredentialProviderTests
         {
             var provider = scope.ServiceProvider.GetRequiredService<IMcpCredentialProvider>();
             return await provider.GetCredentialAsync(
-                new McpConnectionOptions(Endpoint, credentialReference ?? ServerId.ToString("D")));
+                new McpConnectionOptions(Endpoint, credentialReference ?? $"{ProjectId:D}:{ServerId:D}"));
         }
     }
 
@@ -159,9 +189,9 @@ public sealed class StoredMcpCredentialProviderTests
         }
     }
 
-    private sealed class TestApplicationContext(Guid? projectId) : IApplicationContext
+    private sealed class TestApplicationContext(Guid? projectId, Guid? userId = null) : IApplicationContext
     {
-        public Guid? UserId => null;
+        public Guid? UserId => projectId is null ? null : userId ?? Owner.Id;
         public Guid? ProjectId => projectId;
     }
 }

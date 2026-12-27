@@ -9,7 +9,7 @@ using YuMes.Domain.Repositories;
 using YuMes.Domain.Services;
 namespace YuMes.Application.ProjectMcpServers.Commands;
 
-public sealed record TestProjectMcpConnectionCommand(Guid ProjectId, Guid ServerId, bool IsOwner) : ICommand<ProjectMcpOperationResult>;
+public sealed record TestProjectMcpConnectionCommand(Guid ProjectId, Guid ServerId) : ICommand<ProjectMcpOperationResult>;
 public sealed class TestProjectMcpConnectionHandler(ProjectManagementAccess access, IProjectMcpServerRepository projects, IMcpServerRepository servers, ISecretProtector protector, ISender sender, ILogger<TestProjectMcpConnectionHandler> logger)
     : ICommandHandler<TestProjectMcpConnectionCommand, ProjectMcpOperationResult>
 {

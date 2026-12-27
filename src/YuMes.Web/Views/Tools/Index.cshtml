@@ -7,7 +7,6 @@
     var selected = Model.SelectedServer;
     var project = ViewData["ToolProject"] as YuMes.Domain.Entities.Project;
     var owner = User.IsInRole("Owner");
-    var sync = ViewData["ToolSyncAvailability"] as YuMes.Application.McpServers.Models.McpToolSyncAvailability;
 }
 <section class="agent-studio" aria-labelledby="tools-heading">
     @await Html.PartialAsync("_StudioCatalogHeader", "Tools")
@@ -54,10 +53,6 @@
                                 <p class="studio-card-role">@(tool.Type == YuMes.Domain.Enums.ToolType.Mcp ? "MCP" : "Native") Tool@(selected is null ? "" : $" · {selected.Name}")</p>
                             </div>
                         </div>
-                        @if (project is not null)
-                        {
-                            <span class="studio-pill" data-status="@tool.Status">@(tool.Status == YuMes.Domain.Enums.ToolStatus.Active ? "Enabled" : "Disabled")</span>
-                        }
                         <div class="studio-card-footer">
                             @if (owner || project is not null) { <span class="studio-model-badge" title="Assigned agents">Agents: @tool.AssignedAgentCount</span> }
                         </div>

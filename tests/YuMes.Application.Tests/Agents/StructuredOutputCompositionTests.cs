@@ -30,7 +30,7 @@ public sealed class StructuredOutputCompositionTests
             catalog,
             [new NativeTool(() => invocations++)],
             NullLogger<AuthorizedToolProvider>.Instance);
-        var tools = await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default);
+        var tools = await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: Guid.NewGuid());
         var client = new Client("{\"Recommendation\":\"Use CQRS\",\"Confidence\":4}", callTool: "lookup");
 
         var response = await RunAsync(client, Request(tools));
@@ -88,9 +88,9 @@ public sealed class StructuredOutputCompositionTests
     private static IToolRepository Catalog(Action onAuthorize) =>
         TestProxy<IToolRepository>.Create((method, args) => method.Name switch
         {
-            "ListAuthorizedAsync" => Task.FromResult<IReadOnlyList<AuthorizedTool>>(
-                [new AuthorizedTool(Guid.NewGuid(), "lookup", "Looks something up.", ToolType.Native)]),
-            "IsAuthorizedAsync" => AuthorizeAsync(onAuthorize),
+            "ListAuthorizedForProjectAsync" => Task.FromResult<IReadOnlyList<AuthorizedTool>>(
+                [new AuthorizedTool(Guid.NewGuid(), "lookup", "Looks something up.", ToolType.Native, ProjectId: (Guid)args![0]!)]),
+            "IsAuthorizedForProjectAsync" => AuthorizeAsync(onAuthorize),
             _ => throw new NotSupportedException(method.Name)
         });
 

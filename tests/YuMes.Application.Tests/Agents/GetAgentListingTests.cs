@@ -9,12 +9,14 @@ namespace YuMes.Application.Tests.Agents;
 
 public class GetAgentListingTests
 {
-    [Fact]
-    public async Task Owner_without_project_receives_catalog_listing()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Owner_receives_catalog_listing_when_requested(bool hasSelectedProject)
     {
         var owner = User.CreateOwner("owner", "owner@example.com");
         var project = Project.Create("Project");
-        var context = new ListingContext(owner.Id, null);
+        var context = new ListingContext(owner.Id, hasSelectedProject ? project.Id : null);
         var catalogAgents = new AgentSummary[] { Summary() };
         var handler = CreateHandler(
             context,
@@ -24,11 +26,28 @@ public class GetAgentListingTests
             catalogAgents,
             []);
 
-        var result = await handler.Handle(new GetAgentListingQuery(), CancellationToken.None);
+        var result = await handler.Handle(new GetAgentListingQuery(CatalogOnly: hasSelectedProject), CancellationToken.None);
 
         Assert.Null(result.Project);
         Assert.Equal(catalogAgents, result.CatalogAgents);
         Assert.Null(result.ProjectAgents);
+    }
+
+    [Fact]
+    public async Task Catalog_statuses_are_scoped_to_the_selected_project()
+    {
+        var owner = User.CreateOwner("owner", "owner@example.com");
+        var project = Project.Create("Project");
+        var agent = Summary();
+        var handler = CreateHandler(new ListingContext(owner.Id, project.Id), owner, project, false,
+            [agent], [new(agent.Id, agent.Name, agent.DisciplineName, AgentStatus.Active, 1, 0)]);
+
+        var result = await handler.Handle(new GetAgentListingQuery(CatalogOnly: true), default);
+
+        Assert.Equal(project.Name, result.StatusProjectName);
+        Assert.Equal(project.Id, result.StatusProjectId);
+        Assert.Equal(AgentStatus.Active, result.CatalogProjectStatuses![agent.Id]);
+        Assert.Null(result.Project);
     }
 
     [Fact]
@@ -67,7 +86,7 @@ public class GetAgentListingTests
         Assert.Equal(project, result.Project);
         Assert.NotNull(result.CatalogAgents);
         Assert.Equal(projectAgents, result.ProjectAgents);
-        Assert.Equal(3, result.ProjectAgentToolCounts![projectAgents[0].Id]);
+        Assert.Equal(3, Assert.Single(result.ProjectAgents!).ActiveToolCount);
     }
 
     [Theory]
@@ -134,11 +153,18 @@ public class GetAgentListingTests
             context,
             users,
             new ProjectManagementAccess(context, projects, users),
-            agents);
+            agents,
+            TestProxy<IProjectAgentRepository>.Create((method, args) =>
+            {
+                Assert.Equal(nameof(IProjectAgentRepository.ListStatusesAsync), method.Name);
+                Assert.Equal(project.Id, args![0]);
+                return Task.FromResult<IReadOnlyDictionary<Guid, AgentStatus>>(
+                    projectAgents.ToDictionary(agent => agent.Id, agent => agent.Status));
+            }));
     }
 
     private static AgentSummary Summary() =>
-        new(Guid.NewGuid(), "Catalog agent", "Engineering", AgentStatus.Active, 1, "model");
+        new(Guid.NewGuid(), "Catalog agent", "Engineering", 1, "model");
 
     private sealed class ListingContext(Guid? userId, Guid? projectId) : IApplicationContext
     {

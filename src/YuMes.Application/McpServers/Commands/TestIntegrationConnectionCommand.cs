@@ -34,7 +34,7 @@ public sealed class TestIntegrationConnectionHandler(ISender sender, IApplicatio
             if (projectId is not Guid project || await access.GetAsync(project, token) is null)
                 return new(projectId, ProjectMcpOperationResult.Missing());
             if (!command.Temporary)
-                return new(projectId, await sender.Send(new TestProjectMcpConnectionCommand(project, command.ServerId, false), token), true);
+                return new(projectId, await sender.Send(new TestProjectMcpConnectionCommand(project, command.ServerId), token), true);
         }
 
         try
@@ -42,7 +42,7 @@ public sealed class TestIntegrationConnectionHandler(ISender sender, IApplicatio
             var discovered = command.Temporary
                 ? await sender.Send(new DiscoverMcpToolsQuery(server.Endpoint, server.AuthenticationType, command.Credentials.BearerToken, null)
                     { Credential = command.Credentials.Create(server.AuthenticationType) }, token)
-                : await sender.Send(new DiscoverMcpServerToolsQuery(server), token);
+                : await sender.Send(new DiscoverMcpServerToolsQuery(server, projectId ?? application.ProjectId), token);
             return new(projectId, new(true, $"{discovered.Count} tools discovered."));
         }
         catch (Exception ex) when (!token.IsCancellationRequested)

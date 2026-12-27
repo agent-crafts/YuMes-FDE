@@ -13,33 +13,32 @@ namespace YuMes.Web.Controllers;
 [AutoValidateAntiforgeryToken]
 public sealed class ProjectMcpServersController(ISender sender) : Controller
 {
-    private bool IsOwner => User.IsInRole("Owner");
 
     [HttpGet]
     public async Task<IActionResult> Index(Guid projectId, CancellationToken token)
     {
-        var result = await sender.Send(new ListProjectMcpServersQuery(projectId, IsOwner), token);
+        var result = await sender.Send(new ListProjectMcpServersQuery(projectId), token);
         return result is null ? NotFound() : View(new ProjectMcpServerListModel(result.ProjectId, result.ProjectName, result.Items));
     }
 
     [HttpGet("{serverId:guid}")]
     public async Task<IActionResult> Profile(Guid projectId, Guid serverId, CancellationToken token)
     {
-        if (!await sender.Send(new CanManageProjectMcpServersQuery(projectId, IsOwner), token)) return NotFound();
+        if (!await sender.Send(new CanManageProjectMcpServersQuery(projectId), token)) return NotFound();
         return RedirectToAction("Profile", "McpServers", new { id = serverId, projectId });
     }
 
     [HttpPost("{serverId:guid}")]
     public async Task<IActionResult> Save(Guid projectId, Guid serverId, bool enabled, string? settings, CancellationToken token)
     {
-        var result = await sender.Send(new SaveProjectMcpServerCommand(projectId, serverId, IsOwner, enabled, settings, ModelState.IsValid), token);
+        var result = await sender.Send(new SaveProjectMcpServerCommand(projectId, serverId, enabled, settings, ModelState.IsValid), token);
         return ConfigurationResponse(projectId, serverId, result);
     }
 
     [HttpPost("{serverId:guid}/test")]
     public async Task<IActionResult> Test(Guid projectId, Guid serverId, CancellationToken token)
     {
-        var result = await sender.Send(new TestProjectMcpConnectionCommand(projectId, serverId, IsOwner), token);
+        var result = await sender.Send(new TestProjectMcpConnectionCommand(projectId, serverId), token);
         if (result.NotFound) return NotFound();
         if (Request.Headers["X-Requested-With"] == "XMLHttpRequest") return Ok(new { success = result.Success, message = result.Message });
         return ConfigurationResponse(projectId, serverId, result);
@@ -50,7 +49,7 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
         string? username, string? password, string? apiKeyHeader, string? apiKey,
         DateOnly? expirationDate, bool remove, CancellationToken token)
     {
-        var result = await sender.Send(new UpdateProjectMcpCredentialCommand(projectId, serverId, IsOwner,
+        var result = await sender.Send(new UpdateProjectMcpCredentialCommand(projectId, serverId,
             bearerToken, username, password, apiKeyHeader, apiKey, expirationDate, remove, ModelState.IsValid), token);
         return ConfigurationResponse(projectId, serverId, result);
     }

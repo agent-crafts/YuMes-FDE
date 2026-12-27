@@ -6,7 +6,7 @@ using YuMes.Domain.Services;
 
 namespace YuMes.Application.McpServers.Queries;
 
-public sealed record GetIntegrationCatalogQuery(bool IsOwner, bool? Enabled) : IQuery<IntegrationCatalog>;
+public sealed record GetIntegrationCatalogQuery(bool? Enabled) : IQuery<IntegrationCatalog>;
 public sealed record IntegrationCatalog(IReadOnlyList<McpServer> Servers, Guid? ProjectId,
     IReadOnlyDictionary<Guid, ProjectMcpServerItem> Configurations, IReadOnlyDictionary<Guid, bool> Statuses);
 
@@ -17,7 +17,7 @@ public sealed class GetIntegrationCatalogHandler(IMcpServerRepository servers, I
     {
         var catalog = await servers.ListByStatusAsync(enabled: null, token);
         var project = application.ProjectId is Guid id
-            ? await sender.Send(new ListProjectMcpServersQuery(id, query.IsOwner), token) : null;
+            ? await sender.Send(new ListProjectMcpServersQuery(id), token) : null;
         var configurations = (project?.Items ?? []).ToDictionary(item => item.ServerId);
         if (project is not null && query.Enabled.HasValue)
             catalog = catalog.Where(server => (configurations.GetValueOrDefault(server.Id)?.IsEnabled ?? false) == query.Enabled.Value).ToArray();

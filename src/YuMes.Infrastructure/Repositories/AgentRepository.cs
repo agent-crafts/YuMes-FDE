@@ -32,7 +32,9 @@ internal sealed class AgentRepository(YuMesDbContext context) : GenericRepositor
                     .Select(v => (int?)v.VersionNumber)
                     .FirstOrDefault(),
                 context.Tools.Count(t => t.Permissions.Any(p => p.AgentId == a.Id)
-                    && context.ProjectTools.Any(p => p.ProjectId == projectId && p.ToolId == t.Id && p.Status == ToolStatus.Active)
+                    && context.ProjectAgents.Any(p => p.ProjectId == projectId && p.AgentId == a.Id
+                        && context.ProjectAgentTools.Any(assignment => assignment.ProjectAgentId == p.Id
+                            && assignment.ToolId == t.Id && assignment.Status == ToolStatus.Active))
                     && (t.Type == ToolType.Native || (t.Type == ToolType.Mcp
                         && context.Set<McpTool>().Any(m => m.ToolId == t.Id
                             && context.Set<McpServer>().Any(s => s.Id == m.McpServerId && s.IsActive)
@@ -57,10 +59,6 @@ internal sealed class AgentRepository(YuMesDbContext context) : GenericRepositor
                     .Where(d => d.Id == a.DisciplineId)
                     .Select(d => d.Name)
                     .FirstOrDefault() ?? "Unavailable",
-                context.ProjectAgents
-                    .Where(p => p.ProjectId == context.CurrentProjectId && p.AgentId == a.Id)
-                    .Select(p => (AgentStatus?)p.Status)
-                    .FirstOrDefault() ?? AgentStatus.Disabled,
                 a.Versions
                     .Where(v => v.Status == AgentVersionStatus.Active)
                     .Select(v => (int?)v.VersionNumber)
@@ -70,31 +68,6 @@ internal sealed class AgentRepository(YuMesDbContext context) : GenericRepositor
                     .Select(v => v.Model)
                     .FirstOrDefault(), a.Description))
             .ToListAsync(token);
-
-    public async Task<IReadOnlyList<AgentSummary>> SearchAsync(string query, CancellationToken token)
-    {
-        if (string.IsNullOrWhiteSpace(query))
-        {
-            return [];
-        }
-
-        var term = query.Trim().ToLowerInvariant();
-        return await context.Agents.AsNoTracking()
-            .Where(a => a.Name.ToLower().Contains(term) || context.Disciplines.Any(d => d.Id == a.DisciplineId && d.Name.ToLower().Contains(term)))
-            .OrderBy(a => a.Name).ThenBy(a => a.Id).Take(30)
-            .Select(a => new AgentSummary(
-                a.Id,
-                a.Name,
-                context.Disciplines
-                    .Where(d => d.Id == a.DisciplineId)
-                    .Select(d => d.Name)
-                    .FirstOrDefault() ?? "Unavailable",
-                context.ProjectAgents
-                    .Where(p => p.ProjectId == context.CurrentProjectId && p.AgentId == a.Id)
-                    .Select(p => (AgentStatus?)p.Status)
-                    .FirstOrDefault() ?? AgentStatus.Disabled, null, null, a.Description))
-            .ToListAsync(token);
-    }
 
     public async Task<bool> ExistAllAsync(IReadOnlyCollection<Guid> ids, CancellationToken token = default)
     {
@@ -111,18 +84,8 @@ internal sealed class AgentRepository(YuMesDbContext context) : GenericRepositor
     public Task<Agent?> GetIdentityByIdAsync(Guid id, CancellationToken token = default) =>
         context.Agents.SingleOrDefaultAsync(a => a.Id == id, token);
 
-    public Task<AgentVersionSummary?> GetActiveVersionSummaryAsync(
-        Guid agentId,
-        CancellationToken token = default) =>
-        context.AgentVersions.AsNoTracking()
-            .Where(version => version.AgentId == agentId && version.Status == AgentVersionStatus.Active)
-            .Select(version => new AgentVersionSummary(
-                version.VersionNumber,
-                version.Instructions,
-                version.Model,
-                version.Temperature,
-                version.ActivatedAtUtc))
-            .SingleOrDefaultAsync(token);
+    public async Task<IReadOnlyList<Agent>> ListWithVersionsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token) =>
+        await context.Agents.Where(agent => ids.Contains(agent.Id)).Include(agent => agent.Versions).ToListAsync(token);
 
     public override Task<Agent?> GetByIdAsync(Guid id, CancellationToken token = default) =>
         context.Agents.Include(a => a.Versions).SingleOrDefaultAsync(a => a.Id == id, token);

@@ -91,7 +91,7 @@ public sealed class AgentSelectionTests
     public async Task Agent_details_include_discipline_name()
     {
         var agent = Agent.Create("Agent", null, Guid.NewGuid());
-        var handler = new GetAgentHandler(new Repository(agent), null!, null!, new Context(), new DisciplineRepository());
+        var handler = new GetAgentHandler(new Repository(agent), new DisciplineRepository());
         var result = await handler.Handle(new(agent.Id), default);
         Assert.Equal(agent.DisciplineId, result!.DisciplineId);
         Assert.Equal("Engineering", result.DisciplineName);
@@ -100,7 +100,7 @@ public sealed class AgentSelectionTests
     private static ISender CreateSender(Agent agent)
     {
         var sender = DispatchProxy.Create<ISender, AgentQuerySender>();
-        ((AgentQuerySender)(object)sender).Handler = new GetAgentHandler(new Repository(agent), null!, null!, new Context(), new DisciplineRepository());
+        ((AgentQuerySender)(object)sender).Handler = new GetAgentHandler(new Repository(agent), new DisciplineRepository());
         return sender;
     }
 
@@ -115,8 +115,6 @@ public sealed class AgentSelectionTests
             throw new NotSupportedException(targetMethod?.Name);
         }
     }
-
-    private sealed class Context : IApplicationContext { public Guid? UserId => null; }
 
     private sealed class DraftContext(Guid userId) : IApplicationContext
     {
@@ -146,6 +144,9 @@ public sealed class AgentSelectionTests
 
     private sealed class Repository(Agent agent) : IAgentRepository
     {
+        public Task<IReadOnlyList<Agent>> ListWithVersionsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token) =>
+            throw new NotSupportedException();
+
         public Task<Agent?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult<Agent?>(agent.Id == id && agent.IsActive ? agent : null);
         public Task<bool> ExistAllAsync(IReadOnlyCollection<Guid> ids, CancellationToken token = default) => throw new NotSupportedException();

@@ -6,7 +6,7 @@ using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.ProjectMcpServers.Commands;
 
-public sealed record SaveProjectMcpServerCommand(Guid ProjectId, Guid ServerId, bool IsOwner, bool Enabled, string? Settings, bool IsValid) : ICommand<ProjectMcpOperationResult>;
+public sealed record SaveProjectMcpServerCommand(Guid ProjectId, Guid ServerId, bool Enabled, string? Settings, bool IsValid) : ICommand<ProjectMcpOperationResult>;
 
 public sealed class SaveProjectMcpServerHandler(ProjectManagementAccess access, IProjectMcpServerRepository integrations, IUnitOfWork work)
     : ICommandHandler<SaveProjectMcpServerCommand, ProjectMcpOperationResult>

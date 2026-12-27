@@ -76,7 +76,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO tools (id, name, display_name, description, type, is_active, created_at_utc, input_schema)
 VALUES ('e5c726a3-83df-49f0-82c1-fd2f97a1b501', 'list_engineering_agents',
         'List Engineering Agents',
-        'Lists configured YuMes agents with their IDs, names, disciplines, descriptions and availability in the selected project. Does not indicate duty or workload availability.',
+        'Lists only enabled YuMes agents in the specified project with their IDs, names, disciplines and status. Does not indicate duty or workload availability.',
         0, true, CURRENT_TIMESTAMP, '{"type":"object","properties":{}}'::jsonb)
 ON CONFLICT DO NOTHING;
 
@@ -141,37 +141,6 @@ SELECT md5('yumes-demo-tool-permission-' || t.id::text || '-' || r.role)::uuid,
 FROM demo_tools t
 CROSS JOIN (VALUES (0),(1),(2)) r(role)
 WHERE r.role IN (0,2) OR t.server_name IN ('Microsoft Learn','DeepWiki','Context7','Exa')
-ON CONFLICT DO NOTHING;
-
--- Project tools: Active=0, Disabled=1.
--- Enable native tools and tools on enabled, unauthenticated project integrations.
-WITH demo_projects AS (
-    SELECT p.id FROM generate_series(1,6) n
-    JOIN projects p ON p.id = md5('yumes-workspace-project-' || n)::uuid
-    WHERE p.is_active
-), assignments AS (
-    SELECT p.id AS project_id, t.id AS tool_id, 0 AS status
-    FROM demo_projects p
-    CROSS JOIN tools t
-    WHERE t.id = 'e5c726a3-83df-49f0-82c1-fd2f97a1b501'::uuid AND t.type = 0 AND t.is_active
-    UNION ALL
-    SELECT p.id, t.id,
-           CASE WHEN pm.is_enabled AND s.is_active AND s.authentication_type = 0 THEN 0 ELSE 1 END
-    FROM demo_projects p
-    JOIN project_mcp_servers pm ON pm.project_id = p.id
-    JOIN mcp_servers s ON s.id = pm.mcp_server_id
-    JOIN mcp_tools m ON m.mcp_server_id = s.id
-    JOIN tools t ON t.id = m.tool_id AND t.type = 1 AND t.is_active
-    WHERE t.id = md5('yumes-demo-tool-' ||
-        CASE s.name WHEN 'Microsoft Learn' THEN 'microsoft-learn'
-                    WHEN 'DeepWiki' THEN 'deepwiki' WHEN 'GitHub' THEN 'github'
-                    WHEN 'Context7' THEN 'context7' WHEN 'Exa' THEN 'exa' END
-        || '-' || m.remote_name)::uuid
-)
-INSERT INTO project_tools (id, project_id, tool_id, status, created_at_utc)
-SELECT md5('yumes-demo-project-tool-' || project_id::text || '-' || tool_id::text)::uuid,
-       project_id, tool_id, status, now()
-FROM assignments
 ON CONFLICT DO NOTHING;
 
 -- Functional disciplines.
@@ -259,6 +228,37 @@ JOIN projects p ON p.id = md5('yumes-workspace-project-' || n)::uuid AND p.is_ac
 CROSS JOIN generate_series(1,20) AS slots(agent_number)
 JOIN agents a ON a.id = md5('yumes-workspace-agent-' || slots.agent_number)::uuid AND a.is_active
 WHERE slots.agent_number IN (1,2,3,4,5,6,7,8,10)
+ON CONFLICT DO NOTHING;
+
+-- Explicit demo tool activation for each registered project agent, limited to its global tool assignments.
+-- ToolStatus: Active=0, Disabled=1. Missing records remain disabled.
+-- Authenticated MCP integrations require separately configured credentials and explicit activation.
+INSERT INTO project_agent_tools (id, project_agent_id, tool_id, status, created_at_utc)
+SELECT md5('yumes-demo-project-agent-tool-' || pa.id::text || '-' || t.id::text)::uuid,
+       pa.id, t.id,
+       CASE WHEN t.type = 0 OR (pm.is_enabled AND s.is_active AND s.authentication_type = 0)
+            THEN 0 ELSE 1 END,
+       now()
+FROM project_agents pa
+JOIN projects p ON p.id = pa.project_id AND p.is_active
+JOIN agents a ON a.id = pa.agent_id AND a.is_active
+JOIN agent_tools agent_tool ON agent_tool.agent_id = pa.agent_id
+JOIN tools t ON t.id = agent_tool.tool_id AND t.is_active
+LEFT JOIN mcp_tools m ON m.tool_id = t.id
+LEFT JOIN mcp_servers s ON s.id = m.mcp_server_id
+LEFT JOIN project_mcp_servers pm ON pm.project_id = p.id AND pm.mcp_server_id = s.id
+WHERE pa.id = md5('yumes-workspace-project-agent-' || p.id::text || '-' || a.id::text)::uuid
+  AND pa.status = 0
+  AND p.id IN (SELECT md5('yumes-workspace-project-' || n)::uuid FROM generate_series(1,6) n)
+  AND a.id IN (SELECT md5('yumes-workspace-agent-' || n)::uuid FROM unnest(ARRAY[1,2,3,4,5,6,7,8,10]) n)
+  AND (
+    (t.type = 0 AND t.id = 'e5c726a3-83df-49f0-82c1-fd2f97a1b501'::uuid)
+    OR (t.type = 1 AND pm.id IS NOT NULL AND t.id = md5('yumes-demo-tool-' ||
+        CASE s.name WHEN 'Microsoft Learn' THEN 'microsoft-learn'
+                    WHEN 'DeepWiki' THEN 'deepwiki' WHEN 'GitHub' THEN 'github'
+                    WHEN 'Context7' THEN 'context7' WHEN 'Exa' THEN 'exa' END
+        || '-' || m.remote_name)::uuid)
+  )
 ON CONFLICT DO NOTHING;
 
 -- Initialize independent project version histories from the active catalog version.

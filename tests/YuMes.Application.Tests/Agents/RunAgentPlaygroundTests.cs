@@ -86,6 +86,33 @@ public class RunAgentPlaygroundTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Catalog_preview_only_runs_the_active_project_version(bool selectActive)
+    {
+        var agent = Agent.Create("Test agent", null, Guid.NewGuid());
+        agent.Activate(agent.AddDraft("Catalog instructions", "model", 0.2m));
+        var context = new TestContext();
+        var assignments = new ProjectAgents(agent, context.ProjectId!.Value);
+        var active = assignments.Assignment.Versions.Single(v => v.Status == AgentVersionStatus.Active);
+        var draft = assignments.Assignment.AddDraft("Draft instructions", "draft-model", 0.4m);
+        var users = TestProxy<IUserRepository>.Create((_, _) => Task.FromResult<User?>(context.User));
+        var projects = TestProxy<IProjectRepository>.Create((_, _) => Task.FromResult<Project?>(context.Project));
+        var runtime = new CapturingRuntime();
+        var handler = new RunAgentPlaygroundHandler(new TestRepository(agent), runtime,
+            new AuthorizedToolProvider(Catalog(agent.Id), [], NullLogger<AuthorizedToolProvider>.Instance),
+            context, assignments, users, projects, new ProjectManagementAccess(context, projects, users));
+
+        var result = await handler.Handle(new RunAgentPlaygroundCommand(
+            agent.Id, "Preview", [], null, selectActive ? active.Id : draft.Id, context.ProjectId,
+            ExplicitScope: true, PreviewPublished: true), default);
+
+        Assert.Equal(selectActive ? PlaygroundResultStatus.Completed : PlaygroundResultStatus.Unavailable, result.Status);
+        Assert.Equal(selectActive, runtime.Request is not null);
+        Assert.Equal(AgentVersionStatus.Active, active.Status);
+    }
+
+    [Theory]
     [InlineData("unauthorized")]
     [InlineData("inactive")]
     [InlineData("missing")]
@@ -392,6 +419,10 @@ public class RunAgentPlaygroundTests
 
     private sealed class ProjectAgents : IProjectAgentRepository
     {
+        public Task<IReadOnlyList<ProjectAgent>> ListTrackedForAgentsAsync(
+            Guid projectId, IReadOnlyCollection<Guid> agentIds, CancellationToken token) =>
+            throw new NotSupportedException();
+
         public ProjectAgent Assignment { get; }
         public ProjectAgents(Agent agent, Guid projectId, bool enabled = true)
         {
@@ -416,10 +447,6 @@ public class RunAgentPlaygroundTests
             Guid projectId,
             Guid id,
             CancellationToken token) => Task.FromResult<ProjectAgent?>(projectId == Assignment.ProjectId && id == Assignment.AgentId ? Assignment : null);
-        public Task<AgentStatus> GetStatusAsync(
-            Guid projectId,
-            Guid id,
-            CancellationToken token) => throw new NotSupportedException();
         public void Add(ProjectAgent assignment) => throw new NotSupportedException();
     }
 
@@ -450,6 +477,9 @@ public class RunAgentPlaygroundTests
 
     private sealed class TestRepository(Agent agent) : IAgentRepository
     {
+        public Task<IReadOnlyList<Agent>> ListWithVersionsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token) =>
+            throw new NotSupportedException();
+
         public Task<Agent?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult<Agent?>(agent.Id == id && agent.IsActive ? agent : null);
 

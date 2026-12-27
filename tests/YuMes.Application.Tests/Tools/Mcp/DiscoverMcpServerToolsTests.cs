@@ -28,12 +28,27 @@ public sealed class DiscoverMcpServerToolsTests
         var credentials = new TestCredentialProvider();
         var query = new DiscoverMcpServerToolsHandler(discovery, credentials);
 
-        await query.Handle(new DiscoverMcpServerToolsQuery(server), CancellationToken.None);
+        var projectId = Guid.NewGuid();
+        await query.Handle(new DiscoverMcpServerToolsQuery(server, projectId), CancellationToken.None);
 
         Assert.Null(discovery.AnonymousEndpoint);
-        Assert.Equal(new McpConnectionOptions(new Uri(server.Endpoint), server.Id.ToString("D")),
+        Assert.Equal(new McpConnectionOptions(new Uri(server.Endpoint), $"{projectId:D}:{server.Id:D}"),
             discovery.AuthenticatedConnection);
         Assert.Same(credentials, discovery.CredentialProvider);
+    }
+
+    [Fact]
+    public async Task Authenticated_discovery_requires_an_explicit_project()
+    {
+        var server = McpServer.Create("Test server", "https://example.org/mcp",
+            YuMes.Domain.Enums.McpAuthenticationType.BearerToken);
+        var discovery = new RecordingDiscovery();
+        var query = new DiscoverMcpServerToolsHandler(discovery, new TestCredentialProvider());
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
+            await query.Handle(new DiscoverMcpServerToolsQuery(server), CancellationToken.None));
+
+        Assert.Null(discovery.AuthenticatedConnection);
     }
 
     private sealed class RecordingDiscovery : IMcpToolDiscovery

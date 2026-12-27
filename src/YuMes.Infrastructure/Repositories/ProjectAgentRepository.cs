@@ -14,16 +14,16 @@ internal sealed class ProjectAgentRepository(YuMesDbContext context) : IProjectA
         await context.ProjectAgents.AsNoTracking().Where(x => x.ProjectId == projectId)
             .ToDictionaryAsync(x => x.AgentId, x => x.Status, token);
 
+    public async Task<IReadOnlyList<ProjectAgent>> ListTrackedForAgentsAsync(
+        Guid projectId, IReadOnlyCollection<Guid> agentIds, CancellationToken token) =>
+        await context.ProjectAgents.Include(assignment => assignment.Versions)
+            .Where(assignment => assignment.ProjectId == projectId && agentIds.Contains(assignment.AgentId))
+            .ToListAsync(token);
+
     public Task<ProjectAgent?> GetTrackedAsync(Guid projectId, Guid agentId, CancellationToken token) =>
         context.ProjectAgents
             .Include(x => x.Versions)
             .SingleOrDefaultAsync(x => x.ProjectId == projectId && x.AgentId == agentId, token);
-
-    public async Task<AgentStatus> GetStatusAsync(Guid projectId, Guid agentId, CancellationToken token) =>
-        await context.ProjectAgents.AsNoTracking()
-            .Where(x => x.ProjectId == projectId && x.AgentId == agentId)
-            .Select(x => (AgentStatus?)x.Status)
-            .SingleOrDefaultAsync(token) ?? AgentStatus.Disabled;
 
     public Task<bool> IsEnabledForUserAsync(
         Guid projectId,
@@ -33,7 +33,7 @@ internal sealed class ProjectAgentRepository(YuMesDbContext context) : IProjectA
         context.ProjectAgents.AnyAsync(x => x.ProjectId == projectId && x.AgentId == agentId
             && x.Status == AgentStatus.Active
             && context.Agents.Any(a => a.Id == agentId)
-            && context.Projects.Any(p => p.Id == projectId)
+            && context.Projects.Any(p => p.Id == projectId && p.IsActive)
             && context.Users.Any(u => u.Id == userId && u.IsActive
                 && (u.Role == UserRole.Owner || context.ProjectMembers.Any(m => m.ProjectId == projectId && m.UserId == userId))), token);
 

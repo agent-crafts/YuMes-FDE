@@ -6,16 +6,12 @@
         const cards = document.querySelectorAll('#studio-card-grid [data-agent-discipline]');
         const rosterCount = document.querySelector('[data-agent-roster-count]');
         const filterCards = () => {
-            let active = 0;
-            let disabled = 0;
+            let visible = 0;
             for (const card of cards) {
                 card.hidden = disciplineFilter.value !== '' && card.dataset.agentDiscipline !== disciplineFilter.value;
-                if (!card.hidden) {
-                    if (card.dataset.agentStatus === 'Active') active++;
-                    else disabled++;
-                }
+                if (!card.hidden) visible++;
             }
-            rosterCount.textContent = `${active} enabled · ${disabled} disabled`;
+            rosterCount.textContent = `${visible} agents`;
         };
         disciplineFilter.addEventListener('change', filterCards);
         filterCards();
@@ -31,6 +27,14 @@
     });
     document.querySelectorAll('[data-agent-tool-remove-close]').forEach(button => {
         button.addEventListener('click', () => button.closest('dialog')?.close());
+    });
+
+    document.addEventListener('input', event => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || !input.matches('[data-expected-name]') ||
+            input.closest('#agent-profile-dialog')) return;
+        input.setCustomValidity(input.value && input.value !== input.dataset.expectedName
+            ? 'The name must match the current name exactly.' : '');
     });
 
     const assignModal = document.getElementById('agent-assign-tools');

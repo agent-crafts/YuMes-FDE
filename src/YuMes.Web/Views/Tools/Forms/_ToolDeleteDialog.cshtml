@@ -1,0 +1,24 @@
+@model YuMes.Application.Tools.Queries.ToolProfileResult
+@{
+    var tool = Model.Tool;
+    var project = ViewData["ToolProject"] as YuMes.Domain.Entities.Project;
+}
+<shared-modal id="tool-delete-dialog" aria-labelledby="tool-delete-title">
+    <form class="studio-form" asp-action="Delete" asp-route-id="@tool.Id" asp-route-projectId="@project?.Id" method="post" data-tool-save>
+        <partial name="_ModalHeading" model='new ModalModel("tool-delete-title", $"Delete {tool.DisplayName}?", "trash")' />
+        <div class="studio-delete-message">
+            <p>This tool will be removed from the catalog and cannot be executed. Its record is retained.</p>
+            <dl class="studio-metadata studio-confirmation-details">
+                <div><dt>Name</dt><dd>@tool.DisplayName</dd></div>
+            </dl>
+        </div>
+        <div class="studio-field studio-confirmation-field">
+            <label for="tool-delete-confirmation">Type the tool’s exact name to confirm</label>
+            <input id="tool-delete-confirmation" name="confirmationName" maxlength="100" required autocomplete="off" spellcheck="false" data-expected-name="@tool.DisplayName" autofocus />
+        </div>
+        <modal-footer>
+            <button type="button" class="btn" data-tool-manage-close>Cancel</button>
+            <partial name="_ActionButton" model='(ActionButtonModel.Confirm("Confirm delete") with { Variant = "studio-danger" })' />
+        </modal-footer>
+    </form>
+</shared-modal>
