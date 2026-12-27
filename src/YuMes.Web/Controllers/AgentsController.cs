@@ -72,6 +72,11 @@ public sealed class AgentsController(
             return NotFound();
         }
 
+        if (!profile.ProjectVersions)
+        {
+            ViewData["PlaygroundProject"] = await sender.Send(new GetManageableProjectQuery(), token);
+        }
+
         ViewData["ProjectVersions"] = profile.ProjectVersions;
         ViewData["AgentTools"] = profile.Tools;
 

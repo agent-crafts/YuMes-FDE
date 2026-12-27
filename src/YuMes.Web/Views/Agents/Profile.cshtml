@@ -58,7 +58,24 @@
         <div class="panel studio-profile-fallback" data-agent-profile-fallback><partial name="_DraftForm" model="draft" /></div>
     }
 
-    @if (disabled) { <p class="studio-notice studio-warning">@(Model.ProjectId is null ? "Select a project to run this agent." : "This agent is disabled in this project.")</p> }
+    @if (!projectVersions)
+    {
+        <p class="studio-notice">
+            This is the catalog template. Run Playground from the agent's project profile.
+            @if (ViewData["PlaygroundProject"] is YuMes.Domain.Entities.Project project)
+            {
+                <a asp-controller="Agents" asp-action="ProjectProfile" asp-route-id="@Model.Id" asp-route-projectId="@project.Id">Open in @project.Name</a>
+            }
+            else
+            {
+                <a asp-controller="Projects" asp-action="Index">Open projects</a>
+            }
+        </p>
+    }
+    else if (disabled)
+    {
+        <p class="studio-notice studio-warning">This agent is disabled in this project.</p>
+    }
 
     <profile-layout data-profile-tabs>
         @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Agent profile sections", tabs.Select(tab => new ProfileNavigationItem(tab, tab switch { "Overview" => "overview", "Versions" => "versions", "Tools" => "tools", "Usage" => "reports", "Executions" => "clipboard-list", _ => "directory" }, (Model.ProjectId.HasValue ? Url.Action("ProjectProfile", new { id = Model.Id, projectId = Model.ProjectId, tab = TabKey(tab) }) : Url.Action("Profile", new { id = Model.Id, tab = TabKey(tab) }))!, selected == tab)).ToArray()))
