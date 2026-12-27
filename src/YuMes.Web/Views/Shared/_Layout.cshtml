@@ -184,7 +184,6 @@
                         <a asp-controller="Projects" asp-action="Index" asp-route-id="">Projects</a><em aria-hidden="true">/</em>
                     }
                     <a asp-controller="Projects" asp-action="Profile" asp-route-id="@projectAgent.ProjectId">@projectAgent.ProjectName</a><em aria-hidden="true">/</em>
-                    <span>Agents</span><em aria-hidden="true">/</em>
                 }
                 @if (ViewData["ShowAgentsBreadcrumb"] is true)
                 {
