@@ -35,7 +35,7 @@ public sealed class GetAgentProfileTests
         };
         var agentId = selection == "missing-agent" ? Guid.NewGuid() : fixture.Agent.Id;
 
-        var result = await fixture.PlaygroundHandler.Handle(new(agentId, versionId), default);
+        var result = await fixture.PlaygroundHandler.Handle(new(agentId, selected ? fixture.ProjectId : Guid.Empty, versionId), default);
 
         Assert.Equal(expected, result.Status);
         if (expected == AgentSelectionStatus.Found)
@@ -114,6 +114,16 @@ public sealed class GetAgentProfileTests
 
         Assert.Null(await fixture.Handler.Handle(new(id, fixture.ProjectId), default));
         Assert.Equal(0, fixture.ToolReads);
+    }
+
+    [Fact]
+    public async Task Explicit_project_playground_does_not_require_ambient_selection()
+    {
+        var fixture = new Fixture(owner: false, selected: false, manager: true);
+        var result = await fixture.PlaygroundHandler.Handle(
+            new(fixture.Agent.Id, fixture.ProjectId, fixture.DraftId), default);
+        Assert.Equal(AgentSelectionStatus.Found, result.Status);
+        Assert.Equal(fixture.ProjectId, result.Agent!.ProjectId);
     }
 
     private sealed class Context(Guid userId, Guid? projectId) : IApplicationContext
@@ -205,7 +215,7 @@ public sealed class GetAgentProfileTests
             });
             Handler = new(Context, users, access, agents, assignments, disciplines, sender);
             VersionHandler = new(new AgentVersionScopeAccess(Context, users, access), agents, assignments, disciplines, sender);
-            PlaygroundHandler = new(Context, sender);
+            PlaygroundHandler = new(sender);
         }
     }
 }
