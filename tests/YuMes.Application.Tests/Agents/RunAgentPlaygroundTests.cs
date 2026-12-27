@@ -86,6 +86,33 @@ public class RunAgentPlaygroundTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Catalog_preview_only_runs_the_active_project_version(bool selectActive)
+    {
+        var agent = Agent.Create("Test agent", null, Guid.NewGuid());
+        agent.Activate(agent.AddDraft("Catalog instructions", "model", 0.2m));
+        var context = new TestContext();
+        var assignments = new ProjectAgents(agent, context.ProjectId!.Value);
+        var active = assignments.Assignment.Versions.Single(v => v.Status == AgentVersionStatus.Active);
+        var draft = assignments.Assignment.AddDraft("Draft instructions", "draft-model", 0.4m);
+        var users = TestProxy<IUserRepository>.Create((_, _) => Task.FromResult<User?>(context.User));
+        var projects = TestProxy<IProjectRepository>.Create((_, _) => Task.FromResult<Project?>(context.Project));
+        var runtime = new CapturingRuntime();
+        var handler = new RunAgentPlaygroundHandler(new TestRepository(agent), runtime,
+            new AuthorizedToolProvider(Catalog(agent.Id), [], NullLogger<AuthorizedToolProvider>.Instance),
+            context, assignments, users, projects, new ProjectManagementAccess(context, projects, users));
+
+        var result = await handler.Handle(new RunAgentPlaygroundCommand(
+            agent.Id, "Preview", [], null, selectActive ? active.Id : draft.Id, context.ProjectId,
+            ExplicitScope: true, PreviewPublished: true), default);
+
+        Assert.Equal(selectActive ? PlaygroundResultStatus.Completed : PlaygroundResultStatus.Unavailable, result.Status);
+        Assert.Equal(selectActive, runtime.Request is not null);
+        Assert.Equal(AgentVersionStatus.Active, active.Status);
+    }
+
+    [Theory]
     [InlineData("unauthorized")]
     [InlineData("inactive")]
     [InlineData("missing")]

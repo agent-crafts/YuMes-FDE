@@ -17,7 +17,8 @@ public sealed record RunAgentPlaygroundCommand(
     Guid? ConversationVersion,
     Guid? SelectedVersionId = null,
     Guid? ExpectedProjectId = null,
-    bool ExplicitScope = false) : ICommand<PlaygroundResult>;
+    bool ExplicitScope = false,
+    bool PreviewPublished = false) : ICommand<PlaygroundResult>;
 
 public sealed record PlaygroundResult(
     PlaygroundResultStatus Status,
@@ -41,7 +42,11 @@ public sealed class RunAgentPlaygroundHandler(
             ? await projectAccess.GetAsync(projectId, ct) is not null
             : await projectAccess.CanManageCurrentProjectAsync(projectId, ct);
 
-        var (id, prompt, history, conversationVersion, selectedVersionId, _, _) = command;
+        var id = command.AgentId;
+        var prompt = command.Prompt;
+        var history = command.History;
+        var conversationVersion = command.ConversationVersion;
+        var selectedVersionId = command.SelectedVersionId;
 
         if (command.ExpectedProjectId is not Guid projectId ||
             !await CanManageAsync(projectId, token))
@@ -83,7 +88,8 @@ public sealed class RunAgentPlaygroundHandler(
 
         var assignment = await projectAgents.GetTrackedAsync(projectId, agent.Id, token);
         var version = assignment?.Versions.SingleOrDefault(
-            v => v.Id == selectedVersionId.Value && v.Status == AgentVersionStatus.Draft);
+            v => v.Id == selectedVersionId.Value &&
+                v.Status == (command.PreviewPublished ? AgentVersionStatus.Active : AgentVersionStatus.Draft));
 
         if (version is null || !version.HasConfiguredModel || string.IsNullOrWhiteSpace(version.Instructions))
         {

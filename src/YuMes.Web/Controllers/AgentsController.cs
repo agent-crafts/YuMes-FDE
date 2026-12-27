@@ -205,6 +205,16 @@ public sealed class AgentsController(
         return selection.Agent is null ? NotFound() : PartialView("_AgentPlayground", selection.Agent);
     }
 
+    [HttpGet("/projects/{projectId:guid}/agents/{id:guid}/playground/preview")]
+    public async Task<IActionResult> CatalogPlayground(Guid id, CancellationToken token, [FromRoute] Guid projectId)
+    {
+        Response.Headers.CacheControl = "no-store";
+        var selection = await sender.Send(new GetAgentPlaygroundQuery(id, projectId), token);
+        if (selection.Agent is null) return NotFound();
+        ViewData["TemporaryPlayground"] = true;
+        return PartialView("_AgentPlayground", selection.Agent);
+    }
+
     [HttpGet("/projects/{projectId:guid}/agents/{id:guid}/versions/{versionId:guid}/playground")]
     public async Task<IActionResult> TestDraft(Guid id, Guid versionId, CancellationToken token, [FromRoute] Guid projectId)
     {
@@ -226,6 +236,18 @@ public sealed class AgentsController(
         [FromForm] Guid? selectedVersionId,
         CancellationToken token, [FromRoute] Guid routeProjectId)
     {
+        return await RunPlaygroundCore(id, prompt, history, conversationVersion, selectedVersionId, token, routeProjectId, false);
+    }
+
+    [HttpPost("/projects/{routeProjectId:guid}/agents/{id:guid}/playground/preview", Name = "RunCatalogAgentPreview")]
+    public Task<IActionResult> RunCatalogPreview([FromRoute] Guid id, [FromForm] string? prompt,
+        [FromForm] List<AgentConversationTurn> history, [FromForm] Guid? conversationVersion,
+        [FromForm] Guid? selectedVersionId, CancellationToken token, [FromRoute] Guid routeProjectId) =>
+        RunPlaygroundCore(id, prompt, history, conversationVersion, selectedVersionId, token, routeProjectId, true);
+
+    private async Task<IActionResult> RunPlaygroundCore(Guid id, string? prompt, List<AgentConversationTurn> history,
+        Guid? conversationVersion, Guid? selectedVersionId, CancellationToken token, Guid routeProjectId, bool previewPublished)
+    {
         Response.Headers.CacheControl = "no-store";
 
         if (!ModelState.IsValid)
@@ -239,7 +261,7 @@ public sealed class AgentsController(
         try
         {
             var result = await sender.Send(
-                new RunAgentPlaygroundCommand(id, prompt, history, conversationVersion, selectedVersionId, routeProjectId, true),
+                new RunAgentPlaygroundCommand(id, prompt, history, conversationVersion, selectedVersionId, routeProjectId, true, previewPublished),
                 timeout.Token);
 
             return result.Status switch
