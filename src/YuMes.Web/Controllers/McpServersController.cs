@@ -29,7 +29,7 @@ public sealed class McpServersController(
         if (!ModelState.IsValid)
             return BadRequest();
 
-        var result = await sender.Send(new GetIntegrationCatalogQuery(User.IsInRole("Owner"), enabled), token);
+        var result = await sender.Send(new GetIntegrationCatalogQuery(enabled), token);
         ViewData["ProjectId"] = result.ProjectId;
         ViewData["IntegrationStatuses"] = result.Statuses;
         ViewData["IntegrationCredentials"] = result.Configurations;
