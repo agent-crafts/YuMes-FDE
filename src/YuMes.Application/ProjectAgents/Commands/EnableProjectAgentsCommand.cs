@@ -61,14 +61,14 @@ public sealed class EnableProjectAgentsHandler(
                     assignments.Add(assignment);
                 }
 
-                if (assignment.Versions.Count == 0)
+                var initializeTools = assignment.Versions.Count == 0;
+                if (initializeTools)
                 {
                     assignment.InitializeVersion(source!);
                 }
 
-                var wasEnabled = assignment.Status == AgentStatus.Active;
                 assignment.Enable();
-                if (!wasEnabled)
+                if (initializeTools)
                 {
                     await InitializeProjectAgentTools.EnableAsync(assignment, tools, projectAgentTools, ct);
                 }

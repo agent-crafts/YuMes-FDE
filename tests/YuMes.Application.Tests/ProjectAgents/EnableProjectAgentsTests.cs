@@ -90,6 +90,29 @@ public sealed class EnableProjectAgentsTests
         Assert.Equal(ToolStatus.Active, addedTool.Status);
     }
 
+    [Fact]
+    public async Task Reenabling_preserves_existing_tool_settings()
+    {
+        var owner = User.CreateOwner("owner", "owner@example.com");
+        var project = Project.Create("Project");
+        var agent = Agent.Create("Agent", null, Guid.NewGuid());
+        agent.Activate(agent.AddDraft("Instructions", "model", 0.2m));
+        var assignment = ProjectAgent.Create(project.Id, agent.Id);
+        assignment.InitializeVersion(agent.Versions.Single(v => v.Status == AgentVersionStatus.Active));
+        assignment.Disable();
+
+        var users = TestProxy<IUserRepository>.Create((_, _) => Task.FromResult<User?>(owner));
+        var projects = TestProxy<IProjectRepository>.Create((_, _) => Task.FromResult<Project?>(project));
+        var agents = TestProxy<IAgentRepository>.Create((_, _) => Task.FromResult<Agent?>(agent));
+        var assignments = TestProxy<IProjectAgentRepository>.Create((_, _) => Task.FromResult<ProjectAgent?>(assignment));
+        var handler = new EnableProjectAgentsHandler(
+            new ProjectManagementAccess(new Context(owner.Id), projects, users),
+            agents, assignments, null!, null!, new Work());
+
+        Assert.Equal(AgentSaveResult.Saved, await handler.Handle(new(project.Id, [agent.Id]), default));
+        Assert.Equal(AgentStatus.Active, assignment.Status);
+    }
+
     private sealed class Context(Guid? userId) : IApplicationContext
     {
         public Guid? UserId => userId;
