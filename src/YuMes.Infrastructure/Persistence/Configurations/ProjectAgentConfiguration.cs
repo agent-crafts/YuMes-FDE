@@ -9,7 +9,7 @@ internal sealed class ProjectAgentConfiguration : BaseEntityConfiguration<Projec
     public override void Configure(EntityTypeBuilder<ProjectAgent> builder)
     {
         base.Configure(builder);
-        builder.ToTable("project_agents", "project",
+        builder.ToTable("project_agents",
             table => table.HasCheckConstraint("ck_project_agents_status", "status IN (0,1)"));
         builder.HasKey(x => x.Id).HasName("pk_project_agents");
         builder.Property(x => x.ProjectId).HasColumnName("project_id");

@@ -9,7 +9,7 @@ internal sealed class ProjectAgentVersionConfiguration : BaseEntityConfiguration
     public override void Configure(EntityTypeBuilder<ProjectAgentVersion> builder)
     {
         base.Configure(builder);
-        builder.ToTable("project_agent_versions", "project", table =>
+        builder.ToTable("project_agent_versions", table =>
         {
             table.HasCheckConstraint("ck_project_agent_versions_number", "version_number > 0");
             table.HasCheckConstraint("ck_project_agent_versions_temperature", "temperature BETWEEN 0 AND 1");

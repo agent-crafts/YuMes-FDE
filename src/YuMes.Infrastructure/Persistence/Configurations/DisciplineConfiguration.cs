@@ -9,7 +9,7 @@ internal sealed class DisciplineConfiguration : BaseEntityConfiguration<Discipli
     public override void Configure(EntityTypeBuilder<Discipline> builder)
     {
         base.Configure(builder);
-        builder.ToTable("disciplines", "catalog");
+        builder.ToTable("disciplines");
         builder.HasKey(a => a.Id).HasName("pk_disciplines");
         builder.Property(a => a.IsActive).HasColumnName("is_active").IsRequired();
         builder.Property(a => a.Description).HasColumnName("description").HasMaxLength(Discipline.DescriptionLimit);

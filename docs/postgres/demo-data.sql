@@ -3,8 +3,6 @@
 -- Do not run against production. Existing records are not overwritten.
 BEGIN;
 
-SET LOCAL search_path TO project, catalog, public;
-
 INSERT INTO users (id, google_subject, display_name, email, role, is_active, created_at_utc)
 SELECT md5('yumes-workspace-user-' || n)::uuid, 'yumes-workspace-subject-' || n,
        names[n], 'workspace.user' || n || '@example.com', CASE WHEN n IN (1, 6, 11) THEN 2 ELSE 1 END, true,

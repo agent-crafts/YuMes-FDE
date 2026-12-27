@@ -10,7 +10,7 @@ internal sealed class ProjectAgentToolConfiguration : BaseEntityConfiguration<Pr
     {
         base.Configure(builder);
 
-        builder.ToTable("project_agent_tools", "project", table =>
+        builder.ToTable("project_agent_tools", table =>
             table.HasCheckConstraint("ck_project_agent_tools_status", "status IN (0,1)"));
 
         builder.HasKey(x => x.Id).HasName("pk_project_agent_tools");

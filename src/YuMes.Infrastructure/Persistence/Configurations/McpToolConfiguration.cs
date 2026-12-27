@@ -9,7 +9,7 @@ internal sealed class McpToolConfiguration : BaseEntityConfiguration<McpTool>
     public override void Configure(EntityTypeBuilder<McpTool> builder)
     {
         base.Configure(builder);
-        builder.ToTable("mcp_tools", "catalog");
+        builder.ToTable("mcp_tools");
         builder.HasKey(tool => tool.Id).HasName("pk_mcp_tools");
         builder.Property(tool => tool.ToolId).HasColumnName("tool_id").IsRequired();
         builder.Property(tool => tool.McpServerId).HasColumnName("mcp_server_id").IsRequired();

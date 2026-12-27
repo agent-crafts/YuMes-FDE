@@ -10,7 +10,7 @@ internal sealed class McpServerConfiguration : BaseEntityConfiguration<McpServer
     public override void Configure(EntityTypeBuilder<McpServer> builder)
     {
         base.Configure(builder);
-        builder.ToTable("mcp_servers", "catalog");
+        builder.ToTable("mcp_servers");
         builder.HasKey(server => server.Id).HasName("pk_mcp_servers");
         builder.Property(server => server.Name).HasColumnName("name").HasMaxLength(McpServer.NameLimit).IsRequired();
         builder.Property(server => server.Endpoint).HasColumnName("endpoint").HasMaxLength(McpServer.EndpointLimit).IsRequired();
