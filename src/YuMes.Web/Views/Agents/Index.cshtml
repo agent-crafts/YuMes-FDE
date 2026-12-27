@@ -92,7 +92,7 @@
                                 <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
                             </div>
                             @if (statusProjectId is Guid projectId && statuses is not null &&
-                                statuses.TryGetValue(agent.Id, out var status) && status == AgentStatus.Active)
+                                statuses.TryGetValue(agent.Id, out var playgroundStatus) && playgroundStatus == AgentStatus.Active)
                             {
                                 <button type="button" class="btn studio-icon-button"
                                         data-playground-url="@Url.Action("Playground", new { id = agent.Id, projectId })"
