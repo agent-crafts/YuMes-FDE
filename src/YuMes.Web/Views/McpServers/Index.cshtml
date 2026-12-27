@@ -26,8 +26,6 @@
                 <noscript><button class="btn" type="submit">Apply</button></noscript>
             </form>
         </div>
-        @if (!projectId.HasValue)
-        { <p role="status">Select a project to view integration status.</p> }
         @if (Model.Count > 0)
         {
             <ul id="mcp-server-card-grid" class="studio-card-grid mcp-server-grid" role="list">
