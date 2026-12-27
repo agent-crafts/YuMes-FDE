@@ -1,3 +1,4 @@
+using YuMes.Application.ProjectAgentTools.Helpers;
 using Mediator;
 using YuMes.Application.ProjectAgents.Helpers;
 using YuMes.Application.Projects.Helpers;
@@ -19,6 +20,8 @@ public sealed class SetProjectAgentStatusHandler(
     ProjectManagementAccess access,
     IAgentRepository agents,
     IProjectAgentRepository projectAgents,
+    IToolRepository tools,
+    IProjectAgentToolRepository projectAgentTools,
     IUnitOfWork work)
     : ICommandHandler<SetProjectAgentStatusCommand, AgentSaveResult>
 {
@@ -72,7 +75,12 @@ public sealed class SetProjectAgentStatusHandler(
                         assignment.InitializeVersion(source!);
                     }
 
+                    var wasEnabled = assignment.Status == AgentStatus.Active;
                     assignment.Enable();
+                    if (!wasEnabled)
+                    {
+                        await InitializeProjectAgentTools.EnableAsync(assignment, tools, projectAgentTools, ct);
+                    }
                 }
                 else
                 {

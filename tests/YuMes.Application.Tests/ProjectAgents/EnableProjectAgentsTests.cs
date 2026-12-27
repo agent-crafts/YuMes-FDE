@@ -12,7 +12,7 @@ public sealed class EnableProjectAgentsTests
     [Fact]
     public async Task Empty_selection_is_rejected_before_access()
     {
-        var handler = new EnableProjectAgentsHandler(null!, null!, null!, null!);
+        var handler = new EnableProjectAgentsHandler(null!, null!, null!, null!, null!, null!);
         Assert.Equal(AgentSaveResult.InvalidTransition,
             await handler.Handle(new(Guid.NewGuid(), []), default));
         Assert.Equal(AgentSaveResult.InvalidTransition,
@@ -24,7 +24,7 @@ public sealed class EnableProjectAgentsTests
     {
         var context = new Context(null);
         var access = new ProjectManagementAccess(context, null!, null!);
-        var handler = new EnableProjectAgentsHandler(access, null!, null!, new Work());
+        var handler = new EnableProjectAgentsHandler(access, null!, null!, null!, null!, new Work());
         Assert.Equal(AgentSaveResult.NotFound,
             await handler.Handle(new(Guid.NewGuid(), [Guid.NewGuid()]), default));
     }
@@ -52,8 +52,31 @@ public sealed class EnableProjectAgentsTests
             }
             throw new NotSupportedException(method.Name);
         });
+        var tool = Tool.Create("test_tool", "Test tool", "Description", ToolType.Native);
+        tool.GrantPermission(agent.Id);
+        var otherTool = Tool.Create("other_tool", "Other tool", "Description", ToolType.Native);
+        otherTool.GrantPermission(Guid.NewGuid());
+        var tools = TestProxy<IToolRepository>.Create((method, _) =>
+        {
+            Assert.Equal(nameof(IToolRepository.ListAsync), method.Name);
+            return Task.FromResult<IReadOnlyList<Tool>>([tool, otherTool]);
+        });
+        ProjectAgentTool? addedTool = null;
+        var toolAssignments = TestProxy<IProjectAgentToolRepository>.Create((method, args) =>
+        {
+            if (method.Name == nameof(IProjectAgentToolRepository.GetTrackedAsync))
+                return Task.FromResult<ProjectAgentTool?>(null);
+            if (method.Name == nameof(IProjectAgentToolRepository.Add))
+            {
+                addedTool = (ProjectAgentTool)args![0]!;
+                return null;
+            }
+            throw new NotSupportedException(method.Name);
+        });
+
         var handler = new EnableProjectAgentsHandler(
-            new ProjectManagementAccess(new Context(owner.Id), projects, users), agents, assignments, new Work());
+            new ProjectManagementAccess(new Context(owner.Id), projects, users),
+            agents, assignments, tools, toolAssignments, new Work());
         Assert.Equal(AgentSaveResult.Saved,
             await handler.Handle(new(project.Id, [agent.Id, agent.Id]), default));
         Assert.NotNull(added);
@@ -61,6 +84,10 @@ public sealed class EnableProjectAgentsTests
         Assert.Equal(agent.Id, added.AgentId);
         Assert.Equal(AgentStatus.Active, added.Status);
         Assert.Single(added.Versions);
+        Assert.NotNull(addedTool);
+        Assert.Equal(added.Id, addedTool.ProjectAgentId);
+        Assert.Equal(tool.Id, addedTool.ToolId);
+        Assert.Equal(ToolStatus.Active, addedTool.Status);
     }
 
     private sealed class Context(Guid? userId) : IApplicationContext

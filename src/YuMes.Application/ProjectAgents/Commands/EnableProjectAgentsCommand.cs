@@ -1,3 +1,4 @@
+using YuMes.Application.ProjectAgentTools.Helpers;
 using Mediator;
 using YuMes.Application.Projects.Helpers;
 using YuMes.Domain.Entities;
@@ -13,6 +14,8 @@ public sealed class EnableProjectAgentsHandler(
     ProjectManagementAccess access,
     IAgentRepository agents,
     IProjectAgentRepository assignments,
+    IToolRepository tools,
+    IProjectAgentToolRepository projectAgentTools,
     IUnitOfWork work) : ICommandHandler<EnableProjectAgentsCommand, AgentSaveResult>
 {
     public async ValueTask<AgentSaveResult> Handle(EnableProjectAgentsCommand command, CancellationToken token)
@@ -63,7 +66,12 @@ public sealed class EnableProjectAgentsHandler(
                     assignment.InitializeVersion(source!);
                 }
 
+                var wasEnabled = assignment.Status == AgentStatus.Active;
                 assignment.Enable();
+                if (!wasEnabled)
+                {
+                    await InitializeProjectAgentTools.EnableAsync(assignment, tools, projectAgentTools, ct);
+                }
             }
 
             return AgentSaveResult.Saved;
