@@ -73,31 +73,6 @@ internal sealed class AgentRepository(YuMesDbContext context) : GenericRepositor
                     .FirstOrDefault(), a.Description))
             .ToListAsync(token);
 
-    public async Task<IReadOnlyList<AgentSummary>> SearchAsync(string query, CancellationToken token)
-    {
-        if (string.IsNullOrWhiteSpace(query))
-        {
-            return [];
-        }
-
-        var term = query.Trim().ToLowerInvariant();
-        return await context.Agents.AsNoTracking()
-            .Where(a => a.Name.ToLower().Contains(term) || context.Disciplines.Any(d => d.Id == a.DisciplineId && d.Name.ToLower().Contains(term)))
-            .OrderBy(a => a.Name).ThenBy(a => a.Id).Take(30)
-            .Select(a => new AgentSummary(
-                a.Id,
-                a.Name,
-                context.Disciplines
-                    .Where(d => d.Id == a.DisciplineId)
-                    .Select(d => d.Name)
-                    .FirstOrDefault() ?? "Unavailable",
-                context.ProjectAgents
-                    .Where(p => p.ProjectId == context.CurrentProjectId && p.AgentId == a.Id)
-                    .Select(p => (AgentStatus?)p.Status)
-                    .FirstOrDefault() ?? AgentStatus.Disabled, null, null, a.Description))
-            .ToListAsync(token);
-    }
-
     public async Task<bool> ExistAllAsync(IReadOnlyCollection<Guid> ids, CancellationToken token = default)
     {
         var distinctIds = ids.Distinct().ToArray();

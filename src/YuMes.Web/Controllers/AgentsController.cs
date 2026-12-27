@@ -115,11 +115,6 @@ public sealed class AgentsController(
             return NotFound();
         }
 
-        if (result == ToolManagementResult.Forbidden)
-        {
-            return Forbid();
-        }
-
         TempData["AgentNoticeError"] = result != ToolManagementResult.Saved;
         TempData["AgentNotice"] = result switch
         {

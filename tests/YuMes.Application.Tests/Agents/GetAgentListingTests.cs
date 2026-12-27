@@ -69,7 +69,7 @@ public class GetAgentListingTests
         Assert.Equal(project, result.Project);
         Assert.NotNull(result.CatalogAgents);
         Assert.Equal(projectAgents, result.ProjectAgents);
-        Assert.Equal(3, result.ProjectAgentToolCounts![projectAgents[0].Id]);
+        Assert.Equal(3, Assert.Single(result.ProjectAgents!).ActiveToolCount);
     }
 
     [Theory]

@@ -23,7 +23,7 @@ public sealed class GetIntegrationProfileHandler(ISender sender, IApplicationCon
     {
         var server = await sender.Send(new GetMcpServerQuery(query.ServerId), token);
         if (server is null) return null;
-        var project = await sender.Send(new GetManagedProjectScopeQuery(query.ProjectId), token);
+        var project = await sender.Send(new GetManageableProjectQuery(query.ProjectId), token);
         if (project is null && query.ProjectId.HasValue && !query.IsOwner) return null;
         var integration = project is null ? null
             : await sender.Send(new GetProjectMcpServerQuery(project.Id, server.Id), token);

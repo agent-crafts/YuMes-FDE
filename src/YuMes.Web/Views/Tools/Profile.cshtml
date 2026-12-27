@@ -64,7 +64,7 @@
                             <h2>Delete tool</h2>
                             <p>Remove this tool from the workspace catalog. It will become unavailable in every project.</p>
                             <div class="mcp-management-actions">
-                                <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog" aria-controls="tool-manage-Delete">Delete tool</button>
+                                <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog" aria-controls="tool-delete-dialog">Delete tool</button>
                             </div>
                         </section>
                     }
@@ -94,7 +94,7 @@
                                         <div class="studio-person">
                                             <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
                                             <div class="mcp-server-identity">
-                                                <h3><a asp-controller="Agents" asp-action="Profile" asp-route-id="@agent.Id">@agent.Name</a></h3>
+                                                <h3><a asp-controller="Agents" asp-action="@(project is null ? "Profile" : "ProjectProfile")" asp-route-id="@agent.Id" asp-route-projectId="@project?.Id">@agent.Name</a></h3>
                                                 <p class="studio-card-role">@agent.DisciplineName</p>
                                             </div>
                                         </div>
@@ -162,7 +162,7 @@
             </div>
             @if (owner)
             {
-                <partial name="~/Views/Tools/Forms/_ToolManageDialog.cshtml" model='(Model, "Delete")' />
+                <partial name="~/Views/Tools/Forms/_ToolDeleteDialog.cshtml" model="Model" />
             }
         </div>
     </profile-layout>

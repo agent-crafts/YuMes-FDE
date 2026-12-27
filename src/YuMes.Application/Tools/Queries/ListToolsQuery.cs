@@ -11,7 +11,6 @@ public sealed record ToolSummary(
     string DisplayName,
     string Description,
     ToolType Type,
-    ToolStatus Status,
     IReadOnlyList<Guid> AssignedAgentIds,
     IReadOnlyList<UserRole> AllowedUserRoles,
     DateTimeOffset CreatedAtUtc = default,
@@ -22,7 +21,6 @@ public sealed record ToolSummary(
 
     internal static ToolSummary From(
         Tool tool,
-        ToolStatus status,
         bool includeSchema = false,
         bool includeAssignments = true) =>
         new(
@@ -31,7 +29,6 @@ public sealed record ToolSummary(
             tool.DisplayName,
             tool.Description,
             tool.Type,
-            status,
             includeAssignments ? tool.Permissions.Select(p => p.AgentId).OrderBy(id => id).ToArray() : [],
             includeAssignments ? tool.UserPermissions.Select(p => p.Role).OrderBy(role => role).ToArray() : [],
             tool.CreatedAtUtc,
@@ -74,7 +71,7 @@ public sealed class ListToolsHandler(
             : new HashSet<Guid>();
         return new ToolCatalogResult(query.Type, catalog.Select(tool =>
         {
-            var summary = ToolSummary.From(tool, ToolStatus.Disabled,
+            var summary = ToolSummary.From(tool,
                 includeAssignments: query.IncludeAssignments);
             return query.IncludeAssignments ? summary : summary with
             {

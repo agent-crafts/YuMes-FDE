@@ -199,7 +199,7 @@ public sealed class GetAgentProfileTests
                         ToolReads++;
                         return ValueTask.FromResult<IReadOnlyList<AgentToolSummary>>([Tool]);
                     case GetAgentToolAssignmentCatalogQuery catalog when owner:
-                        Assert.Null(catalog.ProjectId);
+                        Assert.Equal(Agent.Id, catalog.AgentId);
                         return ValueTask.FromResult(new AgentToolAssignmentCatalog([], []));
                     default:
                         throw new NotSupportedException(method.Name);

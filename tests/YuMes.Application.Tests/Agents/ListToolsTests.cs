@@ -9,7 +9,7 @@ namespace YuMes.Application.Tests.Agents;
 public class ListToolsTests
 {
     [Fact]
-    public async Task Lists_persisted_tools_with_status_and_permissions()
+    public async Task Lists_persisted_tools_with_permissions()
     {
         var tool = Tool.Create("list_engineering_agents", "Persisted display name", "Persisted description", ToolType.Native);
         var agentId = Guid.NewGuid();
@@ -24,7 +24,6 @@ public class ListToolsTests
         Assert.Equal(tool.Id, result.Id);
         Assert.Equal(tool.DisplayName, result.DisplayName);
         Assert.Equal(tool.Description, result.Description);
-        Assert.Equal(ToolStatus.Disabled, result.Status);
         Assert.Equal(agentId, Assert.Single(result.AssignedAgentIds));
     }
 
@@ -80,28 +79,13 @@ public class ListToolsTests
     }
 
     [Fact]
-    public async Task Tool_agent_search_checks_tool_existence_before_searching()
-    {
-        var tool = Tool.Create("list_engineering_agents", "List agents", "Description", ToolType.Native);
-        var agents = new AgentRepository();
-        var handler = new SearchToolAgentsHandler(new Repository(tool), agents);
-
-        Assert.Null(await handler.Handle(new SearchToolAgentsQuery(Guid.NewGuid(), "engineer"), default));
-        Assert.Equal(0, agents.SearchCalls);
-
-        var matches = await handler.Handle(new SearchToolAgentsQuery(tool.Id, "engineer"), default);
-        Assert.NotNull(matches);
-        Assert.Equal(agents.Summary, Assert.Single(matches));
-        Assert.Equal("engineer", agents.LastQuery);
-        Assert.Equal(1, agents.SearchCalls);
-    }
-
-    [Fact]
     public async Task Global_catalog_does_not_expose_project_tool_activation()
     {
         var tool = Tool.Create("test", "Test", "Description", ToolType.Native);
         var handler = new ListToolsHandler(new Repository(tool), new ServerRepository([]), null!);
-        Assert.Equal(ToolStatus.Disabled, Assert.Single((await handler.Handle(new ListToolsQuery(ProjectId: Guid.NewGuid()), default)).Tools).Status);
+        var result = Assert.Single((await handler.Handle(new ListToolsQuery(ProjectId: Guid.NewGuid()), default)).Tools);
+        Assert.Equal(tool.Id, result.Id);
+        Assert.Null(typeof(ToolSummary).GetProperty("Status"));
     }
 
     private sealed class ServerRepository(IReadOnlyList<McpServer> servers) : IMcpServerRepository
@@ -135,17 +119,9 @@ public class ListToolsTests
     {
         public AgentSummary Summary { get; } = new(Guid.NewGuid(), "Engineer", "Engineering", AgentStatus.Active, null, null);
         public int ListCalls { get; private set; }
-        public int SearchCalls { get; private set; }
-        public string? LastQuery { get; private set; }
         public Task<IReadOnlyList<AgentSummary>> ListAsync(CancellationToken token)
         {
             ListCalls++;
-            return Task.FromResult<IReadOnlyList<AgentSummary>>([Summary]);
-        }
-        public Task<IReadOnlyList<AgentSummary>> SearchAsync(string query, CancellationToken token)
-        {
-            SearchCalls++;
-            LastQuery = query;
             return Task.FromResult<IReadOnlyList<AgentSummary>>([Summary]);
         }
         public Task<bool> ExistAllAsync(

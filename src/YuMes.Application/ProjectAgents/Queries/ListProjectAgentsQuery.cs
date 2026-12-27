@@ -4,7 +4,7 @@ using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.ProjectAgents.Queries;
 
-public sealed record ListProjectAgentsQuery(Guid ProjectId, bool IsOwner) : IQuery<IReadOnlyList<ProjectAgentSummary>?>;
+public sealed record ListProjectAgentsQuery(Guid ProjectId) : IQuery<IReadOnlyList<ProjectAgentSummary>?>;
 
 public sealed class ListProjectAgentsHandler(ProjectManagementAccess access, IAgentRepository agents)
     : IQueryHandler<ListProjectAgentsQuery, IReadOnlyList<ProjectAgentSummary>?>

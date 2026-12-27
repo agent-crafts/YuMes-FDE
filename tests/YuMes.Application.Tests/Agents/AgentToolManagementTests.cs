@@ -1,3 +1,5 @@
+using YuMes.Application.Agents.Commands;
+using YuMes.Application.Agents.Queries;
 using YuMes.Application.ProjectAgentTools.Commands;
 using YuMes.Application.Projects.Helpers;
 using YuMes.Application.Tools.Commands;
@@ -88,6 +90,55 @@ public sealed class AgentToolManagementTests
         Assert.True(fixture.Tool.IsAllowed(fixture.Agent.Id));
     }
 
+    [Theory]
+    [InlineData(true, true, SetToolPermissionsResult.Saved)]
+    [InlineData(false, true, SetToolPermissionsResult.NotFound)]
+    [InlineData(true, false, SetToolPermissionsResult.NotFound)]
+    public async Task Assigning_catalog_tools_requires_an_active_owner_and_existing_agent(
+        bool owner, bool existingAgent, SetToolPermissionsResult expected)
+    {
+        var fixture = new Fixture(owner, manager: true);
+
+        var result = await fixture.Assign.Handle(
+            new(existingAgent ? fixture.Agent.Id : Guid.NewGuid(), [fixture.Tool.Id]), default);
+
+        Assert.Equal(expected, result);
+        Assert.Equal(expected == SetToolPermissionsResult.Saved, fixture.Tool.IsAllowed(fixture.Agent.Id));
+        Assert.Equal(expected == SetToolPermissionsResult.Saved ? 1 : 0, fixture.Work.Saves);
+        Assert.Empty(fixture.Availability);
+    }
+
+    [Theory]
+    [InlineData(true, "Search", ToolManagementResult.Saved)]
+    [InlineData(false, "Search", ToolManagementResult.Forbidden)]
+    [InlineData(true, "search", ToolManagementResult.ConfirmationMismatch)]
+    public async Task Deleting_a_catalog_tool_requires_owner_and_exact_confirmation(
+        bool owner, string confirmation, ToolManagementResult expected)
+    {
+        var fixture = new Fixture(owner, manager: true);
+
+        var result = await fixture.Delete.Handle(new(fixture.Tool.Id, confirmation), default);
+
+        Assert.Equal(expected, result);
+        Assert.Equal(expected != ToolManagementResult.Saved, fixture.Tool.IsActive);
+        Assert.Equal(expected == ToolManagementResult.Saved ? 1 : 0, fixture.Work.Saves);
+    }
+
+    [Fact]
+    public async Task Missing_project_agent_activation_is_disabled()
+    {
+        var fixture = new Fixture(owner: true, manager: true);
+        fixture.Tool.GrantPermission(fixture.Agent.Id);
+
+        var result = await fixture.List.Handle(new(fixture.Agent.Id, fixture.Project.Id), default);
+
+        var tool = Assert.Single(result);
+        Assert.Equal(fixture.Tool.Id, tool.Id);
+        Assert.Equal(ToolStatus.Disabled, tool.Status);
+        Assert.Equal(fixture.ProjectAgent.Id, tool.ProjectAgentId);
+        Assert.Empty(fixture.Availability);
+    }
+
     private sealed class Fixture
     {
         public Project Project { get; } = Project.Create("Project");
@@ -99,6 +150,9 @@ public sealed class AgentToolManagementTests
         public TestWork Work { get; } = new();
         public SetProjectAgentToolStatusHandler Status { get; }
         public RemoveToolAgentHandler Remove { get; }
+        public AssignAgentToolsHandler Assign { get; }
+        public DeleteToolHandler Delete { get; }
+        public GetAgentToolsHandler List { get; }
 
         public Fixture(bool owner, bool manager)
         {
@@ -114,9 +168,22 @@ public sealed class AgentToolManagementTests
                 nameof(IProjectRepository.GetByIdAsync) => Task.FromResult<Project?>(Equals(args![0], Project.Id) ? Project : null),
                 _ => throw new NotSupportedException(method.Name)
             });
-            var tools = TestProxy<IToolRepository>.Create((_, _) => Task.FromResult<Tool?>(Tool));
-            var agents = TestProxy<IAgentRepository>.Create((_, args) =>
-                Task.FromResult<Agent?>(Equals(args![0], Agent.Id) ? Agent : null));
+            var tools = TestProxy<IToolRepository>.Create((method, args) => method.Name switch
+            {
+                nameof(IToolRepository.GetByIdAsync) => Task.FromResult<Tool?>(Equals(args![0], Tool.Id) ? Tool : null),
+                nameof(IToolRepository.ListAsync) => Task.FromResult<IReadOnlyList<Tool>>([Tool]),
+                nameof(IToolRepository.ListTrackedByIdsAsync) =>
+                    Task.FromResult<IReadOnlyList<Tool>>(((IReadOnlyCollection<Guid>)args![0]!).Contains(Tool.Id) ? [Tool] : []),
+                _ => throw new NotSupportedException(method.Name)
+            });
+            var agents = TestProxy<IAgentRepository>.Create((method, args) => method.Name switch
+            {
+                nameof(IAgentRepository.GetIdentityByIdAsync) =>
+                    Task.FromResult<Agent?>(Equals(args![0], Agent.Id) ? Agent : null),
+                nameof(IAgentRepository.ExistAllAsync) =>
+                    Task.FromResult(((IReadOnlyCollection<Guid>)args![0]!).All(id => id == Agent.Id)),
+                _ => throw new NotSupportedException(method.Name)
+            });
             var projectAgents = TestProxy<IProjectAgentRepository>.Create((method, args) =>
             {
                 Assert.Equal(nameof(IProjectAgentRepository.GetTrackedAsync), method.Name);
@@ -131,6 +198,13 @@ public sealed class AgentToolManagementTests
                     return null;
                 }
 
+                if (method.Name == nameof(IProjectAgentToolRepository.ListStatusesAsync))
+                {
+                    return Task.FromResult<IReadOnlyDictionary<Guid, ToolStatus>>(Availability
+                        .Where(item => Equals(item.ProjectAgentId, args![0]))
+                        .ToDictionary(item => item.ToolId, item => item.Status));
+                }
+
                 Assert.Equal(nameof(IProjectAgentToolRepository.GetTrackedAsync), method.Name);
                 return Task.FromResult(Availability.SingleOrDefault(item =>
                     Equals(item.ProjectAgentId, args![0]) && Equals(item.ToolId, args[1])));
@@ -139,6 +213,9 @@ public sealed class AgentToolManagementTests
             Status = new(projectAgents, tools, null!, null!, projectTools,
                 new ProjectManagementAccess(context, projects, users), Work);
             Remove = new(tools, agents, context, users, Work);
+            Assign = new(tools, agents, Work, context, users);
+            Delete = new(tools, Work, context, users);
+            List = new(tools, projectAgents, projectTools, null!, null!, null!);
         }
     }
 

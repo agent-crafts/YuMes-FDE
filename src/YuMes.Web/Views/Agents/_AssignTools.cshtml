@@ -3,11 +3,10 @@
 @using YuMes.Domain.Enums
 @using YuMes.Web.ViewModels.Shared
 @{
-    var projectVersions = ViewData["ProjectVersions"] is true;
     var catalog = (AgentToolAssignmentCatalog)ViewData["AgentToolAssignmentCatalog"]!;
 }
 <shared-modal id="agent-assign-tools" aria-labelledby="agent-assign-tools-title">
-    <form class="studio-form" asp-action="AssignTools" asp-route-id="@Model.Id" asp-route-projectVersions="@projectVersions" method="post" data-agent-save data-agent-tool-assign-form>
+    <form class="studio-form" asp-action="AssignTools" asp-route-id="@Model.Id" method="post" data-agent-save data-agent-tool-assign-form>
         <partial name="_ModalHeading" model='new ModalModel("agent-assign-tools-title", "Assign tools", "tools")' />
         <p>Select workspace tools to assign to this agent.</p>
         <div class="tool-connected-summary">
@@ -38,19 +37,14 @@
         <div class="tool-discovery-list" role="group" aria-label="Workspace tools">
             @foreach (var option in catalog.Tools)
             {
-                var tool = option.Tool;
-                <label class="tool-permission-option tool-discovery-option" data-assign-option data-type="@tool.Type" data-integration="@option.IntegrationId">
+                <label class="tool-permission-option tool-discovery-option" data-assign-option data-type="@option.Type" data-integration="@option.IntegrationId">
                     <span class="tool-discovery-details">
-                        <strong>@tool.DisplayName</strong>
-                        <span class="tool-discovery-name">@(tool.Type == ToolType.Mcp ? "MCP Tool" : "Native Tool")@(tool.IntegrationName is null ? "" : $" · {tool.IntegrationName}")</span>
-                        <span class="tool-discovery-description">@tool.Description</span>
-                        @if (Model.ProjectId.HasValue)
-                        {
-                            <span class="studio-pill" data-status="@tool.Status">@(tool.Status == ToolStatus.Active ? "Enabled" : "Disabled")</span>
-                        }
+                        <strong>@option.DisplayName</strong>
+                        <span class="tool-discovery-name">@(option.Type == ToolType.Mcp ? "MCP Tool" : "Native Tool")@(option.IntegrationName is null ? "" : $" · {option.IntegrationName}")</span>
+                        <span class="tool-discovery-description">@option.Description</span>
                         @if (option.Assigned) { <span class="tool-discovery-name">Already assigned</span> }
                     </span>
-                    <input type="checkbox" name="toolIds" value="@tool.Id" checked="@option.Assigned" disabled="@option.Assigned" aria-label="Assign @tool.DisplayName" />
+                    <input type="checkbox" name="toolIds" value="@option.Id" checked="@option.Assigned" disabled="@option.Assigned" aria-label="Assign @option.DisplayName" />
                 </label>
             }
         </div>

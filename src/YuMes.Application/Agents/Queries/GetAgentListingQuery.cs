@@ -12,11 +12,7 @@ public sealed record GetAgentListingQuery(bool CatalogOnly = false) : IQuery<Age
 public sealed record AgentListingResult(
     Project? Project,
     IReadOnlyList<AgentSummary>? CatalogAgents,
-    IReadOnlyList<ProjectAgentSummary>? ProjectAgents)
-{
-    public IReadOnlyDictionary<Guid, int>? ProjectAgentToolCounts =>
-        ProjectAgents?.ToDictionary(agent => agent.Id, agent => agent.ActiveToolCount);
-}
+    IReadOnlyList<ProjectAgentSummary>? ProjectAgents);
 
 public sealed class GetAgentListingHandler(
     IApplicationContext context,

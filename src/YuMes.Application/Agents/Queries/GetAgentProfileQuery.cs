@@ -76,7 +76,7 @@ public sealed class GetAgentProfileHandler(
 
         var tools = await sender.Send(new GetAgentToolsQuery(query.AgentId, details.ProjectId), token);
         var catalog = isOwner && !projectVersions
-            ? await sender.Send(new GetAgentToolAssignmentCatalogQuery(query.AgentId, null), token)
+            ? await sender.Send(new GetAgentToolAssignmentCatalogQuery(query.AgentId), token)
             : null;
         return new AgentProfile(details, projectVersions, tools, catalog);
     }

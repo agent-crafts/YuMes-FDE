@@ -14,10 +14,8 @@ public sealed record GetToolProfileQuery(
 public sealed record ToolProfileResult(
     ToolSummary Tool,
     IReadOnlyList<AgentSummary> AvailableAgents,
-    bool CanManageStatus = false,
     Guid? IntegrationId = null,
-    string? IntegrationName = null,
-    IReadOnlyDictionary<Guid, int>? ProjectAgentToolCounts = null);
+    string? IntegrationName = null);
 
 public sealed record ToolProfilePage(Project? Project, ToolProfileResult Profile);
 
@@ -32,7 +30,7 @@ public sealed class GetToolProfileHandler(
 {
     public async ValueTask<ToolProfilePage?> Handle(GetToolProfileQuery query, CancellationToken token)
     {
-        var project = await sender.Send(new GetManagedProjectScopeQuery(query.ProjectId), token);
+        var project = await sender.Send(new GetManageableProjectQuery(query.ProjectId), token);
 
         if (project is null && (query.ProjectId.HasValue || !query.IsOwner))
         {
@@ -60,7 +58,7 @@ public sealed class GetToolProfileHandler(
             }
         }
 
-        var summary = ToolSummary.From(tool, ToolStatus.Disabled,
+        var summary = ToolSummary.From(tool,
             includeSchema: true, includeAssignments: query.IsOwner);
         IReadOnlyList<AgentSummary> profileAgents;
 
@@ -95,7 +93,6 @@ public sealed class GetToolProfileHandler(
         var profile = new ToolProfileResult(
             summary,
             profileAgents,
-            false,
             integrationId,
             integrationName);
         return new ToolProfilePage(project, profile);

@@ -7,7 +7,6 @@
     var selected = Model.SelectedServer;
     var project = ViewData["ToolProject"] as YuMes.Domain.Entities.Project;
     var owner = User.IsInRole("Owner");
-    var sync = ViewData["ToolSyncAvailability"] as YuMes.Application.McpServers.Models.McpToolSyncAvailability;
 }
 <section class="agent-studio" aria-labelledby="tools-heading">
     @await Html.PartialAsync("_StudioCatalogHeader", "Tools")

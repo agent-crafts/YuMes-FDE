@@ -514,8 +514,6 @@ dialog:not(.studio-playground) .studio-fieldset legend { font-size: 13px; margin
 .tool-assigned-agent-details strong { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.4; }
 .tool-assigned-agent-details .studio-profile-description { margin: 2px 0 0; font-size: 12px; line-height: 1.4; }
 
-#user-permissions-dialog .studio-fieldset { margin-top: 8px; }
-#user-permissions-dialog .studio-fieldset legend.tool-secondary-legend { font-size: 12px; font-weight: 500; margin-block-end: 6px; padding: 0; border: 0; }
 
 .tool-assigned-agents { margin-block-start: 8px; }
 .tool-assigned-agents .studio-icon { width: 28px; height: 28px; }

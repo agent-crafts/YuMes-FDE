@@ -27,7 +27,7 @@ public sealed class ProjectsController(
         var badges = new Dictionary<Guid, (int Agents, int Integrations, string Models)>();
         foreach (var project in projects)
         {
-            var agents = await sender.Send(new ListProjectAgentsQuery(project.Id, true), token);
+            var agents = await sender.Send(new ListProjectAgentsQuery(project.Id), token);
             var integrations = await sender.Send(new ListProjectMcpServersQuery(project.Id), token);
 
             if (agents is null || integrations is null)
@@ -98,7 +98,7 @@ public sealed class ProjectsController(
             return NotFound();
         }
 
-        var agents = await sender.Send(new ListProjectAgentsQuery(id, User.IsInRole("Owner")), token);
+        var agents = await sender.Send(new ListProjectAgentsQuery(id), token);
 
         if (agents is null)
         {
