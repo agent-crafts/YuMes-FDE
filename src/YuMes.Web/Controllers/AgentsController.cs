@@ -48,6 +48,8 @@ public sealed class AgentsController(
             return RedirectToAction("Profile", "Projects", new { id = project.Id, tab = "agents" });
         }
 
+        ViewData["CatalogProjectStatuses"] = listing.CatalogProjectStatuses;
+        ViewData["StatusProjectName"] = listing.StatusProjectName;
         return View(listing.CatalogAgents);
     }
 

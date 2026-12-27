@@ -1,4 +1,5 @@
 @model IReadOnlyList<YuMes.Domain.Repositories.AgentSummary>
+@using YuMes.Domain.Enums
 @using YuMes.Web.ViewModels.Shared
 @using YuMes.Web.ViewModels.Agents
 @using YuMes.Web.ViewModels.Authentication
@@ -8,6 +9,8 @@
 @using YuMes.Web.ViewModels.Teams
 @{
     ViewData["Title"] = "Agents";
+    var statuses = ViewData["CatalogProjectStatuses"] as IReadOnlyDictionary<Guid, AgentStatus>;
+    var statusProjectName = ViewData["StatusProjectName"] as string;
     var disciplines = Model.Select(agent => agent.DisciplineName).Distinct().OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase);
     var agents = Model.OrderBy(agent => agent.DisciplineName, StringComparer.CurrentCultureIgnoreCase)
         .ThenBy(agent => agent.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(agent => agent.Id);
@@ -75,6 +78,14 @@
                                 <p class="studio-card-role">@agent.DisciplineName</p>
                             </div>
                         </div>
+                        @if (statuses is not null)
+                        {
+                            var status = statuses.TryGetValue(agent.Id, out var assignedStatus)
+                                ? assignedStatus : AgentStatus.Disabled;
+                            <span class="studio-pill" data-status="@status" title="Availability in @statusProjectName">
+                                @(status == AgentStatus.Active ? "Enabled" : "Disabled")
+                            </span>
+                        }
                         <div class="studio-card-footer">
                             <div class="mcp-card-badges">
                                 <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>

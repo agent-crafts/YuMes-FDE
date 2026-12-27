@@ -12,13 +12,16 @@ public sealed record GetAgentListingQuery(bool CatalogOnly = false) : IQuery<Age
 public sealed record AgentListingResult(
     Project? Project,
     IReadOnlyList<AgentSummary>? CatalogAgents,
-    IReadOnlyList<ProjectAgentSummary>? ProjectAgents);
+    IReadOnlyList<ProjectAgentSummary>? ProjectAgents,
+    IReadOnlyDictionary<Guid, AgentStatus>? CatalogProjectStatuses = null,
+    string? StatusProjectName = null);
 
 public sealed class GetAgentListingHandler(
     IApplicationContext context,
     IUserRepository users,
     ProjectManagementAccess access,
-    IAgentRepository agents)
+    IAgentRepository agents,
+    IProjectAgentRepository projectAgents)
     : IQueryHandler<GetAgentListingQuery, AgentListingResult>
 {
     public async ValueTask<AgentListingResult> Handle(GetAgentListingQuery query, CancellationToken token)
@@ -31,9 +34,18 @@ public sealed class GetAgentListingHandler(
 
         if (query.CatalogOnly)
         {
-            return user.Role == UserRole.Owner
-                ? new AgentListingResult(null, await agents.ListAsync(token), null)
-                : new AgentListingResult(null, null, null);
+            if (user.Role != UserRole.Owner)
+            {
+                return new AgentListingResult(null, null, null);
+            }
+
+            var selected = context.ProjectId is Guid selectedId
+                ? await access.GetAsync(selectedId, user, token)
+                : null;
+            var statuses = selected is null
+                ? null
+                : await projectAgents.ListStatusesAsync(selected.Id, token);
+            return new AgentListingResult(null, await agents.ListAsync(token), null, statuses, selected?.Name);
         }
 
         var project = context.ProjectId is Guid projectId

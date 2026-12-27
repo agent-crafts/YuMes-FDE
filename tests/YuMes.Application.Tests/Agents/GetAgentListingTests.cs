@@ -34,6 +34,22 @@ public class GetAgentListingTests
     }
 
     [Fact]
+    public async Task Catalog_statuses_are_scoped_to_the_selected_project()
+    {
+        var owner = User.CreateOwner("owner", "owner@example.com");
+        var project = Project.Create("Project");
+        var agent = Summary();
+        var handler = CreateHandler(new ListingContext(owner.Id, project.Id), owner, project, false,
+            [agent], [new(agent.Id, agent.Name, agent.DisciplineName, AgentStatus.Active, 1, 0)]);
+
+        var result = await handler.Handle(new GetAgentListingQuery(CatalogOnly: true), default);
+
+        Assert.Equal(project.Name, result.StatusProjectName);
+        Assert.Equal(AgentStatus.Active, result.CatalogProjectStatuses![agent.Id]);
+        Assert.Null(result.Project);
+    }
+
+    [Fact]
     public async Task Owner_with_project_receives_project_listing()
     {
         var owner = User.CreateOwner("owner", "owner@example.com");
@@ -136,7 +152,14 @@ public class GetAgentListingTests
             context,
             users,
             new ProjectManagementAccess(context, projects, users),
-            agents);
+            agents,
+            TestProxy<IProjectAgentRepository>.Create((method, args) =>
+            {
+                Assert.Equal(nameof(IProjectAgentRepository.ListStatusesAsync), method.Name);
+                Assert.Equal(project.Id, args![0]);
+                return Task.FromResult<IReadOnlyDictionary<Guid, AgentStatus>>(
+                    projectAgents.ToDictionary(agent => agent.Id, agent => agent.Status));
+            }));
     }
 
     private static AgentSummary Summary() =>
