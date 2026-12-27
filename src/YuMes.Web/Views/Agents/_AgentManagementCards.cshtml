@@ -14,7 +14,9 @@
                 ViewData["CatalogAgentStatus"] is AgentStatus projectStatus)
             {
                 var action = projectStatus == AgentStatus.Active ? "Disable" : "Enable";
-                <p>@project.Name · <span class="studio-pill" data-status="@projectStatus">@(projectStatus == AgentStatus.Active ? "Enabled" : "Disabled")</span></p>
+                <p>@project.Name · @(projectStatus == AgentStatus.Active
+                    ? "Disable this agent to prevent new runs in this project without affecting other projects or version history."
+                    : "Enable this agent to allow new runs in this project with a configured active version.")</p>
                 <div class="mcp-management-actions">
                     <a class="btn @(projectStatus == AgentStatus.Active ? "outline-danger" : "outline-primary")"
                        asp-controller="Agents" asp-action="@action" asp-route-id="@Model.Id"
