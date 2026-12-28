@@ -9,7 +9,7 @@ namespace YuMes.Application.ModelConfigurations.Queries;
 
 public sealed record ModelConfigurationDetails(
     Guid Id, ModelProvider Provider, string ModelId, string DisplayName,
-    ModelReasoningEffort[] Efforts, ModelTemperatureSupport TemperatureSupport, bool IsEnabled)
+    ModelReasoningEffort[] Efforts, ModelTemperatureSupport TemperatureSupport, bool IsEnabled, int AgentCount = 0)
 {
     internal static ModelConfigurationDetails From(ModelConfiguration model) =>
         new(model.Id, model.Provider, model.ModelId, model.DisplayName,
@@ -41,7 +41,13 @@ public sealed class ModelConfigurationQueryHandler(
             return null;
         }
 
-        return (await models.ListModelsAsync(false, token)).Select(ModelConfigurationDetails.From).ToArray();
+        var configurations = await models.ListModelsAsync(false, token);
+        var agentCounts = await models.CountAgentsUsingModelsAsync(token);
+
+        return configurations.Select(model => ModelConfigurationDetails.From(model) with
+        {
+            AgentCount = agentCounts.GetValueOrDefault(model.ModelId)
+        }).ToArray();
     }
 
     public async ValueTask<ModelConfigurationDetails?> Handle(GetModelConfigurationQuery query, CancellationToken token)

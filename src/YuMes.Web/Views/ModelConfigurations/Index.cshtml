@@ -47,7 +47,10 @@
                         </div>
                         <span class="studio-pill" data-status="@(item.IsEnabled ? "Active" : "Archived")">@(item.IsEnabled ? "Enabled" : "Disabled")</span>
                         <div class="studio-card-footer">
-                            <span class="studio-model-badge">Model: <code>@item.ModelId</code></span>
+                            <div class="mcp-card-badges">
+                                <span class="studio-model-badge">Model: <code>@item.ModelId</code></span>
+                                <span class="studio-model-badge">Agents: @item.AgentCount</span>
+                            </div>
                         </div>
                     </li>
                 }

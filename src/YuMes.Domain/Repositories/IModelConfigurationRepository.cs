@@ -7,6 +7,7 @@ public interface IModelConfigurationRepository : IGenericRepository<ModelConfigu
 {
     Task<IReadOnlyList<ModelConfiguration>> ListModelsAsync(bool enabledOnly, CancellationToken token);
     Task<ModelConfiguration?> FindAsync(ModelProvider provider, string modelId, CancellationToken token);
+    Task<IReadOnlyDictionary<string, int>> CountAgentsUsingModelsAsync(CancellationToken token);
     Task<bool> IsReferencedAsync(string modelId, CancellationToken token);
     Task<IReadOnlyList<ModelConfigurationAgentSummary>> ListAgentsUsingModelAsync(
         string modelId, CancellationToken token);

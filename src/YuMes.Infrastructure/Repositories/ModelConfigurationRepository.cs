@@ -19,6 +19,31 @@ internal sealed class ModelConfigurationRepository(YuMesDbContext context)
         context.ModelConfigurations.AsNoTracking()
             .SingleOrDefaultAsync(model => model.Provider == provider && model.ModelId == modelId, token);
 
+    public async Task<IReadOnlyDictionary<string, int>> CountAgentsUsingModelsAsync(CancellationToken token)
+    {
+        var catalogCounts = await context.Agents.AsNoTracking()
+            .SelectMany(agent => agent.Versions.Select(version => new { version.Model, AgentId = agent.Id }))
+            .Distinct()
+            .GroupBy(item => item.Model)
+            .Select(group => new { ModelId = group.Key, Count = group.Count() })
+            .ToListAsync(token);
+
+        var projectCounts = await (
+            from assignment in context.ProjectAgents.AsNoTracking()
+            join agent in context.Agents.AsNoTracking() on assignment.AgentId equals agent.Id
+            join project in context.Projects.AsNoTracking() on assignment.ProjectId equals project.Id
+            from version in assignment.Versions
+            select new { version.Model, AssignmentId = assignment.Id })
+            .Distinct()
+            .GroupBy(item => item.Model)
+            .Select(group => new { ModelId = group.Key, Count = group.Count() })
+            .ToListAsync(token);
+
+        return catalogCounts.Concat(projectCounts)
+            .GroupBy(item => item.ModelId)
+            .ToDictionary(group => group.Key, group => group.Sum(item => item.Count));
+    }
+
     public async Task<bool> IsReferencedAsync(string modelId, CancellationToken token) =>
         await context.AgentVersions.IgnoreQueryFilters()
             .AnyAsync(version => version.Model == modelId, token) ||
