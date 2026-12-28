@@ -217,7 +217,6 @@ dialog:not(.studio-playground) .studio-fieldset legend { font-size: 13px; margin
 }
 .studio-current-version h3, .studio-version-row h3 { margin: 0; }
 .studio-version-row { min-width: 0; }
-.studio-empty { padding-block-start: 12px; }
 .studio-metadata { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 12px 0; justify-content: space-between;}
 .studio-metadata dt { color: var(--muted); font-size: 12px; }
 .studio-metadata dd { margin: 2px 0 0; font-weight: 600; }
@@ -251,7 +250,13 @@ dialog:not(.studio-playground) .studio-fieldset legend { font-size: 13px; margin
 .studio-profile-labels { color: var(--muted); }
 .studio-profile-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--studio-card-gap); }
 .studio-profile-stack { display: grid; align-content: start; gap: var(--studio-card-gap); min-width: 0; }
-.studio-profile-panel { min-width: 0; margin: 0; padding: var(--studio-card-padding); }
+.studio-profile-panel {
+    min-width: 0;
+    margin: 0;
+    padding: var(--studio-card-padding);
+    display: flex;
+    flex-direction: column;
+}
 .studio-profile-panel-heading { justify-content: space-between; align-items: start; }
 .studio-profile-heading-copy { flex: 1 1 0; min-width: 0; }
 .studio-profile-panel h2 { margin: 0; font-size: 16px; }
