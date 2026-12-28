@@ -29,7 +29,7 @@ public sealed class ListProviderModelsTests
             method.Name == nameof(IUserRepository.GetByIdAsync)
                 ? Task.FromResult<User?>(owner)
                 : throw new NotSupportedException(method.Name));
-        var handler = new ProviderModelQueryHandler(models, users, new TestApplicationContext(owner.Id));
+        var handler = new ListProviderModelsHandler(models, users, new TestApplicationContext(owner.Id));
 
         var result = await handler.Handle(new ListProviderModelsQuery(), default);
 

@@ -32,7 +32,7 @@ public sealed class GetProviderModelProfileTests
             method.Name == nameof(IUserRepository.GetByIdAsync)
                 ? Task.FromResult<User?>(Equals(args![0], owner.Id) ? owner : null)
                 : throw new NotSupportedException(method.Name));
-        var handler = new ProviderModelQueryHandler(models, users, new TestApplicationContext(owner.Id));
+        var handler = new GetProviderModelProfileHandler(models, users, new TestApplicationContext(owner.Id));
 
         var profile = await handler.Handle(new GetProviderModelProfileQuery(model.Id), default);
 
@@ -61,7 +61,7 @@ public sealed class GetProviderModelProfileTests
             method.Name == nameof(IUserRepository.GetByIdAsync)
                 ? Task.FromResult<User?>(Equals(args![0], member.Id) ? member : null)
                 : throw new NotSupportedException(method.Name));
-        var handler = new ProviderModelQueryHandler(models, users, new TestApplicationContext(member.Id));
+        var handler = new GetProviderModelProfileHandler(models, users, new TestApplicationContext(member.Id));
 
         var profile = await handler.Handle(new GetProviderModelProfileQuery(Guid.NewGuid()), default);
 
