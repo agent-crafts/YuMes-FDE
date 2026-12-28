@@ -56,6 +56,17 @@ public sealed class ModelConfiguration : Base
         MarkUpdated();
     }
 
+    public void SetEnabled(bool isEnabled)
+    {
+        if (IsEnabled == isEnabled)
+        {
+            return;
+        }
+
+        IsEnabled = isEnabled;
+        MarkUpdated();
+    }
+
     public bool Supports(ModelReasoningEffort? effort, decimal? temperature)
     {
         if (effort is { } value &&

@@ -51,7 +51,6 @@
                         <div><dt>Provider</dt><dd>@Model.Model.Provider</dd></div>
                         <div><dt>Model ID</dt><dd><code>@Model.Model.ModelId</code></dd></div>
                         <div><dt>Temperature support</dt><dd>@Model.Model.TemperatureSupport</dd></div>
-                        <div><dt>Status</dt><dd>@(Model.Model.IsEnabled ? "Enabled" : "Disabled")</dd></div>
                     </dl>
                     <h3>Supported reasoning efforts</h3>
                     @if (Model.Model.Efforts.Length == 0)
@@ -69,14 +68,27 @@
                     }
                 </section>
 
-                <section class="panel studio-profile-panel" aria-labelledby="delete-model-heading">
-                    <h2 id="delete-model-heading">Delete model</h2>
-                    <p>Remove this model configuration from the workspace. Models referenced by agent versions cannot be deleted.</p>
-                    <div class="mcp-management-actions">
-                        <button type="button" class="btn studio-danger" data-model-delete-open
-                                aria-haspopup="dialog" aria-controls="model-delete-dialog">Delete model</button>
-                    </div>
-                </section>
+                <div class="mcp-management-grid">
+                    <section class="panel studio-profile-panel" aria-labelledby="model-availability-heading">
+                        <h2 id="model-availability-heading">Model availability</h2>
+                        <p>@(Model.Model.IsEnabled
+                            ? "Available for new agent draft saves across the workspace."
+                            : "Unavailable for new agent draft saves. Existing versions retain their settings.")</p>
+                        <form class="mcp-management-actions" asp-action="SetAvailability" asp-route-id="@Model.Model.Id" method="post">
+                            <input type="hidden" name="isEnabled" value="@(!Model.Model.IsEnabled)" />
+                            <button type="submit" class="btn">@(Model.Model.IsEnabled ? "Disable model" : "Enable model")</button>
+                        </form>
+                    </section>
+
+                    <section class="panel studio-profile-panel" aria-labelledby="delete-model-heading">
+                        <h2 id="delete-model-heading">Delete model</h2>
+                        <p>Remove this model configuration from the workspace. Models referenced by agent versions cannot be deleted.</p>
+                        <div class="mcp-management-actions">
+                            <button type="button" class="btn studio-danger" data-model-delete-open
+                                    aria-haspopup="dialog" aria-controls="model-delete-dialog">Delete model</button>
+                        </div>
+                    </section>
+                </div>
             </div>
 
             <div data-profile-panel="agents" hidden="@(selected != "agents")">
