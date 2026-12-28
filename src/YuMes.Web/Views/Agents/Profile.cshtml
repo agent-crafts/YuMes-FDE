@@ -185,7 +185,7 @@
                                         ? "Enable this tool for the agent in this project."
                                         : "Disable this tool for the agent in this project.") Other agents and projects are unaffected.</p>
                                     <dl class="studio-metadata studio-confirmation-details">
-                                        <div><dt>Tool</dt><dd>@tool.DisplayName</dd></div>
+                                        <div><dt>Tool</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", tool.DisplayName)</dd></div>
                                         <div><dt>Agent</dt><dd>@Model.Name</dd></div>
                                         <div><dt>Project</dt><dd>@Model.ProjectName</dd></div>
                                     </dl>
