@@ -21,8 +21,10 @@
         {
             <div class="studio-current-version" data-status="Active">
                 <div class="studio-version-heading">
-                    <h3>Version @activeVersion.VersionNumber</h3>
-                    <span class="studio-pill" data-status="Active">Active</span>
+                    <div class="studio-version-heading-copy">
+                        <h3>Version @activeVersion.VersionNumber</h3>
+                        <span class="studio-pill" data-status="Active">Active</span>
+                    </div>
                     @if (!projectVersions && User.IsInRole("Owner"))
                     {
                         <button type="button" class="btn studio-icon-button" aria-label="Test version @activeVersion.VersionNumber" title="Test version @activeVersion.VersionNumber" aria-haspopup="dialog" aria-controls="agent-playground-dialog" data-playground-url="@Url.Action("CatalogVersionPlayground", new { id = Model.Id, versionId = activeVersion.Id })" disabled="@(!activeVersion.HasConfiguredModel)">@await Html.PartialAsync("_SidebarIcon", "agents")</button>
@@ -47,8 +49,10 @@
             {
                 <article class="panel studio-profile-panel studio-version-row" data-status="@version.Status">
                     <div class="studio-version-heading">
-                        <h3>Version @version.VersionNumber</h3>
-                        <span class="studio-pill" data-status="@version.Status">@version.Status</span>
+                        <div class="studio-version-heading-copy">
+                            <h3>Version @version.VersionNumber</h3>
+                            <span class="studio-pill" data-status="@version.Status">@version.Status</span>
+                        </div>
                         @if (!projectVersions && User.IsInRole("Owner"))
                         {
                             <button type="button" class="btn studio-icon-button" aria-label="Test version @version.VersionNumber" title="Test version @version.VersionNumber" aria-haspopup="dialog" aria-controls="agent-playground-dialog" data-playground-url="@Url.Action("CatalogVersionPlayground", new { id = Model.Id, versionId = version.Id })" disabled="@(!version.HasConfiguredModel)">@await Html.PartialAsync("_SidebarIcon", "agents")</button>

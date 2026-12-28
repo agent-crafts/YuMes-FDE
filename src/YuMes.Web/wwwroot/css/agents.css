@@ -152,10 +152,19 @@ dialog:not(.studio-playground) .studio-fieldset legend { font-size: 13px; margin
 .studio-current-version { margin-block-start: 16px; padding-block-start: 14px; border-top: 1px solid var(--line); }
 .studio-version-heading {
     display: flex;
-    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
+    gap: 12px;
+}
+.studio-version-heading-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+.studio-version-heading > .studio-icon-button {
+    flex-shrink: 0;
 }
 .studio-current-version h3, .studio-version-row h3 { margin: 0; }
 .studio-version-row { min-width: 0; }
