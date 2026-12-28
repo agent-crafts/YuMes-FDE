@@ -108,6 +108,7 @@
                     @if (agentCount == 0)
                     {
                         <div class="panel studio-empty">
+                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
                             <strong>No agents assigned</strong>
                             <p>Agents appear here when their active version uses this model.</p>
                         </div>

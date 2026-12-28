@@ -62,7 +62,11 @@
                     </div>
                     @if (Model.Agents.Count == 0)
                     {
-                        <div class="panel studio-empty"><strong>No agents assigned</strong><p>Discipline assignments are managed in Agent Studio.</p></div>
+                        <div class="panel studio-empty">
+                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
+                            <strong>No agents assigned</strong>
+                            <p>Discipline assignments are managed in Agent Studio.</p>
+                        </div>
                     }
                     else
                     {
