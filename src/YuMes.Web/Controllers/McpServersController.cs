@@ -8,6 +8,7 @@ using YuMes.Application.Tools.Mcp.Commands;
 using YuMes.Application.Tools.Commands;
 using YuMes.Application.McpServers.Queries;
 using YuMes.Domain.Enums;
+using YuMes.Domain.Repositories;
 using YuMes.Web.Authentication;
 
 namespace YuMes.Web.Controllers;
@@ -161,6 +162,7 @@ public sealed class McpServersController(
         ViewData["SkipInitialPageLoader"] = Guid.TryParse(TempData[ButtonLoadingReturn]?.ToString(), out var target) &&
             target == id;
         ApplyProfile(profile);
+        ViewData["CatalogToolsMode"] = projectId is null && User.IsInRole("Owner");
         return View(profile.Server);
     }
 
@@ -202,6 +204,122 @@ public sealed class McpServersController(
         var server = await sender.Send(new GetMcpServerQuery(id), token);
         if (server is null) return NotFound();
         return RedirectToAction(nameof(Profile), new { id, projectId, tab = "tools" });
+    }
+
+    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
+    [HttpPost("{id:guid}/discover-catalog-tools"), ValidateAntiForgeryToken]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<IActionResult> DiscoverCatalogTools(
+        Guid id,
+        CancellationToken token,
+        string? bearerToken = null,
+        string? username = null,
+        string? password = null,
+        string? apiKeyHeader = null,
+        string? apiKey = null)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest();
+        }
+
+        var server = await sender.Send(new GetMcpServerQuery(id), token);
+        if (server is null || !server.IsActive)
+        {
+            return NotFound();
+        }
+
+        var connection = new McpServerConnectionSettings(server.Endpoint, server.AuthenticationType);
+        var credentials = new McpCredentialInput(bearerToken, username, password, apiKeyHeader, apiKey);
+        try
+        {
+            var discovered = await sender.Send(
+                new DiscoverCatalogIntegrationToolsQuery(id, credentials, ExpectedConnection: connection), token);
+            if (discovered is null)
+            {
+                return NotFound();
+            }
+
+            var pending = PendingMcpConnection.FromApplicationConnection(
+                new McpRegistrationConnection(server.Name, server.Endpoint, server.AuthenticationType, credentials, null))
+                with { ServerId = id };
+            ViewData["PendingCatalogConnection"] = registrationTickets.Protect(User, pending);
+            ViewData["DiscoveredTools"] = discovered;
+        }
+        catch (Exception ex) when (!token.IsCancellationRequested)
+        {
+            logger.LogWarning("Catalog MCP discovery failed: {ErrorType}", ex.GetType().Name);
+            ViewData["DiscoveryError"] = "Discovery failed. Check the credentials and connection, then retry.";
+        }
+
+        return await CatalogToolsPanel(id, token);
+    }
+
+    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
+    [HttpPost("{id:guid}/import-catalog-tools"), ValidateAntiForgeryToken]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<IActionResult> ImportCatalogTools(
+        Guid id,
+        string[] selected,
+        string pendingConnection,
+        CancellationToken token)
+    {
+        if (!ModelState.IsValid || string.IsNullOrEmpty(pendingConnection))
+        {
+            return BadRequest();
+        }
+
+        try
+        {
+            var pending = registrationTickets.Unprotect(User, pendingConnection);
+            if (pending is null || pending.ServerId != id)
+            {
+                return BadRequest();
+            }
+
+            var connection = new McpServerConnectionSettings(pending.Endpoint, pending.AuthenticationType);
+            var imported = await sender.Send(
+                new ImportCatalogIntegrationToolsCommand(
+                    id, selected ?? [], pending.ToApplicationConnection().Credentials, pending.ExpiresAtUtc, connection),
+                token);
+            if (!imported)
+            {
+                return BadRequest();
+            }
+
+            if (IsInlineAction)
+            {
+                ViewData["ImportNotice"] = "Tools imported.";
+                return await CatalogToolsPanel(id, token);
+            }
+
+            SetToolNotice(true, "Tools imported.");
+            return RedirectToAction(nameof(Profile), new { id, tab = "tools" });
+        }
+        catch (Exception ex) when (!token.IsCancellationRequested)
+        {
+            logger.LogWarning("Catalog MCP import failed: {ErrorType}", ex.GetType().Name);
+            return BadRequest();
+        }
+    }
+
+    private async Task<IActionResult> CatalogToolsPanel(Guid id, CancellationToken token)
+    {
+        var profile = await sender.Send(new GetIntegrationProfileQuery(id, null, true), token);
+        if (profile is null)
+        {
+            return NotFound();
+        }
+
+        ApplyProfile(profile);
+        ViewData["CatalogToolsMode"] = true;
+        ViewData["SelectedTab"] = "Tools";
+        if (IsInlineAction)
+        {
+            return PartialView("~/Views/McpServers/_ToolsPanel.cshtml", profile.Server);
+        }
+
+        return View(nameof(Profile), profile.Server);
     }
 
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]

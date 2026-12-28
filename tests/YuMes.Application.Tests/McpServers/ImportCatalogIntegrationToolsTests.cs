@@ -85,6 +85,19 @@ public sealed class ImportCatalogIntegrationToolsTests
     }
 
     [Fact]
+    public async Task Changed_connection_since_selection_is_rejected_before_discovery()
+    {
+        var fixture = new Fixture(McpAuthenticationType.None);
+        var previous = new McpServerConnectionSettings("https://other.example.org/mcp", McpAuthenticationType.None);
+
+        Assert.False(await fixture.Handler.Handle(
+            new ImportCatalogIntegrationToolsCommand(fixture.Server.Id, ["available_tool"], ExpectedConnection: previous),
+            CancellationToken.None));
+        Assert.Null(fixture.Discovery.Connection);
+        Assert.Equal(0, fixture.Work.SaveCalls);
+    }
+
+    [Fact]
     public async Task Missing_credentials_are_rejected_before_discovery()
     {
         var fixture = new Fixture(McpAuthenticationType.BearerToken);

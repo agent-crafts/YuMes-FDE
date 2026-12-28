@@ -85,6 +85,19 @@ public sealed class DiscoverCatalogIntegrationToolsTests
     }
 
     [Fact]
+    public async Task Changed_connection_is_rejected_before_discovery()
+    {
+        var server = McpServer.Create("Test server", "https://example.org/mcp", McpAuthenticationType.BearerToken);
+        var discovery = new RecordingDiscovery();
+        var handler = CreateHandler(User.CreateOwner("owner", "owner@example.com"), server, discovery);
+        var previous = new McpServerConnectionSettings("https://other.example.org/mcp", server.AuthenticationType);
+
+        Assert.Null(await handler.Handle(
+            new DiscoverCatalogIntegrationToolsQuery(server.Id, ExpectedConnection: previous), CancellationToken.None));
+        Assert.Null(discovery.Connection);
+    }
+
+    [Fact]
     public async Task Missing_or_deleted_server_is_not_discovered()
     {
         var owner = User.CreateOwner("owner", "owner@example.com");

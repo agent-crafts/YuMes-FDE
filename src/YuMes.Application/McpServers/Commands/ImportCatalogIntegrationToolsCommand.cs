@@ -12,7 +12,8 @@ public sealed record ImportCatalogIntegrationToolsCommand(
     Guid ServerId,
     string[] Selected,
     McpCredentialInput? Credentials = null,
-    DateTimeOffset? ExpiresAtUtc = null) : ICommand<bool>
+    DateTimeOffset? ExpiresAtUtc = null,
+    McpServerConnectionSettings? ExpectedConnection = null) : ICommand<bool>
 {
     public override string ToString() => nameof(ImportCatalogIntegrationToolsCommand);
 }
@@ -42,6 +43,11 @@ public sealed class ImportCatalogIntegrationToolsHandler(
         }
 
         var connection = new McpServerConnectionSettings(server.Endpoint, server.AuthenticationType);
+        if (command.ExpectedConnection is not null && command.ExpectedConnection != connection)
+        {
+            return false;
+        }
+
         var discovery = new DiscoverMcpToolsQuery(
             connection.Endpoint, connection.AuthenticationType, null, command.ExpiresAtUtc)
         {

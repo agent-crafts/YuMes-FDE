@@ -11,7 +11,8 @@ namespace YuMes.Application.McpServers.Queries;
 public sealed record DiscoverCatalogIntegrationToolsQuery(
     Guid ServerId,
     McpCredentialInput? Credentials = null,
-    DateTimeOffset? ExpiresAtUtc = null) : IQuery<IReadOnlyList<McpToolMetadata>?>
+    DateTimeOffset? ExpiresAtUtc = null,
+    McpServerConnectionSettings? ExpectedConnection = null) : IQuery<IReadOnlyList<McpToolMetadata>?>
 {
     public override string ToString() => nameof(DiscoverCatalogIntegrationToolsQuery);
 }
@@ -32,6 +33,12 @@ public sealed class DiscoverCatalogIntegrationToolsHandler(
 
         var server = await sender.Send(new GetMcpServerQuery(query.ServerId), token);
         if (server is null || !server.IsActive)
+        {
+            return null;
+        }
+
+        if (query.ExpectedConnection is not null &&
+            query.ExpectedConnection != new McpServerConnectionSettings(server.Endpoint, server.AuthenticationType))
         {
             return null;
         }
