@@ -30,14 +30,7 @@
         <p>@Model.Effect</p>
         <dl class="studio-metadata studio-confirmation-details">
             <div><dt>Name</dt><dd>
-                @if (delete)
-                {
-                    @await Html.PartialAsync("_CopyableConfirmationName", Model.Agent.Name)
-                }
-                else
-                {
-                    @Model.Agent.Name
-                }
+                @await Html.PartialAsync("_CopyableConfirmationName", Model.Agent.Name)
             </dd></div>
             @if (!delete && projectVersions) { <div><dt>Project</dt><dd>@Model.Agent.ProjectName</dd></div> }
             @if (activate && !projectVersions) { <div><dt>Scope</dt><dd>Agent catalog</dd></div> }

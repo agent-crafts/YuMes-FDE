@@ -33,6 +33,7 @@ public sealed class McpServersController(
         var result = await sender.Send(new GetIntegrationCatalogQuery(enabled), token);
         ViewData["ProjectId"] = result.ProjectId;
         ViewData["IntegrationStatuses"] = result.Statuses;
+        ViewData["IntegrationCounts"] = result.Counts;
         ViewData["IntegrationCredentials"] = result.Configurations;
         ViewData["EnabledFilter"] = enabled;
         return View(result.Servers);

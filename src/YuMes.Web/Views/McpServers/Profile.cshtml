@@ -84,7 +84,7 @@
                 <div class="@(enable ? "studio-enable-message" : "studio-delete-message")">
                     <p>@(enable ? "Authorized agents can use this integration’s enabled tools in the selected project." : "Agents will lose access to this integration’s tools in the selected project. Other projects retain their settings.")</p>
                     <dl class="studio-metadata studio-confirmation-details">
-                        <div><dt>Name</dt><dd>@Model.Name</dd></div>
+                        <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", Model.Name)</dd></div>
                         <div><dt>Host</dt><dd>@(new Uri(Model.Endpoint).Host)</dd></div>
                     </dl>
                 </div>
