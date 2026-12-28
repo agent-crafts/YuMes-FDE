@@ -2121,7 +2121,6 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 
 .studio-form.mcp-test-action {
-    margin-block-start: 16px;
     padding: 0;
 }
 

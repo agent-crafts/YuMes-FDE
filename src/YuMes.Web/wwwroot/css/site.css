@@ -1376,8 +1376,13 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 .mcp-configuration-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-    align-items: end;
+    align-items: center;
     gap: 8px;
+}
+
+.mcp-configuration-row-header {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
 }
 
 .mcp-configuration-row label {
