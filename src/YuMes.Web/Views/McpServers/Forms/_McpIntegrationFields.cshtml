@@ -1,6 +1,8 @@
 @using YuMes.Domain.Entities
 @using YuMes.Domain.Enums
+@using YuMes.Domain.Services
 @model YuMes.Web.ViewModels.Integrations.McpIntegrationFieldsModel
+@{ McpConfigurationFields.TryParse(Model.ConfigurationFields, out var configurationFields); }
 <div class="mcp-integration-fields">
     <div class="icon-picker-row">
         <div class="studio-field icon-picker-name"><label for="@(Model.IdPrefix)-name">Integration name</label><input id="@(Model.IdPrefix)-name" name="name" required maxlength="@McpServer.NameLimit" value="@Model.Name" /></div>
@@ -16,10 +18,28 @@
             <option value="ApiKey" selected="@(Model.AuthenticationType == McpAuthenticationType.ApiKey)">API key</option>
         </select>
     </div>
-    <div class="studio-field">
-        <label for="@(Model.IdPrefix)-configuration-fields">Project configuration fields</label>
-        <textarea id="@(Model.IdPrefix)-configuration-fields" name="configurationFields" maxlength="8000"
-                  rows="4" aria-describedby="@(Model.IdPrefix)-configuration-help">@Model.ConfigurationFields</textarea>
-        <small id="@(Model.IdPrefix)-configuration-help">Required non-secret fields as a JSON object of keys and labels, for example {"repository":"Repository"}. Use {} for no fields.</small>
-    </div>
+    <fieldset class="mcp-configuration-editor" data-mcp-field-editor>
+        <legend>Project configuration fields</legend>
+        <input type="hidden" name="configurationFields" value="@Model.ConfigurationFields" data-mcp-field-json />
+        <div class="mcp-configuration-rows" data-mcp-field-rows>
+            @foreach (var field in configurationFields)
+            {
+                <div class="mcp-configuration-row" data-mcp-field-row>
+                    <label>Key<input type="text" data-mcp-field-key placeholder="repository" required maxlength="64"
+                           pattern="[A-Za-z][A-Za-z0-9_]{0,63}" value="@field.Key" /></label>
+                    <label>Label<input type="text" data-mcp-field-label placeholder="Repository" required maxlength="100" value="@field.Value" /></label>
+                    <button type="button" class="btn studio-icon-button" data-mcp-field-remove aria-label="Remove field" title="Remove field">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
+                </div>
+            }
+        </div>
+        <template data-mcp-field-template>
+            <div class="mcp-configuration-row" data-mcp-field-row>
+                <label>Key<input type="text" data-mcp-field-key placeholder="repository" required maxlength="64"
+                       pattern="[A-Za-z][A-Za-z0-9_]{0,63}" /></label>
+                <label>Label<input type="text" data-mcp-field-label placeholder="Repository" required maxlength="100" /></label>
+                <button type="button" class="btn studio-icon-button" data-mcp-field-remove aria-label="Remove field" title="Remove field">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
+            </div>
+        </template>
+        <button type="button" class="btn" data-mcp-field-add>Add field</button>
+    </fieldset>
 </div>
