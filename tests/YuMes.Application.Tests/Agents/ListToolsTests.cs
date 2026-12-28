@@ -238,6 +238,10 @@ public class ListToolsTests
 
         public Guid? LastServerId { get; private set; }
 
+        public Task<IReadOnlySet<Guid>> GetReferencedIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token) =>
+            Task.FromResult<IReadOnlySet<Guid>>(tool.IsActive && ids.Contains(tool.Id) && tool.Permissions.Count > 0
+                ? new HashSet<Guid> { tool.Id } : new HashSet<Guid>());
+
         public Task<IReadOnlyList<Tool>> ListFilteredAsync(
             ToolType type,
             Guid? serverId,
