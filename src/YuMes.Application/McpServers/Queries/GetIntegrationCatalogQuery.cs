@@ -8,7 +8,8 @@ namespace YuMes.Application.McpServers.Queries;
 
 public sealed record GetIntegrationCatalogQuery(bool? Enabled) : IQuery<IntegrationCatalog>;
 public sealed record IntegrationCatalog(IReadOnlyList<McpServer> Servers, Guid? ProjectId,
-    IReadOnlyDictionary<Guid, ProjectMcpServerItem> Configurations, IReadOnlyDictionary<Guid, bool> Statuses);
+    IReadOnlyDictionary<Guid, ProjectMcpServerItem> Configurations, IReadOnlyDictionary<Guid, bool> Statuses,
+    IReadOnlyDictionary<Guid, IntegrationCatalogCounts> Counts);
 
 public sealed class GetIntegrationCatalogHandler(IMcpServerRepository servers, IApplicationContext application, ISender sender)
     : IQueryHandler<GetIntegrationCatalogQuery, IntegrationCatalog>
@@ -21,6 +22,9 @@ public sealed class GetIntegrationCatalogHandler(IMcpServerRepository servers, I
         var configurations = (project?.Items ?? []).ToDictionary(item => item.ServerId);
         if (project is not null && query.Enabled.HasValue)
             catalog = catalog.Where(server => (configurations.GetValueOrDefault(server.Id)?.IsEnabled ?? false) == query.Enabled.Value).ToArray();
-        return new(catalog, project?.ProjectId, configurations, configurations.ToDictionary(x => x.Key, x => x.Value.IsEnabled));
+        var counts = await servers.GetCatalogCountsAsync(catalog.Select(server => server.Id).ToArray(), token);
+        return new(catalog, project?.ProjectId, configurations,
+            configurations.ToDictionary(x => x.Key, x => x.Value.IsEnabled),
+            counts.ToDictionary(count => count.ServerId));
     }
 }

@@ -4,6 +4,7 @@
     var projectId = ViewData["ProjectId"] as Guid?;
     var statuses = ViewData["IntegrationStatuses"] as IReadOnlyDictionary<Guid, bool> ?? new Dictionary<Guid, bool>();
     var credentials = ViewData["IntegrationCredentials"] as IReadOnlyDictionary<Guid, YuMes.Domain.Repositories.ProjectMcpServerItem> ?? new Dictionary<Guid, YuMes.Domain.Repositories.ProjectMcpServerItem>();
+    var counts = ViewData["IntegrationCounts"] as IReadOnlyDictionary<Guid, YuMes.Domain.Repositories.IntegrationCatalogCounts> ?? new Dictionary<Guid, YuMes.Domain.Repositories.IntegrationCatalogCounts>();
     var enabled = ViewData["EnabledFilter"] as bool?;
 }
 @if (TempData["McpToolsNotice"] is string notice)
@@ -46,15 +47,19 @@
                         }
                         <div class="studio-card-footer">
                             <div class="mcp-card-badges">
-                                <span class="studio-model-badge" title="Transport">Transport: Streamable HTTP</span>
+                                @if (counts.TryGetValue(server.Id, out var count))
+                                {
+                                    <span class="studio-model-badge" title="Catalog agents assigned to this integration's tools">Agents: @count.AgentCount</span>
+                                    <span class="studio-model-badge" title="Registered catalog tools">Tools: @count.ToolCount</span>
+                                }
                                 @if (projectId.HasValue && server.AuthenticationType != YuMes.Domain.Enums.McpAuthenticationType.None)
                                 {
                                     var credential = credentials.GetValueOrDefault(server.Id) ?? new YuMes.Domain.Repositories.ProjectMcpServerItem(server.Id, server.Name, server.Icon, false, "", server.AuthenticationType, false, null);
                                     @await Html.PartialAsync("_McpCredentialExpirationBadge", credential)
                                 }
-                                @if (credentials.TryGetValue(server.Id, out var integration))
+                                else
                                 {
-                                    @await Html.PartialAsync("_McpToolCountBadge", integration.ToolCount)
+                                    <span class="studio-model-badge" data-expiration="neutral" title="Credential expiration is managed per project">@(server.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ? "No credential required" : "Project required")</span>
                                 }
                             </div>
                             <div class="studio-card-actions">
