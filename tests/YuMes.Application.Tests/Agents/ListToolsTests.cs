@@ -165,6 +165,9 @@ public class ListToolsTests
             ListCalls++;
             return Task.FromResult(servers);
         }
+        public Task<McpServerConnectionSettings?> GetConnectionSettingsAsync(
+            Guid id,
+            CancellationToken token) => throw new NotSupportedException();
         public Task<string?> GetEndpointAsync(
             Guid id,
             CancellationToken token) => throw new NotSupportedException();
