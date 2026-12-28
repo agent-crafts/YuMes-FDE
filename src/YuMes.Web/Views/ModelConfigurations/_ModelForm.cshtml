@@ -45,7 +45,6 @@
                 }
             </div>
         </fieldset>
-        <label class="model-enabled-option"><input asp-for="IsEnabled" /><span>Enabled for new draft saves</span></label>
         <modal-footer>
             <a class="btn" asp-action="Index" data-close-model-dialog>Cancel</a>
             <partial name="_ActionButton" model='(ActionButtonModel.Save() with { Label = "Save model" })' />

@@ -50,7 +50,6 @@ public sealed class ModelConfigurationsController(ISender sender) : Controller
                 DisplayName = model.DisplayName,
                 Efforts = model.Efforts,
                 TemperatureSupport = model.TemperatureSupport,
-                IsEnabled = model.IsEnabled,
                 ReturnToProfile = returnToProfile
             };
         }
@@ -77,7 +76,7 @@ public sealed class ModelConfigurationsController(ISender sender) : Controller
 
         var result = await sender.Send(new SaveModelConfigurationCommand(
             form.Id, form.Provider, form.ModelId, form.DisplayName, form.Efforts,
-            form.TemperatureSupport, form.IsEnabled), token);
+            form.TemperatureSupport), token);
 
         if (result == ModelConfigurationSaveResult.Saved)
         {

@@ -12,7 +12,7 @@ public enum ModelConfigurationSaveResult { Saved, NotFound, Duplicate, Invalid, 
 
 public sealed record SaveModelConfigurationCommand(
     Guid? Id, ModelProvider Provider, string ModelId, string DisplayName,
-    ModelReasoningEffort[] Efforts, ModelTemperatureSupport TemperatureSupport, bool IsEnabled)
+    ModelReasoningEffort[] Efforts, ModelTemperatureSupport TemperatureSupport)
     : ICommand<ModelConfigurationSaveResult>;
 
 public sealed class SaveModelConfigurationHandler(
@@ -55,11 +55,11 @@ public sealed class SaveModelConfigurationHandler(
                 if (model is null)
                 {
                     models.Add(ModelConfiguration.Create(command.Provider, command.ModelId, command.DisplayName,
-                        command.Efforts, command.TemperatureSupport, command.IsEnabled));
+                        command.Efforts, command.TemperatureSupport, isEnabled: true));
                 }
                 else
                 {
-                    model.Update(command.DisplayName, command.Efforts, command.TemperatureSupport, command.IsEnabled);
+                    model.Update(command.DisplayName, command.Efforts, command.TemperatureSupport, model.IsEnabled);
                 }
             }
             catch (ArgumentException)
