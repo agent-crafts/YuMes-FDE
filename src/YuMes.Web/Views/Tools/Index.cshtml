@@ -74,7 +74,7 @@
                     }
                     else if (type == YuMes.Domain.Enums.ToolType.Mcp && selected is not null)
                     {
-                        <strong>No tools registered for this integration</strong>
+                        <h2>No tools registered for this integration</h2>
                         <p>Open the integration profile to discover and manage its tools.</p>
                         <a class="btn" asp-controller="McpServers" asp-action="Profile" asp-route-id="@selected.Id" asp-route-projectId="@project?.Id" asp-route-tab="tools">Open integration tools</a>
                     }

@@ -105,7 +105,7 @@
     }
 
     <profile-layout>
-        @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Integration profile sections", tabs.Select(tab => new ProfileNavigationItem(tab == "Playground" ? "Connection Test" : tab, tab == "Overview" ? "overview" : tab == "Tools" ? "tools" : tab == "Agents" ? "users" : tab == "Configurations" ? "sliders-horizontal" : "flask-conical", Url.Action("Profile", new { id = Model.Id, projectId, tab = tab.ToLowerInvariant() })!, selected == tab, McpTab: tab.ToLowerInvariant())).ToArray()))
+        @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Integration profile sections", tabs.Select(tab => new ProfileNavigationItem(tab == "Playground" ? "Connection Test" : tab, tab == "Overview" ? "overview" : tab == "Tools" ? "tools" : tab == "Agents" ? "agents" : tab == "Configurations" ? "sliders-horizontal" : "flask-conical", Url.Action("Profile", new { id = Model.Id, projectId, tab = tab.ToLowerInvariant() })!, selected == tab, McpTab: tab.ToLowerInvariant())).ToArray()))
         <div>
             <div class="studio-profile-stack" data-mcp-profile-panel="overview" hidden="@(selected != "Overview")">
             <section class="panel studio-profile-panel" aria-labelledby="connection-heading">

@@ -36,7 +36,7 @@
             <div class="studio-row-actions">
                 @if (canManageCatalogTools)
                 {
-                <a class="btn studio-icon-button" asp-action="Edit" asp-route-id="@Model.Id" asp-route-projectVersions="@projectVersions" aria-label="Edit profile" title="Edit profile" data-agent-dialog-link>@await Html.PartialAsync("_SidebarIcon", "edit")</a>
+                    <a class="btn studio-icon-button" asp-action="Edit" asp-route-id="@Model.Id" asp-route-projectVersions="@projectVersions" aria-label="Edit profile" title="Edit profile" data-agent-dialog-link>@await Html.PartialAsync("_SidebarIcon", "edit")</a>
                 }
                 @if (!projectVersions &&
                     ViewData["PlaygroundProject"] is YuMes.Domain.Entities.Project selectedProject)
@@ -50,7 +50,7 @@
                 }
                 @if (Model.ProjectId.HasValue)
                 {
-                <button type="button" class="btn studio-icon-button" data-playground-url="@Url.Action("Playground", new { id = Model.Id, projectId = Model.ProjectId })" aria-label="Open Playground" title="Open Playground" aria-haspopup="dialog" aria-controls="agent-playground-dialog">@await Html.PartialAsync("_SidebarIcon", "playground")</button>
+                    <button type="button" class="btn studio-icon-button" data-playground-url="@Url.Action("Playground", new { id = Model.Id, projectId = Model.ProjectId })" aria-label="Open Playground" title="Open Playground" aria-haspopup="dialog" aria-controls="agent-playground-dialog">@await Html.PartialAsync("_SidebarIcon", "playground")</button>
                 }
             </div>
         </profile-header>
@@ -89,181 +89,192 @@
     <profile-layout data-profile-tabs>
         @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Agent profile sections", tabs.Select(tab => new ProfileNavigationItem(tab, tab switch { "Overview" => "overview", "Versions" => "versions", "Tools" => "tools", "Usage" => "reports", "Executions" => "clipboard-list", _ => "directory" }, (Model.ProjectId.HasValue ? Url.Action("ProjectProfile", new { id = Model.Id, projectId = Model.ProjectId, tab = TabKey(tab) }) : Url.Action("Profile", new { id = Model.Id, tab = TabKey(tab) }))!, selected == tab)).ToArray()))
         <div class="studio-profile-stack">
-        <div class="studio-profile-stack" data-profile-panel="overview" hidden="@(selected != "Overview")">
-            <section class="panel studio-profile-panel" aria-labelledby="configuration-heading">
-                <div class="studio-profile-panel-heading">
-                    <h2 id="configuration-heading">@(projectVersions ? "Project Agent Configuration" : "Catalog Agent Configuration")</h2>
-                </div>
-                @if (Model.ActiveVersion is { } activeVersion)
-                {
-                    <dl class="studio-metadata studio-published-stats">
-                        <div><dt>Version</dt><dd>Version @activeVersion.VersionNumber</dd></div>
-                        <div><dt>Model</dt><dd><code>@activeVersion.Model</code></dd></div>
-                        <div><dt>Temperature</dt><dd>@activeVersion.Temperature</dd></div>
-                    </dl>
-                    <details class="studio-instructions">
-                        <summary>Instructions</summary>
-                        <pre>@activeVersion.Instructions</pre>
-                    </details>
-                }
-                else
-                {
-                    <p>No active version is configured.</p>
-                }
-            </section>
-
-            <partial name="_AgentManagementCards" model="Model" />
-
-        </div>
-        <div data-profile-panel="versions" data-profile-lazy-url="@Url.RouteUrl(projectVersions ? "ProjectAgentVersionsPanel" : "CatalogAgentVersionsPanel", new { id = Model.Id, projectId = Model.ProjectId })" hidden="@(selected != "Versions")">
-            <p class="panel studio-empty" role="status">Open the Versions tab to load version history.</p>
-        </div>
-        <div data-profile-panel="tools" hidden="@(selected != "Tools")">
-            <section class="panel studio-profile-panel studio-roster" aria-labelledby="agent-tools-heading">
-                <div class="studio-profile-panel-heading">
-                    <div class="studio-profile-heading-copy"><h2 id="agent-tools-heading">Tools</h2>
-                        <p class="studio-profile-description">@(projectVersions ? "Manage tool availability for this agent in the selected project." : "Manage the tools assigned to this catalog agent template.")</p>
+            <div class="studio-profile-stack" data-profile-panel="overview" hidden="@(selected != "Overview")">
+                <section class="panel studio-profile-panel" aria-labelledby="configuration-heading">
+                    <div class="studio-profile-panel-heading">
+                        <h2 id="configuration-heading">@(projectVersions ? "Project Agent Configuration" : "Catalog Agent Configuration")</h2>
                     </div>
-                    <p class="studio-card-role">@assignedTools.Count assigned</p>
-                    @if (canManageCatalogTools)
+                    @if (Model.ActiveVersion is { } activeVersion)
                     {
-                        <button type="button" class="btn primary studio-icon-button" data-agent-tool-assign-open aria-haspopup="dialog" aria-controls="agent-assign-tools" aria-label="Assign tools" title="Assign tools">@await Html.PartialAsync("_SidebarIcon", "plus")</button>
+                        <dl class="studio-metadata studio-published-stats">
+                            <div><dt>Version</dt><dd>Version @activeVersion.VersionNumber</dd></div>
+                            <div><dt>Model</dt><dd><code>@activeVersion.Model</code></dd></div>
+                            <div><dt>Temperature</dt><dd>@activeVersion.Temperature</dd></div>
+                        </dl>
+                        <details class="studio-instructions">
+                            <summary>Instructions</summary>
+                            <pre>@activeVersion.Instructions</pre>
+                        </details>
                     }
-                </div>
-                @if (canManageCatalogTools && ViewData["AgentToolAssignmentCatalog"] is YuMes.Application.Agents.Queries.AgentToolAssignmentCatalog)
-                {
-                    <partial name="_AssignTools" model="Model" />
-                }
-                @if (assignedTools.Count == 0)
-                {
-                    <div class="panel studio-empty"><strong>No tools assigned</strong><p>No tools are assigned to this agent.</p></div>
-                }
-                else
-                {
-                    <ul class="studio-card-grid" role="list" aria-label="Assigned tools">
-                        @foreach (var tool in assignedTools)
+                    else
+                    {
+                        <p>No active version is configured.</p>
+                    }
+                </section>
+
+                <partial name="_AgentManagementCards" model="Model" />
+
+            </div>
+            <div data-profile-panel="versions" data-profile-lazy-url="@Url.RouteUrl(projectVersions ? "ProjectAgentVersionsPanel" : "CatalogAgentVersionsPanel", new { id = Model.Id, projectId = Model.ProjectId })" hidden="@(selected != "Versions")">
+                <p class="panel studio-empty" role="status">Open the Versions tab to load version history.</p>
+            </div>
+            <div data-profile-panel="tools" hidden="@(selected != "Tools")">
+                <section class="panel studio-profile-panel studio-roster" aria-labelledby="agent-tools-heading">
+                    <div class="studio-profile-panel-heading">
+                        <div class="studio-profile-heading-copy">
+                            <h2 id="agent-tools-heading">Tools</h2>
+                            <p class="studio-profile-description">@(projectVersions ? "Manage tool availability for this agent in the selected project." : "Manage the tools assigned to this catalog agent template.")</p>
+                        </div>
+                        <p class="studio-card-role">@assignedTools.Count assigned</p>
+                        @if (canManageCatalogTools)
                         {
-                            <li class="panel studio-agent-card mcp-server-card">
-                                <div class="studio-person">
-                                    <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "tools")</span>
-                                    <div class="mcp-server-identity">
-                                        <h3><a asp-controller="Tools" asp-action="Profile" asp-route-id="@tool.Id" asp-route-projectId="@Model.ProjectId">@tool.DisplayName</a></h3>
-                                        <p class="studio-card-role">@(tool.Type == ToolType.Mcp ? "MCP" : "Native") Tool@(string.IsNullOrWhiteSpace(tool.IntegrationName) ? "" : $" · {tool.IntegrationName}")</p>
-                                    </div>
-                                </div>
-                                @if (projectVersions && tool.ProjectAgentId.HasValue)
-                                {
-                                    <span class="studio-pill" data-status="@tool.Status" title="Availability for this agent in the selected project">@(tool.Status == ToolStatus.Active ? "Enabled" : "Disabled")</span>
-                                }
-                                @if (canManageCatalogTools || (projectVersions && tool.CanManageStatus))
-                                {
-                                    <div class="studio-card-footer">
-                                        @if (canManageCatalogTools) { <span class="studio-model-badge" title="Assigned agents">Agents: @tool.AgentCount</span> }
-                                        <div class="studio-card-actions">
-                                            @if (projectVersions && tool.CanManageStatus && tool.ProjectAgentId.HasValue && Model.ProjectId.HasValue)
-                                            {
-                                                <button type="button" class="btn @(tool.Status == ToolStatus.Active ? "outline-danger" : "outline-primary")" data-agent-tool-remove-open aria-controls="status-agent-tool-@tool.Id" aria-haspopup="dialog">@(tool.Status == ToolStatus.Active ? "Disable" : "Enable")</button>
-                                            }
-                                            @if (canManageCatalogTools) {
-                                            <button type="button" class="btn studio-icon-button studio-danger-link" data-agent-tool-remove-open aria-controls="remove-agent-tool-@tool.Id" aria-haspopup="dialog" aria-label="Remove tool assignment" title="Remove tool assignment">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
-                                            }
+                            <button type="button" class="btn primary studio-icon-button" data-agent-tool-assign-open aria-haspopup="dialog" aria-controls="agent-assign-tools" aria-label="Assign tools" title="Assign tools">@await Html.PartialAsync("_SidebarIcon", "plus")</button>
+                        }
+                    </div>
+                    @if (canManageCatalogTools && ViewData["AgentToolAssignmentCatalog"] is YuMes.Application.Agents.Queries.AgentToolAssignmentCatalog)
+                    {
+                        <partial name="_AssignTools" model="Model" />
+                    }
+                    @if (assignedTools.Count == 0)
+                    {
+                        <div class="panel studio-empty">
+                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "tools")</span>
+                            <strong>No tools assigned</strong>
+                            <p>No tools are assigned to this agent.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <ul class="studio-card-grid" role="list" aria-label="Assigned tools">
+                            @foreach (var tool in assignedTools)
+                            {
+                                <li class="panel studio-agent-card mcp-server-card">
+                                    <div class="studio-person">
+                                        <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "tools")</span>
+                                        <div class="mcp-server-identity">
+                                            <h3><a asp-controller="Tools" asp-action="Profile" asp-route-id="@tool.Id" asp-route-projectId="@Model.ProjectId">@tool.DisplayName</a></h3>
+                                            <p class="studio-card-role">@(tool.Type == ToolType.Mcp ? "MCP" : "Native") Tool@(string.IsNullOrWhiteSpace(tool.IntegrationName) ? "" : $" · {tool.IntegrationName}")</p>
                                         </div>
                                     </div>
-                                }
-                            </li>
-                        }
-                    </ul>
-                    @foreach (var tool in assignedTools.Where(t => projectVersions && t.CanManageStatus && t.ProjectAgentId.HasValue && Model.ProjectId.HasValue))
-                    {
-                        var operation = tool.Status == ToolStatus.Active ? "Disable" : "Enable";
-                        <shared-modal id="status-agent-tool-@tool.Id" aria-labelledby="status-agent-tool-title-@tool.Id">
-                            <form class="studio-form" asp-action="SetToolStatus" asp-route-id="@Model.Id" asp-route-projectId="@Model.ProjectId" asp-route-toolId="@tool.Id" method="post" data-agent-save>
-                                <input type="hidden" name="operation" value="@operation" />
-                                <partial name="_ModalHeading" model='new ModalModel($"status-agent-tool-title-{tool.Id}", $"{operation} {tool.DisplayName}?", "check")' />
-                                <div class="@(operation == "Enable" ? "studio-enable-message" : "studio-delete-message")">
-                                    <p>@(operation == "Enable"
-                                        ? "Enable this tool for the agent in this project."
-                                        : "Disable this tool for the agent in this project.") Other agents and projects are unaffected.</p>
-                                    <dl class="studio-metadata studio-confirmation-details">
-                                        <div><dt>Tool</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", tool.DisplayName)</dd></div>
-                                        <div><dt>Agent</dt><dd>@Model.Name</dd></div>
-                                        <div><dt>Project</dt><dd>@Model.ProjectName</dd></div>
-                                    </dl>
-                                </div>
-                                <div class="studio-field studio-confirmation-field">
-                                    <label for="status-agent-tool-name-@tool.Id">Type the tool’s exact name to confirm</label>
-                                    <input id="status-agent-tool-name-@tool.Id" name="confirmationName" required maxlength="100" autocomplete="off" spellcheck="false"
-                                           data-expected-name="@tool.DisplayName" autofocus />
-                                </div>
-                                <modal-footer>
-                                    <button type="button" class="btn" data-agent-tool-remove-close>Cancel</button>
-                                    <partial name="_ActionButton" model='(ActionButtonModel.Confirm($"Confirm {operation.ToLowerInvariant()}") with { Variant = operation == "Enable" ? "primary" : "studio-danger" })' />
-                                </modal-footer>
-                            </form>
-                        </shared-modal>
-                    }
-                    @if (canManageCatalogTools)
-                    {
-                        @foreach (var tool in assignedTools)
+                                    @if (projectVersions && tool.ProjectAgentId.HasValue)
+                                    {
+                                        <span class="studio-pill" data-status="@tool.Status" title="Availability for this agent in the selected project">@(tool.Status == ToolStatus.Active ? "Enabled" : "Disabled")</span>
+                                    }
+                                    @if (canManageCatalogTools || (projectVersions && tool.CanManageStatus))
+                                    {
+                                        <div class="studio-card-footer">
+                                            @if (canManageCatalogTools)
+                                            {
+                                                <span class="studio-model-badge" title="Assigned agents">Agents: @tool.AgentCount</span>
+                                            }
+                                            <div class="studio-card-actions">
+                                                @if (projectVersions && tool.CanManageStatus && tool.ProjectAgentId.HasValue && Model.ProjectId.HasValue)
+                                                {
+                                                    <button type="button" class="btn @(tool.Status == ToolStatus.Active ? "outline-danger" : "outline-primary")" data-agent-tool-remove-open aria-controls="status-agent-tool-@tool.Id" aria-haspopup="dialog">@(tool.Status == ToolStatus.Active ? "Disable" : "Enable")</button>
+                                                }
+                                                @if (canManageCatalogTools)
+                                                {
+                                                    <button type="button" class="btn studio-icon-button studio-danger-link" data-agent-tool-remove-open aria-controls="remove-agent-tool-@tool.Id" aria-haspopup="dialog" aria-label="Remove tool assignment" title="Remove tool assignment">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                        @foreach (var tool in assignedTools.Where(t => projectVersions && t.CanManageStatus && t.ProjectAgentId.HasValue && Model.ProjectId.HasValue))
                         {
-                            <shared-modal id="remove-agent-tool-@tool.Id" aria-labelledby="remove-agent-tool-title-@tool.Id">
-                                <form class="studio-form" asp-action="RemoveTool" asp-route-id="@Model.Id" asp-route-toolId="@tool.Id" method="post" data-agent-save>
-                                    <partial name="_ModalHeading" model='new ModalModel($"remove-agent-tool-title-{tool.Id}", $"Remove {tool.DisplayName}?", "trash")' />
-                                    <div class="studio-delete-message">
-                                        <p>This tool will be unassigned from the agent across all projects and can no longer be executed by this agent. The tool and its other agent assignments are retained.</p>
+                            var operation = tool.Status == ToolStatus.Active ? "Disable" : "Enable";
+                            <shared-modal id="status-agent-tool-@tool.Id" aria-labelledby="status-agent-tool-title-@tool.Id">
+                                <form class="studio-form" asp-action="SetToolStatus" asp-route-id="@Model.Id" asp-route-projectId="@Model.ProjectId" asp-route-toolId="@tool.Id" method="post" data-agent-save>
+                                    <input type="hidden" name="operation" value="@operation" />
+                                    <partial name="_ModalHeading" model='new ModalModel($"status-agent-tool-title-{tool.Id}", $"{operation} {tool.DisplayName}?", "check")' />
+                                    <div class="@(operation == "Enable" ? "studio-enable-message" : "studio-delete-message")">
+                                        <p>
+                                            @(operation == "Enable"
+                                                ? "Enable this tool for the agent in this project."
+                                                : "Disable this tool for the agent in this project.") Other agents and projects are unaffected.
+                                        </p>
                                         <dl class="studio-metadata studio-confirmation-details">
-                                            <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", tool.DisplayName)</dd></div>
+                                            <div><dt>Tool</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", tool.DisplayName)</dd></div>
                                             <div><dt>Agent</dt><dd>@Model.Name</dd></div>
+                                            <div><dt>Project</dt><dd>@Model.ProjectName</dd></div>
                                         </dl>
                                     </div>
                                     <div class="studio-field studio-confirmation-field">
-                                        <label for="remove-agent-tool-name-@tool.Id">Type the tool’s exact name to confirm</label>
-                                        <input id="remove-agent-tool-name-@tool.Id" name="confirmationName" required maxlength="100" autocomplete="off" spellcheck="false" autofocus />
+                                        <label for="status-agent-tool-name-@tool.Id">Type the tool’s exact name to confirm</label>
+                                        <input id="status-agent-tool-name-@tool.Id" name="confirmationName" required maxlength="100" autocomplete="off" spellcheck="false"
+                                               data-expected-name="@tool.DisplayName" autofocus />
                                     </div>
                                     <modal-footer>
                                         <button type="button" class="btn" data-agent-tool-remove-close>Cancel</button>
-                                        <partial name="_ActionButton" model='(ActionButtonModel.Confirm("Remove assignment") with { Variant = "studio-danger" })' />
+                                        <partial name="_ActionButton" model='(ActionButtonModel.Confirm($"Confirm {operation.ToLowerInvariant()}") with { Variant = operation == "Enable" ? "primary" : "studio-danger" })' />
                                     </modal-footer>
                                 </form>
                             </shared-modal>
                         }
-                    }
-                }
-            </section>
-        </div>
-        <div data-profile-panel="usage" hidden="@(selected != "Usage")">
-            <partial name="_AgentUsagePreview" />
-        </div>
-        <div data-profile-panel="executions" hidden="@(selected != "Executions")">
-            <partial name="_AgentExecutionsPreview" />
-        </div>
-        <div data-profile-panel="about" hidden="@(selected != "About")">
-            <section class="panel studio-profile-panel" aria-labelledby="about-heading">
-                <h2 id="about-heading">About</h2>
-                <p class="studio-profile-description">@(Model.Description ?? "No description added.")</p>
-                <dl class="studio-metadata">
-                    <div>
-                        <dt>Discipline</dt>
-                        <dd>
-                            @if (User.IsInRole("Owner") && Model.DisciplineName is not null)
+                        @if (canManageCatalogTools)
+                        {
+                            @foreach (var tool in assignedTools)
                             {
-                                <a class="studio-link" asp-controller="Disciplines" asp-action="Profile" asp-route-id="@Model.DisciplineId">@Model.DisciplineName</a>
+                                <shared-modal id="remove-agent-tool-@tool.Id" aria-labelledby="remove-agent-tool-title-@tool.Id">
+                                    <form class="studio-form" asp-action="RemoveTool" asp-route-id="@Model.Id" asp-route-toolId="@tool.Id" method="post" data-agent-save>
+                                        <partial name="_ModalHeading" model='new ModalModel($"remove-agent-tool-title-{tool.Id}", $"Remove {tool.DisplayName}?", "trash")' />
+                                        <div class="studio-delete-message">
+                                            <p>This tool will be unassigned from the agent across all projects and can no longer be executed by this agent. The tool and its other agent assignments are retained.</p>
+                                            <dl class="studio-metadata studio-confirmation-details">
+                                                <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", tool.DisplayName)</dd></div>
+                                                <div><dt>Agent</dt><dd>@Model.Name</dd></div>
+                                            </dl>
+                                        </div>
+                                        <div class="studio-field studio-confirmation-field">
+                                            <label for="remove-agent-tool-name-@tool.Id">Type the tool’s exact name to confirm</label>
+                                            <input id="remove-agent-tool-name-@tool.Id" name="confirmationName" required maxlength="100" autocomplete="off" spellcheck="false" autofocus />
+                                        </div>
+                                        <modal-footer>
+                                            <button type="button" class="btn" data-agent-tool-remove-close>Cancel</button>
+                                            <partial name="_ActionButton" model='(ActionButtonModel.Confirm("Remove assignment") with { Variant = "studio-danger" })' />
+                                        </modal-footer>
+                                    </form>
+                                </shared-modal>
                             }
-                            else
-                            {
-                                @(Model.DisciplineName ?? "Unavailable")
-                            }
-                        </dd>
-                    </div>
-                    <div><dt>Created (UTC)</dt><dd><time datetime="@Model.CreatedAtUtc.ToString("O")">@Model.CreatedAtUtc.ToString("MMM d, yyyy")</time></dd></div>
-                    @if (Model.UpdatedAtUtc is { } updated)
-                    {
-                        <div><dt>Last updated (UTC)</dt><dd><time datetime="@updated.ToString("O")">@updated.ToString("MMM d, yyyy")</time></dd></div>
+                        }
                     }
-                </dl>
-            </section>
+                </section>
+            </div>
+            <div data-profile-panel="usage" hidden="@(selected != "Usage")">
+                <partial name="_AgentUsagePreview" />
+            </div>
+            <div data-profile-panel="executions" hidden="@(selected != "Executions")">
+                <partial name="_AgentExecutionsPreview" />
+            </div>
+            <div data-profile-panel="about" hidden="@(selected != "About")">
+                <section class="panel studio-profile-panel" aria-labelledby="about-heading">
+                    <h2 id="about-heading">About</h2>
+                    <p class="studio-profile-description">@(Model.Description ?? "No description added.")</p>
+                    <dl class="studio-metadata">
+                        <div>
+                            <dt>Discipline</dt>
+                            <dd>
+                                @if (User.IsInRole("Owner") && Model.DisciplineName is not null)
+                                {
+                                    <a class="studio-link" asp-controller="Disciplines" asp-action="Profile" asp-route-id="@Model.DisciplineId">@Model.DisciplineName</a>
+                                }
+                                else
+                                {
+                                    @(Model.DisciplineName ?? "Unavailable")
+                                }
+                            </dd>
+                        </div>
+                        <div><dt>Created (UTC)</dt><dd><time datetime="@Model.CreatedAtUtc.ToString("O")">@Model.CreatedAtUtc.ToString("MMM d, yyyy")</time></dd></div>
+                        @if (Model.UpdatedAtUtc is { } updated)
+                        {
+                            <div><dt>Last updated (UTC)</dt><dd><time datetime="@updated.ToString("O")">@updated.ToString("MMM d, yyyy")</time></dd></div>
+                        }
+                    </dl>
+                </section>
 
-        </div>
+            </div>
         </div>
     </profile-layout>
 </section>

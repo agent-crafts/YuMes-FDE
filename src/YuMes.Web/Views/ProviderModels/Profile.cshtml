@@ -181,7 +181,7 @@
                     ? "This model will be unavailable for new agent draft saves. Existing versions and their runs remain available."
                     : "This model will be available for new agent draft saves.")</p>
                 <dl class="studio-metadata studio-confirmation-details">
-                    <div><dt>Model</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", Model.Model.DisplayName)</dd></div>
+                    <div><dt>Model</dt><dd>@Model.Model.DisplayName</dd></div>
                     <div><dt>Model ID</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", Model.Model.ModelId)</dd></div>
                 </dl>
             </div>

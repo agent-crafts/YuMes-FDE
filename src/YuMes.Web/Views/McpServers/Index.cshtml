@@ -60,10 +60,6 @@
                                     var credential = credentials.GetValueOrDefault(server.Id) ?? new YuMes.Domain.Repositories.ProjectMcpServerItem(server.Id, server.Name, server.Icon, false, "", server.AuthenticationType, false, null);
                                     @await Html.PartialAsync("_McpCredentialExpirationBadge", credential)
                                 }
-                                else
-                                {
-                                    <span class="studio-model-badge" data-expiration="neutral" title="Credential expiration is managed per project">@(server.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ? "No credential required" : "Project required")</span>
-                                }
                             </div>
                         </div>
                     </li>
