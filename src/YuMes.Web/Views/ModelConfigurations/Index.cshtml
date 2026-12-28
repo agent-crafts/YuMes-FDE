@@ -1,0 +1,44 @@
+@model IReadOnlyList<YuMes.Application.ModelConfigurations.Queries.ModelConfigurationDetails>
+@{ ViewData["Title"] = "Models"; }
+<section class="agent-studio" aria-labelledby="models-heading">
+    <div class="panel studio-roster-header">
+        <div class="panelhead flex-wrap border-0">
+            <div class="flex items-center gap-[12px]">
+                <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "server")</span>
+                <div>
+                    <h1 id="models-heading" class="m-0 text-[18px] tracking-tight">Models</h1>
+                    <p class="studio-roster-description">Manage models available for new agent versions.</p>
+                </div>
+            </div>
+            <a class="btn primary" asp-action="Edit">Add model</a>
+        </div>
+    </div>
+    @if (TempData["ModelNotice"] is string notice)
+    {
+        <partial name="_Toast" model="(notice, false)" />
+    }
+    @if (Model.Count == 0)
+    {
+        <div class="panel studio-empty">
+            <h2>No models configured</h2>
+            <p>Add a model to make it available in agent drafts.</p>
+            <a class="btn primary" asp-action="Edit">Add model</a>
+        </div>
+    }
+    else
+    {
+        <ul class="studio-card-grid" role="list">
+            @foreach (var model in Model)
+            {
+                <li class="panel studio-agent-card">
+                    <h2>@model.DisplayName</h2>
+                    <p>@model.Provider · <code>@model.ModelId</code></p>
+                    <div class="studio-card-footer">
+                        <span class="studio-pill" data-status="@(model.IsEnabled ? "Active" : "Archived")">@(model.IsEnabled ? "Enabled" : "Disabled")</span>
+                        <a class="btn" asp-action="Edit" asp-route-id="@model.Id">Edit</a>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>

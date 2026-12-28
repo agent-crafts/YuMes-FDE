@@ -1,5 +1,6 @@
 using Mediator;
 using YuMes.Application.Agents.Helpers;
+using YuMes.Application.ModelConfigurations;
 using YuMes.Domain.Enums;
 using YuMes.Application.ProjectAgents.Commands;
 using YuMes.Domain.Repositories;
@@ -15,25 +16,27 @@ public sealed record SaveAgentDraftCommand(
     Guid? ProjectId,
     ModelReasoningEffort? ReasoningEffort = null) : ICommand<SaveAgentDraftResult>;
 
-public sealed record SaveAgentDraftResult(AgentSaveResult Status);
+public sealed record SaveAgentDraftResult(AgentSaveResult Status, bool InvalidModelSettings = false);
 
 public sealed class SaveAgentDraftHandler(
     ISender sender,
-    AgentVersionScopeAccess scopeAccess)
+    AgentVersionScopeAccess scopeAccess,
+    IModelConfigurationRepository models)
     : ICommandHandler<SaveAgentDraftCommand, SaveAgentDraftResult>
 {
     public async ValueTask<SaveAgentDraftResult> Handle(SaveAgentDraftCommand command, CancellationToken token)
     {
-        if (!OpenAIModelSettings.IsValid(command.Model, command.ReasoningEffort, command.Temperature))
-        {
-            return new(AgentSaveResult.InvalidTransition);
-        }
-
         var scope = await scopeAccess.ResolveExplicitAsync(command.ProjectId, token);
 
         if (scope is null)
         {
             return new(AgentSaveResult.NotFound);
+        }
+
+        if (!await ModelConfigurationAccess.SupportsAsync(
+                models, command.Model, command.ReasoningEffort, command.Temperature, token))
+        {
+            return new(AgentSaveResult.InvalidTransition, InvalidModelSettings: true);
         }
 
         var projectId = scope.Project?.Id;

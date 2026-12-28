@@ -1,3 +1,4 @@
+using YuMes.Application.ModelConfigurations;
 using Mediator;
 using YuMes.Application.Agents.Helpers;
 using YuMes.Domain.Services;
@@ -17,6 +18,7 @@ public sealed record UpdateAgentDraftCommand(
 
 public sealed class UpdateAgentDraftHandler(
     IAgentRepository agents,
+    IModelConfigurationRepository models,
     IUnitOfWork work,
     IUserRepository users,
     IApplicationContext context)
@@ -31,7 +33,8 @@ public sealed class UpdateAgentDraftHandler(
                     return AgentSaveResult.NotFound;
                 }
 
-                if (!OpenAIModelSettings.IsValid(command.Model, command.ReasoningEffort, command.Temperature))
+                if (!await ModelConfigurationAccess.SupportsAsync(
+                        models, command.Model, command.ReasoningEffort, command.Temperature, ct))
                 {
                     return AgentSaveResult.InvalidTransition;
                 }

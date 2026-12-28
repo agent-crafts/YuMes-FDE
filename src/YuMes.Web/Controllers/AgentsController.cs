@@ -1,3 +1,4 @@
+using YuMes.Application.ModelConfigurations.Queries;
 using YuMes.Application.ProjectAgents.Queries;
 using YuMes.Application.ProjectAgents.Commands;
 using Mediator;
@@ -698,6 +699,7 @@ public sealed class AgentsController(
             Temperature = result.Temperature,
             ReasoningEffort = result.ReasoningEffort
         };
+        ViewData["AvailableModels"] = await sender.Send(new ListAvailableModelsQuery(), token);
         Response.Headers.Vary = "X-YuMes-Agent-Dialog";
         Response.Headers.CacheControl = "no-store";
 
@@ -721,27 +723,31 @@ public sealed class AgentsController(
         CancellationToken token,
         [FromRoute] Guid? routeProjectId = null)
     {
-        if (!ModelState.IsValid)
+        if (ModelState.IsValid)
         {
-            var draft = await sender.Send(new GetAgentDraftQuery(id, versionId,
-                versionId.HasValue ? null : sourceVersionId, Redisplay: true, ProjectId: routeProjectId), token);
-
-            if (draft.Status != AgentSelectionStatus.Found)
+            var result = await sender.Send(new SaveAgentDraftCommand(
+                id, versionId, form.Instructions, form.Model, form.Temperature, routeProjectId, form.ReasoningEffort), token);
+            if (!result.InvalidModelSettings)
             {
-                return SelectionFailure(draft.Status);
+                return VersionResult(result.Status, id, "Draft saved.", routeProjectId);
             }
 
-            ViewData["AgentId"] = id;
-            ViewData["VersionId"] = versionId;
-            ViewData["VersionProjectId"] = routeProjectId;
-            SetDraftSource(draft.Source);
-            return await ShowProfileWithDraftAsync(draft.Agent!, form, token);
+            ModelState.AddModelError(nameof(form.Model), "Select an enabled model and supported settings.");
         }
 
-        var result = await sender.Send(new SaveAgentDraftCommand(
-            id, versionId, form.Instructions, form.Model, form.Temperature, routeProjectId, form.ReasoningEffort), token);
+        var draft = await sender.Send(new GetAgentDraftQuery(id, versionId,
+            versionId.HasValue ? null : sourceVersionId, Redisplay: true, ProjectId: routeProjectId), token);
 
-        return VersionResult(result.Status, id, "Draft saved.", routeProjectId);
+        if (draft.Status != AgentSelectionStatus.Found)
+        {
+            return SelectionFailure(draft.Status);
+        }
+
+        ViewData["AgentId"] = id;
+        ViewData["VersionId"] = versionId;
+        ViewData["VersionProjectId"] = routeProjectId;
+        SetDraftSource(draft.Source);
+        return await ShowProfileWithDraftAsync(draft.Agent!, form, token);
     }
 
     private async Task<IActionResult> ShowProfileWithDraftAsync(
@@ -749,6 +755,7 @@ public sealed class AgentsController(
         DraftForm form,
         CancellationToken token)
     {
+        ViewData["AvailableModels"] = await sender.Send(new ListAvailableModelsQuery(), token);
         ViewData["SelectedProfileTab"] = "Versions";
         ViewData["OpenDraftForm"] = form;
 

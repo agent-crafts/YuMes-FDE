@@ -16,6 +16,7 @@
     var isIntegrations = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "McpServers", StringComparison.OrdinalIgnoreCase);
     var isProjects = projectAgent is not null || string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Projects", StringComparison.OrdinalIgnoreCase)
         || string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ProjectMcpServers", StringComparison.OrdinalIgnoreCase);
+    var isModels = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ModelConfigurations", StringComparison.OrdinalIgnoreCase);
     var isDisciplines = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Disciplines", StringComparison.OrdinalIgnoreCase);
     var isTeamDirectory = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "TeamDirectory", StringComparison.OrdinalIgnoreCase);
     const string navLink = "mb-[4px] flex flex-row flex-nowrap items-center whitespace-nowrap gap-[12px] rounded-[7px] font-medium hover:bg-[#23382b] aria-[current=page]:bg-[var(--lime)] aria-[current=page]:text-[#213629] motion-safe:transition-colors min-[721px]:gap-[9px]";
@@ -39,7 +40,7 @@
     <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/utilities.css" asp-append-version="true" />
-    @if (isAgents || isTools || isIntegrations || isProjects || isDisciplines || isTeamDirectory || isHome)
+    @if (isAgents || isTools || isIntegrations || isProjects || isDisciplines || isModels || isTeamDirectory || isHome)
     {
         <link rel="stylesheet" href="~/css/agents.css" asp-append-version="true" />
     }
@@ -142,6 +143,7 @@
                 <div id="administration-heading" class="navlabel">ADMINISTRATION</div>
                 <nav aria-labelledby="administration-heading">
                     <a asp-controller="Users" asp-action="Index" class="@navLink" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "users")<span>Users</span></a>
+                    <a asp-controller="ModelConfigurations" asp-action="Index" class="@navLink" aria-current="@(isModels ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "server")<span>Models</span></a>
                     <a asp-controller="Disciplines" asp-action="Index" class="@navLink" aria-current="@(isDisciplines ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "shapes")<span>Disciplines</span></a>
                     <a asp-controller="ComingSoon" asp-action="AuditLogs" class="@navLink" aria-current="@(isComingSoon && comingSoonAction == "AuditLogs" ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "reports")<span>Audit Logs</span></a>
                 </nav>
@@ -217,7 +219,7 @@
                 else { <a class="btn" asp-controller="Account" asp-action="Login">Sign in</a> }
             </div>
         </header>
-        <main id="main" class="@(isAgents || isTools || isIntegrations || isProjects || isDisciplines || isTeamDirectory || isHome || isComingSoon ? "agent-studio-main" : null)" tabindex="-1">@RenderBody()</main>
+        <main id="main" class="@(isAgents || isTools || isIntegrations || isProjects || isDisciplines || isModels || isTeamDirectory || isHome || isComingSoon ? "agent-studio-main" : null)" tabindex="-1">@RenderBody()</main>
         <nav class="mobile-bottom-nav" aria-label="Mobile workspace navigation">
             <a asp-controller="Home" asp-action="Index" aria-current="@(isHome ? "page" : null)"><span class="mobile-tab-icon">@await Html.PartialAsync("_SidebarIcon", "office")</span><span>Overview</span></a>
             @if (canManageTeam)

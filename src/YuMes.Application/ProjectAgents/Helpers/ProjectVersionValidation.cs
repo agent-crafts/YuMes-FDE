@@ -1,5 +1,4 @@
 using YuMes.Domain.Enums;
-using YuMes.Application.Agents.Helpers;
 using YuMes.Domain.Entities;
 
 namespace YuMes.Application.ProjectAgents.Helpers;
@@ -11,7 +10,7 @@ internal static class ProjectVersionValidation
         ValidText(model, AgentVersion.ModelLimit) &&
         !string.Equals(model!.Trim(), AgentVersion.UnconfiguredModel, StringComparison.OrdinalIgnoreCase) &&
         (temperature is null || temperature is >= 0 and <= 1 && decimal.Round(temperature.Value, 2) == temperature) &&
-        OpenAIModelSettings.IsValid(model, effort, temperature);
+        (effort is null || Enum.IsDefined(effort.Value));
 
     private static bool ValidText(string? value, int limit) =>
         !string.IsNullOrWhiteSpace(value) && value.Trim().Length <= limit && !value.Contains('\0');

@@ -1,3 +1,4 @@
+using YuMes.Domain.Enums;
 using Mediator;
 using YuMes.Application.Agents.Commands;
 using YuMes.Application.Agents.Helpers;
@@ -47,6 +48,17 @@ public sealed class SaveAgentDraftTests
         Assert.Equal(expectedConflict ? AgentSaveResult.Conflict : AgentSaveResult.NotFound, result.Status);
     }
 
+    [Fact]
+    public async Task Rejects_unregistered_model_before_dispatching()
+    {
+        var fixture = new Fixture(owner: true, manager: true);
+        var result = await fixture.Handler.Handle(new(
+            Guid.NewGuid(), null, "Instructions", "unregistered", null, null), default);
+
+        Assert.True(result.InvalidModelSettings);
+        Assert.Empty(fixture.Dispatched);
+    }
+
     private sealed class Fixture
     {
         public IApplicationContext Context { get; }
@@ -82,9 +94,16 @@ public sealed class SaveAgentDraftTests
                     _ => AgentSaveResult.Saved
                 });
             });
+            var model = ModelConfiguration.Create(ModelProvider.OpenAI, "model", "Model", [],
+                ModelTemperatureSupport.Always, true);
+            var models = TestProxy<IModelConfigurationRepository>.Create((method, args) =>
+                method.Name == nameof(IModelConfigurationRepository.FindAsync)
+                    ? Task.FromResult<ModelConfiguration?>(Equals(args![1], "model") ? model : null)
+                    : throw new NotSupportedException(method.Name));
             Handler = new SaveAgentDraftHandler(
                 sender,
-                new AgentVersionScopeAccess(Context, users, new ProjectManagementAccess(Context, projects, users)));
+                new AgentVersionScopeAccess(Context, users, new ProjectManagementAccess(Context, projects, users)),
+                models);
         }
     }
 

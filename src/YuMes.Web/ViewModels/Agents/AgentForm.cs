@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using YuMes.Domain.Entities;
-using YuMes.Application.Agents.Helpers;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Web.ViewModels.Agents;
@@ -36,11 +35,6 @@ public sealed class DraftForm : IValidatableObject
     {
         if (string.Equals(Model?.Trim(), AgentVersion.UnconfiguredModel, StringComparison.OrdinalIgnoreCase))
             yield return new("Enter a model identifier.", [nameof(Model)]);
-        if (!OpenAIModelSettings.IsValid(Model, ReasoningEffort, Temperature))
-        {
-            yield return new("These settings are not supported by the selected model.",
-                [nameof(ReasoningEffort), nameof(Temperature)]);
-        }
         if (Temperature is decimal value && decimal.Round(value, 2) != value)
             yield return new("Use at most two decimal places.", [nameof(Temperature)]);
     }

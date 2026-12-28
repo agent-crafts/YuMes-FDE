@@ -1,13 +1,28 @@
 @model YuMes.Web.ViewModels.Agents.DraftForm
 @using YuMes.Domain.Entities
 @using System.Text.Json
-@using YuMes.Application.Agents.Helpers
+@using YuMes.Application.ModelConfigurations.Queries
 @using YuMes.Domain.Enums
+@{
+    var models = ViewData["AvailableModels"] as IReadOnlyList<ModelConfigurationDetails> ?? [];
+    var selectedModel = models.FirstOrDefault(model => model.ModelId == Model.Model);
+}
 <div class="studio-fields">
-    <div class="studio-wide studio-fields" data-model-settings="@JsonSerializer.Serialize(OpenAIModelSettings.Rules)">
+    <div class="studio-wide studio-fields" data-model-settings>
         <div class="studio-field">
             <label asp-for="Model">Model</label>
-            <input asp-for="Model" maxlength="@AgentVersion.ModelLimit" required autofocus data-model-id />
+            <select asp-for="Model" required data-model-id>
+                <option value="">Select a model</option>
+                @if (selectedModel is null && !string.IsNullOrWhiteSpace(Model.Model))
+                {
+                    <option value="@Model.Model" disabled selected>Unavailable: @Model.Model</option>
+                }
+                @foreach (var model in models)
+                {
+                    <option value="@model.ModelId" data-efforts="@JsonSerializer.Serialize(model.Efforts)"
+                            data-temperature="@((int)model.TemperatureSupport)">@model.DisplayName</option>
+                }
+            </select>
             <span asp-validation-for="Model"></span>
         </div>
         <div class="studio-field">
@@ -31,7 +46,7 @@
             </div>
         </details>
         <p class="studio-help studio-wide" data-model-help aria-live="polite">
-            Leave settings blank to use the provider defaults. Support varies by model.
+            Choose a configured model. Leave optional settings blank to use provider defaults.
         </p>
     </div>
     <section class="studio-instruction-editor studio-wide" data-instruction-tabs aria-labelledby="agent-instructions-heading">

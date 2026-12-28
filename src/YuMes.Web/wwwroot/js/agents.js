@@ -83,36 +83,33 @@
     function initializeModelSettings(group) {
         if (group.dataset.modelInitialized) return;
         group.dataset.modelInitialized = 'true';
-        const rules = JSON.parse(group.dataset.modelSettings);
         const model = group.querySelector('[data-model-id]');
         const effort = group.querySelector('[data-model-effort]');
         const temperature = group.querySelector('[data-model-temperature]');
         const help = group.querySelector('[data-model-help]');
         const refresh = () => {
-            const name = model.value.trim().toLowerCase();
-            const rule = rules.find(item => name === item.Model ||
-                (name.startsWith(item.Model + '-') && /^\d{4}-\d{2}-\d{2}$/.test(name.slice(item.Model.length + 1))));
+            const option = model.selectedOptions[0];
+            const efforts = option?.dataset.efforts ? JSON.parse(option.dataset.efforts) : [];
+            const support = Number(option?.dataset.temperature || 0);
             const selected = effort.value === '' ? null : Number(effort.value);
-            const effortSupported = !rule || selected === null || rule.Efforts.includes(selected);
-            const temperatureSupported = !rule || rule.Temperature === 'always' ||
-                (rule.Temperature === 'none' && selected === 0);
-            for (const option of effort.options) {
-                option.disabled = Boolean(rule && option.value !== '' &&
-                    !rule.Efforts.includes(Number(option.value)) && !option.selected);
+            const effortSupported = selected === null || efforts.includes(selected);
+            const temperatureSupported = support === 1 || (support === 2 && selected === 0);
+            for (const item of effort.options) {
+                item.disabled = item.value !== '' && !efforts.includes(Number(item.value)) && !item.selected;
             }
-            effort.setCustomValidity(effortSupported ? '' : 'Choose a supported reasoning effort or provider default.');
+            effort.setCustomValidity(effortSupported ? '' : 'Choose a supported effort or provider default.');
             temperature.disabled = !temperatureSupported && temperature.value === '';
             temperature.setCustomValidity(temperatureSupported || temperature.value === ''
-                ? '' : 'Clear temperature or choose a compatible model and effort.');
-            help.textContent = !rule
-                ? 'Model support is unknown. Leave settings at provider default unless you know the deployment supports them.'
+                ? '' : 'Clear temperature or select compatible settings.');
+            help.textContent = !option?.dataset.efforts
+                ? 'Select an enabled model configured by the workspace administrator.'
                 : !effortSupported || (!temperatureSupported && temperature.value !== '')
                     ? 'Clear unsupported settings before saving.'
                     : temperatureSupported
-                        ? 'Leave settings blank to use the provider defaults.'
-                        : rule.Temperature === 'none'
-                            ? 'Temperature is available only with reasoning effort set to None.'
-                            : 'This model uses its provider default for temperature.';
+                        ? 'Leave optional settings blank to use provider defaults.'
+                        : support === 2
+                            ? 'Temperature is available only with None reasoning effort.'
+                            : 'Temperature is unavailable for this model.';
         };
         temperature.addEventListener('invalid', () => { temperature.closest('details').open = true; });
         group.addEventListener('input', refresh);

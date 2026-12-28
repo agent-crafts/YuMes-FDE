@@ -1,9 +1,9 @@
-# Agent model settings
+# Workspace model configuration
 
-Catalog and project agent versions store a model identifier and optional reasoning effort and temperature overrides. A missing override leaves the provider default in effect. Existing temperatures are preserved by the migration.
+Owners manage approved OpenAI model IDs under **Administration → Models**. Add a model with its display name, supported reasoning efforts and temperature support. The provider and model ID cannot be changed after creation. Disable a model to prevent its selection in new draft saves.
 
-The editor shows reasoning effort alongside the model and temperature under Advanced settings. Known OpenAI model IDs and dated snapshots use the compatibility rules in `OpenAIModelSettings`. Custom deployment names are accepted, but their capabilities cannot be inferred. Verify overrides against the deployment before publishing.
+The agent draft editor lists enabled models and uses their configured capabilities to validate optional reasoning effort and temperature overrides. Blank overrides use provider defaults. Temperature overrides retain the existing 0–1 range and two-decimal precision. Administrators must verify capabilities against the provider and deployment.
 
-The initial supported effort values are None, Low, Medium, High and Extra high where the model supports them. Temperature overrides retain the existing 0–1 range and two-decimal precision. The OpenAI API may reject unsupported settings or ignore them, so update the compatibility rules when enabling new models.
+Existing catalog and project versions keep their saved model ID and settings when a configuration is edited or disabled. Existing versions continue to run with those settings. To edit a draft using an unregistered or disabled model, select an enabled model first. The migration creates an empty configuration table. Register the models in use before saving new drafts.
 
-Settings are copied with a catalog version when initializing a project agent. Changes to a catalog version do not change existing project versions. Playground and saved conversation execution use the settings of the selected version.
+Provider credentials remain in the existing provider configuration. This page does not manage credentials or per-project model access.
