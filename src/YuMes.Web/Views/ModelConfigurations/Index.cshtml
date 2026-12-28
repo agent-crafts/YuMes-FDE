@@ -6,8 +6,8 @@
             <div class="flex items-center gap-[12px]">
                 <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "server")</span>
                 <div>
-                    <h1 id="models-heading" class="m-0 text-[18px] tracking-tight">Models</h1>
-                    <p class="studio-roster-description">Manage models available for new agent versions.</p>
+                    <h1 id="models-heading" class="m-0 text-[18px] tracking-tight">Workspace Models</h1>
+                    <p class="studio-roster-description">Manage Models</p>
                 </div>
             </div>
             <a class="btn primary studio-add-agent studio-icon-button" asp-action="Edit" data-model-dialog aria-label="Add model" title="Add model" aria-haspopup="dialog" aria-controls="model-dialog">@await Html.PartialAsync("_SidebarIcon", "plus")</a>
@@ -29,9 +29,8 @@
     }
     else
     {
-        <section class="studio-roster" aria-labelledby="model-roster-heading">
+        <section class="studio-roster" aria-labelledby="models-heading">
             <div class="studio-group-heading">
-                <h2 id="model-roster-heading">Workspace Models</h2>
                 <div class="studio-roster-controls"><span>@Model.Count models</span></div>
             </div>
             <ul class="studio-card-grid" role="list">
