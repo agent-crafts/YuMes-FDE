@@ -19,7 +19,7 @@ namespace YuMes.Infrastructure.Migrations
                     project_id = table.Column<Guid>(type: "uuid", nullable: false),
                     mcp_server_id = table.Column<Guid>(type: "uuid", nullable: false),
                     is_enabled = table.Column<bool>(type: "boolean", nullable: false),
-                    settings = table.Column<string>(type: "character varying(8000)", maxLength: 8000, nullable: false),
+                    configuration_values = table.Column<string>(type: "character varying(8000)", maxLength: 8000, nullable: false),
                     protected_credential = table.Column<string>(type: "text", nullable: true),
                     expires_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),

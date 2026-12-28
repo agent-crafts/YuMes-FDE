@@ -15,7 +15,7 @@ public sealed class ProjectMcpServerTests
         Assert.True(integration.IsEnabled);
         integration.Update(false, """{"repository":"org/web"}""");
         Assert.False(integration.IsEnabled);
-        Assert.Contains("org/web", integration.Settings);
+        Assert.Contains("org/web", integration.ConfigurationValues);
     }
 
     [Theory]
@@ -24,12 +24,12 @@ public sealed class ProjectMcpServerTests
     [InlineData("{")]
     [InlineData("{\"branch\":42}")]
     [InlineData("{\"branch\":\"main\",\"branch\":\"dev\"}")]
-    public void Invalid_settings_are_rejected_without_changing_existing_configuration(string settings)
+    public void Invalid_settings_are_rejected_without_changing_existing_configuration(string configurationValues)
     {
         var integration = ProjectMcpServer.Create(Guid.NewGuid(), Guid.NewGuid(), true, "{}");
-        Assert.Throws<ArgumentException>(() => integration.Update(false, settings));
+        Assert.Throws<ArgumentException>(() => integration.Update(false, configurationValues));
         Assert.True(integration.IsEnabled);
-        Assert.Equal("{}", integration.Settings);
+        Assert.Equal("{}", integration.ConfigurationValues);
     }
 
     [Fact]

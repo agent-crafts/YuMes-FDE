@@ -28,10 +28,10 @@ public sealed class SetProjectMcpServerStatusHandler(ProjectManagementAccess acc
                 if (command.Enabled)
                 {
                     var server = await servers.GetByIdAsync(command.ServerId, ct);
-                    if (server is null || !McpConfigurationFields.ValidValues(server.ConfigurationFields, item.Settings))
+                    if (server is null || !McpConfigurationFields.ValidValues(server.ConfigurationFields, item.ConfigurationValues))
                         return IntegrationManagementResult.Invalid;
                 }
-                return await integrations.SetAsync(command.ProjectId, command.ServerId, command.Enabled, item.Settings, ct)
+                return await integrations.SetAsync(command.ProjectId, command.ServerId, command.Enabled, item.ConfigurationValues, ct)
                     ? IntegrationManagementResult.Saved : IntegrationManagementResult.Failed;
             }, IntegrationManagementResult.Saved, _ => IntegrationManagementResult.Failed, token);
         }

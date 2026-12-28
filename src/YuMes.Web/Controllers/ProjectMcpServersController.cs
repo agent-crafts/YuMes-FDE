@@ -30,9 +30,9 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
     }
 
     [HttpPost("{serverId:guid}")]
-    public async Task<IActionResult> Save(Guid projectId, Guid serverId, bool enabled, string? settings, CancellationToken token)
+    public async Task<IActionResult> Save(Guid projectId, Guid serverId, bool enabled, string? configurationValues, CancellationToken token)
     {
-        var result = await sender.Send(new SaveProjectMcpServerCommand(projectId, serverId, enabled, settings, ModelState.IsValid), token);
+        var result = await sender.Send(new SaveProjectMcpServerCommand(projectId, serverId, enabled, configurationValues, ModelState.IsValid), token);
         return ConfigurationResponse(projectId, serverId, result);
     }
 

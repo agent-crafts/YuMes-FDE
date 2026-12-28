@@ -7,7 +7,7 @@ using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.ProjectMcpServers.Commands;
 
-public sealed record SaveProjectMcpServerCommand(Guid ProjectId, Guid ServerId, bool Enabled, string? Settings, bool IsValid, bool PreserveAvailability = false) : ICommand<ProjectMcpOperationResult>;
+public sealed record SaveProjectMcpServerCommand(Guid ProjectId, Guid ServerId, bool Enabled, string? ConfigurationValues, bool IsValid, bool PreserveAvailability = false) : ICommand<ProjectMcpOperationResult>;
 
 public sealed class SaveProjectMcpServerHandler(ProjectManagementAccess access, IProjectMcpServerRepository integrations, IMcpServerRepository servers, IUnitOfWork work)
     : ICommandHandler<SaveProjectMcpServerCommand, ProjectMcpOperationResult>
@@ -22,14 +22,14 @@ public sealed class SaveProjectMcpServerHandler(ProjectManagementAccess access, 
         if (!command.IsValid) return invalid;
         var server = await servers.GetByIdAsync(command.ServerId, token);
         if (server is null) return ProjectMcpOperationResult.Missing();
-        if (!McpConfigurationFields.ValidValues(server.ConfigurationFields, command.Settings))
+        if (!McpConfigurationFields.ValidValues(server.ConfigurationFields, command.ConfigurationValues))
             return new ProjectMcpOperationResult(false, "Complete the required integration configuration fields.");
         var saved = new ProjectMcpOperationResult(true, "Integration configuration saved.");
         try
         {
             return await work.ExecuteAsync(async ct =>
                 await integrations.SetAsync(command.ProjectId, command.ServerId,
-                    command.PreserveAvailability ? integration.IsEnabled : command.Enabled, command.Settings ?? "", ct)
+                    command.PreserveAvailability ? integration.IsEnabled : command.Enabled, command.ConfigurationValues ?? "", ct)
                     ? saved : new ProjectMcpOperationResult(false, "This integration is unavailable."),
                 saved, _ => new ProjectMcpOperationResult(false, "The configuration changed. Reload and try again."), token);
         }

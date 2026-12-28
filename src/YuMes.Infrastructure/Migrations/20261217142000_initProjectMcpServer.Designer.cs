@@ -171,11 +171,11 @@ namespace YuMes.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("protected_credential");
 
-                    b.Property<string>("Settings")
+                    b.Property<string>("ConfigurationValues")
                         .IsRequired()
                         .HasMaxLength(8000)
                         .HasColumnType("character varying(8000)")
-                        .HasColumnName("settings");
+                        .HasColumnName("configuration_values");
 
                     b.Property<DateTimeOffset?>("UpdatedAtUtc")
                         .IsConcurrencyToken()
