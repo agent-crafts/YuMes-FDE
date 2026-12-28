@@ -55,6 +55,10 @@
                             {
                                 <button type="button" class="btn" data-playground-url="@Url.Action("TestDraft", new { id = Model.Id, versionId = version.Id, projectId = Model.ProjectId })">Test draft</button>
                             }
+                            else if (!projectVersions && User.IsInRole("Owner"))
+                            {
+                                <button type="button" class="btn" data-playground-url="@Url.Action("CatalogDraftPlayground", new { id = Model.Id, versionId = version.Id })" disabled="@(!version.HasConfiguredModel)">Test draft</button>
+                            }
                         }
                         <a class="btn" asp-route="@(projectVersions ? "ProjectAgentDraftNew" : "AgentDraftNew")" asp-route-routeProjectId="@Model.ProjectId" asp-route-id="@Model.Id" asp-route-sourceVersionId="@version.Id" data-agent-dialog-link>Copy to new draft</a>
                         @if (version.CanActivate)

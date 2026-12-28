@@ -203,6 +203,75 @@ public sealed class AgentsController(
         return RedirectToAction(nameof(Profile), new { id, tab = "tools" });
     }
 
+    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
+    [HttpGet("{id:guid}/versions/{versionId:guid}/playground")]
+    public async Task<IActionResult> CatalogDraftPlayground(Guid id, Guid versionId, CancellationToken token)
+    {
+        Response.Headers.CacheControl = "no-store";
+        var draft = await sender.Send(new GetAgentDraftQuery(id, versionId, null), token);
+        if (draft.Status != AgentSelectionStatus.Found || draft.Agent is null)
+        {
+            return SelectionFailure(draft.Status);
+        }
+
+        ViewData["PlaygroundVersionId"] = versionId;
+        ViewData["CatalogDraftPlayground"] = true;
+        ViewData["TemporaryPlayground"] = true;
+        return PartialView("_AgentPlayground", draft.Agent);
+    }
+
+    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
+    [HttpPost("{id:guid}/playground/draft", Name = "RunCatalogDraftPreview")]
+    public async Task<IActionResult> RunCatalogDraftPreview(
+        Guid id,
+        Guid selectedVersionId,
+        string? prompt,
+        List<AgentConversationTurn> history,
+        Guid? conversationVersion,
+        CancellationToken token)
+    {
+        Response.Headers.CacheControl = "no-store";
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(new { error = "Invalid request." });
+        }
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(90));
+
+        try
+        {
+            var result = await sender.Send(
+                new RunCatalogAgentDraftCommand(id, selectedVersionId, prompt, history, conversationVersion),
+                timeout.Token);
+
+            return result.Status switch
+            {
+                PlaygroundResultStatus.Completed => Json(new
+                {
+                    output = result.Output,
+                    html = PlaygroundMarkdown.Render(result.Output ?? string.Empty),
+                    activeVersionId = result.ActiveVersionId
+                }),
+                PlaygroundResultStatus.NotFound => NotFound(new { error = "Agent not found." }),
+                PlaygroundResultStatus.Unavailable => Conflict(new { error = "This draft is unavailable or lacks a configured model." }),
+                PlaygroundResultStatus.VersionChanged => Conflict(new { error = "The draft changed. Start a new chat." }),
+                _ => BadRequest(new { error = "Invalid prompt or conversation history." })
+            };
+        }
+        catch (Exception exception) when (!token.IsCancellationRequested &&
+            ((exception is OperationCanceledException && timeout.IsCancellationRequested) ||
+             (exception is TimeoutException && exception.Data["YuMes.ExecutionDeadlineExceeded"] is true)))
+        {
+            return StatusCode(504, new { error = "Execution timed out." });
+        }
+        catch (Exception exception) when (!token.IsCancellationRequested)
+        {
+            return StatusCode(502,
+                PlaygroundFailure.Create(exception, id, HttpContext.TraceIdentifier, environment.IsDevelopment(), logger));
+        }
+    }
+
     [HttpGet("/projects/{projectId:guid}/agents/{id:guid}/playground")]
     public async Task<IActionResult> Playground(Guid id, CancellationToken token, [FromRoute] Guid projectId)
     {

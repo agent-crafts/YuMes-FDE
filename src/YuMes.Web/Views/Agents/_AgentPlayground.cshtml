@@ -6,8 +6,9 @@
         ? Model.Versions.SingleOrDefault(v => v.Id == id && v.Status == AgentVersionStatus.Draft)
         : Model.Versions.SingleOrDefault(v => v.Status == AgentVersionStatus.Active);
     var temporary = ViewData["TemporaryPlayground"] is true;
+    var catalogDraft = ViewData["CatalogDraftPlayground"] is true;
     var isDraftPreview = requestedVersionId.HasValue && version is not null;
-    var available = Model.Status == AgentStatus.Active && version is not null
+    var available = (catalogDraft || Model.Status == AgentStatus.Active) && version is not null
         && version.HasConfiguredModel && !string.IsNullOrWhiteSpace(version.Instructions);
 }
 <div class="playground-shell">
@@ -37,7 +38,7 @@
             <div class="playground-welcome">
                 <span class="studio-icon">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
                 <h2>How can @Model.Name help you?</h2>
-                <p>@(isDraftPreview ? "Test this saved draft without activating it." : "Test your agent's active instructions and capabilities.")</p>
+                <p>@(catalogDraft ? "Test this catalog draft without a project. External tools are unavailable in this preview." : isDraftPreview ? "Test this saved draft without activating it." : "Test your agent's active instructions and capabilities.")</p>
             </div>
         </div>
         <footer class="playground-footer">
@@ -48,7 +49,7 @@
                     <button type="button" class="btn" data-playground-upgrade>Start new conversation on the latest version</button>
                 </p>
             }
-            <form asp-route="@(temporary ? "RunCatalogAgentPreview" : "RunProjectAgentPlayground")" asp-route-routeProjectId="@Model.ProjectId" asp-route-id="@Model.Id" method="post" id="playground-form" class="playground-composer"
+            <form asp-route="@(catalogDraft ? "RunCatalogDraftPreview" : temporary ? "RunCatalogAgentPreview" : "RunProjectAgentPlayground")" asp-route-routeProjectId="@Model.ProjectId" asp-route-id="@Model.Id" method="post" id="playground-form" class="playground-composer"
                   data-persistent="@((isDraftPreview || temporary) ? "false" : "true")"
                   data-conversations-url="@Url.RouteUrl("ListProjectAgentConversations", new { id = Model.Id, routeProjectId = Model.ProjectId })">
                 @if (isDraftPreview || temporary) { <input type="hidden" name="selectedVersionId" value="@version!.Id" /> }
