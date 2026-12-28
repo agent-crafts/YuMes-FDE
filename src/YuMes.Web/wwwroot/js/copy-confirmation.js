@@ -29,8 +29,14 @@
             }
         }
 
-        feedback.textContent = copied ? 'Copied' : 'Could not copy';
+        feedback.textContent = copied ? 'Name copied' : 'Could not copy name';
+        button.dataset.copied = String(copied);
+        button.title = copied ? 'Copied' : 'Could not copy name';
         clearTimeout(button.copyFeedbackTimeout);
-        button.copyFeedbackTimeout = setTimeout(() => { feedback.textContent = ''; }, 2500);
+        button.copyFeedbackTimeout = setTimeout(() => {
+            feedback.textContent = '';
+            delete button.dataset.copied;
+            button.title = 'Copy name';
+        }, 2500);
     });
 })();
