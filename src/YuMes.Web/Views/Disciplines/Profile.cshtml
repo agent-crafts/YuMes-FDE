@@ -3,6 +3,7 @@
 @using YuMes.Web.ViewModels.Disciplines
 @{
     ViewData["Title"] = Model.Name;
+    ViewData["BrowserTitle"] = $"{Model.Name} · Discipline";
     ViewData["ShowDisciplinesBreadcrumb"] = true;
     var form = ViewData["DisciplineForm"] as DisciplineForm ?? new DisciplineForm { Name = Model.Name, Description = Model.Description };
     var selected = ViewData["DisciplineForm"] is null && string.Equals(Context.Request.Query["tab"].ToString(), "agents", StringComparison.OrdinalIgnoreCase)

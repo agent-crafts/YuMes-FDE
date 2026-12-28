@@ -2,6 +2,7 @@
 @using YuMes.Domain.Enums
 @{
     ViewData["Title"] = Model.Model.DisplayName;
+    ViewData["BrowserTitle"] = $"{Model.Model.DisplayName} · Model";
     ViewData["ShowModelConfigurationsBreadcrumb"] = true;
     var selected = ViewData["OpenModelForm"] is null
         && string.Equals(Context.Request.Query["tab"].ToString(), "agents", StringComparison.OrdinalIgnoreCase)
