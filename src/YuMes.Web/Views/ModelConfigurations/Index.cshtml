@@ -31,7 +31,8 @@
     {
         <section class="studio-roster" aria-labelledby="models-heading">
             <div class="studio-group-heading">
-                <div class="studio-roster-controls"><span>@Model.Count models</span></div>
+                <h2>Manage Models</h2>
+                <div class="studio-roster-controls"><span>@Model.Count @(Model.Count == 1 ? "model" : "models")</span></div>
             </div>
             <ul class="studio-card-grid" role="list">
                 @foreach (var item in Model)
