@@ -447,7 +447,6 @@ public sealed class McpServersController(
     {
         ViewData["ToolSyncAvailability"] = profile.SyncAvailability;
         ViewData["IntegrationAssignedAgents"] = profile.AssignedAgents;
-        ViewData["ReferencedToolIds"] = profile.ReferencedToolIds;
         if (profile.Project is not null)
         {
             ViewData["SelectedProjectIntegration"] = profile.Integration;

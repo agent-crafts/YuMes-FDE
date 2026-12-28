@@ -65,17 +65,10 @@
                     {
                         <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete tool</h2>
-                            @if (Model.IsReferenced)
-                            {
-                                <p>This tool is assigned to agents and cannot be deleted. Disable it for each agent instead.</p>
-                            }
-                            else
-                            {
-                                <p>Remove this tool from the workspace catalog. It will become unavailable in every project.</p>
-                                <div class="mcp-management-actions">
-                                    <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog" aria-controls="tool-delete-dialog">Delete tool</button>
-                                </div>
-                            }
+                            <p>Delete this tool. Its record is retained. Tools assigned to agents cannot be deleted.</p>
+                            <div class="mcp-management-actions">
+                                <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog" aria-controls="tool-delete-dialog">Delete tool</button>
+                            </div>
                         </section>
                     }
                 </div>

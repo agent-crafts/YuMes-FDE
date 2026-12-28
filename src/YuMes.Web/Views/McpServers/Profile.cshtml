@@ -55,7 +55,7 @@
 
                 <partial name="_ModalHeading" model='new ModalModel("mcp-manage-title", $"{statusAction} {Model.Name}?", "trash")' />
                 <div data-mcp-confirmation-message class="studio-delete-message">
-                    <p data-mcp-confirmation-description>This integration will be removed from the workspace catalog and its tools will become unavailable in every project.</p>
+                    <p data-mcp-confirmation-description>Delete this integration. Its record is retained. Integrations with tools assigned to agents cannot be deleted.</p>
                     <dl class="studio-metadata studio-confirmation-details">
                         <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", Model.Name)</dd></div>
                         <div><dt>Host</dt><dd>@(new Uri(Model.Endpoint).Host)</dd></div>
@@ -138,17 +138,10 @@
                     {
                         <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete integration</h2>
-                            @if (ViewData["ReferencedToolIds"] is IReadOnlySet<Guid> referenced && referenced.Count > 0)
-                            {
-                                <p>This integration has tools assigned to agents and cannot be deleted. Disable it in the project instead.</p>
-                            }
-                            else
-                            {
-                                <p>Remove this integration from the workspace catalog. Its tools will become unavailable in every project.</p>
-                                <div class="mcp-management-actions">
-                                    <button type="button" class="btn studio-danger" data-mcp-manage-open aria-haspopup="dialog" aria-controls="mcp-manage-dialog">Delete integration</button>
-                                </div>
-                            }
+                            <p>Delete this integration. Its record is retained. Integrations with tools assigned to agents cannot be deleted.</p>
+                            <div class="mcp-management-actions">
+                                <button type="button" class="btn studio-danger" data-mcp-manage-open aria-haspopup="dialog" aria-controls="mcp-manage-dialog">Delete integration</button>
+                            </div>
                         </section>
                     }
                 </div>
