@@ -216,12 +216,34 @@
                 }
                 @if (hasFields && fields.Count > 0)
                 {
-                    <section class="panel studio-profile-panel" aria-labelledby="project-fields-heading">
+                    <section class="panel studio-profile-panel mcp-project-configuration" aria-labelledby="project-fields-heading">
                         <h2 id="project-fields-heading">Project configuration</h2>
-                        <p class="studio-profile-description">Set the non-secret values required by this integration for the selected project.</p>
-                        @if (projectId.HasValue && projectItem is not null)
+                        <p class="studio-profile-description">Configure and manage the non-secret values required by this integration for the selected project.</p>
+                        @if (!projectId.HasValue || projectItem is null)
                         {
-                            <form class="studio-form" asp-controller="ProjectMcpServers" asp-action="SaveFields"
+                            <p>Select a project you manage to configure these fields.</p>
+                        }
+                        else
+                        {
+                            var configured = fields.All(field =>
+                                values.TryGetValue(field.Key, out var value) && !string.IsNullOrWhiteSpace(value));
+                            @if (configured)
+                            {
+                                <div data-mcp-configuration-summary>
+                                    <dl class="studio-metadata mcp-configuration-summary">
+                                        @foreach (var field in fields)
+                                        {
+                                            <div><dt>@field.Value</dt><dd>@values.GetValueOrDefault(field.Key)</dd></div>
+                                        }
+                                    </dl>
+                                    <div class="studio-footer">
+                                        <button class="btn primary" type="button" data-mcp-configuration-update
+                                                aria-controls="project-configuration-form">Update configuration</button>
+                                    </div>
+                                </div>
+                            }
+                            <form id="project-configuration-form" class="studio-form" data-mcp-configuration-form hidden="@configured"
+                                  asp-controller="ProjectMcpServers" asp-action="SaveFields"
                                   asp-route-projectId="@projectId" asp-route-serverId="@Model.Id" method="post">
                                 @foreach (var field in fields)
                                 {
@@ -232,13 +254,28 @@
                                     </div>
                                 }
                                 <div class="studio-footer">
-                                    <button type="submit" class="btn primary">Save configuration</button>
+                                    <button class="btn primary" type="submit" aria-haspopup="dialog" aria-controls="project-configuration-dialog">
+                                        @(configured ? "Update configuration" : "Save configuration")
+                                    </button>
+                                    @if (configured)
+                                    {
+                                        <button class="btn" type="button" data-mcp-configuration-cancel>Cancel</button>
+                                    }
                                 </div>
                             </form>
-                        }
-                        else
-                        {
-                            <p>Select a project you manage to configure these fields.</p>
+                            <shared-modal id="project-configuration-dialog" aria-labelledby="project-configuration-title">
+                                <div class="studio-form">
+                                    <partial name="_ModalHeading" model='new ModalModel("project-configuration-title", configured ? "Update configuration?" : "Save configuration?", configured ? "edit" : "check")' />
+                                    <div class="studio-enable-message">
+                                        <p>@(configured ? "Replace the configuration values for this project?" : "Save the configuration values for this project?")</p>
+                                    </div>
+                                    <div class="studio-footer">
+                                        <button class="btn" type="button" data-integration-dialog-close autofocus>Cancel</button>
+                                        <partial name="_ActionButton" model='(ActionButtonModel.Confirm(configured ? "Confirm update" : "Confirm save", configured ? "Updating…" : "Saving…") with { Type = "button" })' />
+                                        
+                                    </div>
+                                </div>
+                            </shared-modal>
                         }
                     </section>
                 }

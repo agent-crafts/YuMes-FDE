@@ -1,4 +1,62 @@
 (() => {
+    const configurationForm = document.querySelector('[data-mcp-configuration-form]');
+    const configurationSummary = document.querySelector('[data-mcp-configuration-summary]');
+    const updateConfiguration = document.querySelector('[data-mcp-configuration-update]');
+    const cancelConfiguration = document.querySelector('[data-mcp-configuration-cancel]');
+    const configurationDialog = document.getElementById('project-configuration-dialog');
+    const confirmConfiguration = configurationDialog?.querySelector('[data-action-button]');
+    if (configurationForm && configurationDialog && confirmConfiguration) {
+        let confirmed = false;
+        let saving = false;
+
+        updateConfiguration?.addEventListener('click', () => {
+            configurationSummary.hidden = true;
+            configurationForm.hidden = false;
+            configurationForm.querySelector('input:not([type="hidden"])')?.focus();
+        });
+        cancelConfiguration?.addEventListener('click', () => {
+            configurationForm.reset();
+            configurationForm.hidden = true;
+            configurationSummary.hidden = false;
+            updateConfiguration?.focus();
+        });
+        configurationForm.addEventListener('submit', event => {
+            if (saving) {
+                event.preventDefault();
+                return;
+            }
+            if (confirmed) {
+                saving = true;
+                window.YuMesActionButton.start(confirmConfiguration);
+                confirmConfiguration.disabled = true;
+                configurationDialog.setAttribute('aria-busy', 'true');
+                return;
+            }
+            event.preventDefault();
+            if (configurationForm.reportValidity() && !configurationDialog.open) {
+                configurationDialog.showModal();
+            }
+        });
+        confirmConfiguration.addEventListener('click', () => {
+            if (saving) return;
+            confirmed = true;
+            configurationForm.requestSubmit();
+            confirmed = false;
+        });
+        configurationDialog.addEventListener('cancel', event => {
+            if (saving) event.preventDefault();
+        });
+        window.addEventListener('pageshow', event => {
+            if (!event.persisted || !saving) return;
+            saving = false;
+            confirmed = false;
+            window.YuMesActionButton.stop(confirmConfiguration);
+            confirmConfiguration.disabled = false;
+            configurationDialog.removeAttribute('aria-busy');
+            configurationDialog.close();
+        });
+    }
+
     const credentialForm = document.querySelector('[data-mcp-credential-form]');
     const credentialSummary = document.querySelector('[data-mcp-credential-summary]');
     const updateCredential = document.querySelector('[data-mcp-credential-update]');
