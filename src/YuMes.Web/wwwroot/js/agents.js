@@ -80,6 +80,48 @@
         refresh();
     }
 
+    function initializeModelSettings(group) {
+        if (group.dataset.modelInitialized) return;
+        group.dataset.modelInitialized = 'true';
+        const rules = JSON.parse(group.dataset.modelSettings);
+        const model = group.querySelector('[data-model-id]');
+        const effort = group.querySelector('[data-model-effort]');
+        const temperature = group.querySelector('[data-model-temperature]');
+        const help = group.querySelector('[data-model-help]');
+        const refresh = () => {
+            const name = model.value.trim().toLowerCase();
+            const rule = rules.find(item => name === item.Model ||
+                (name.startsWith(item.Model + '-') && /^\d{4}-\d{2}-\d{2}$/.test(name.slice(item.Model.length + 1))));
+            const selected = effort.value === '' ? null : Number(effort.value);
+            const effortSupported = !rule || selected === null || rule.Efforts.includes(selected);
+            const temperatureSupported = !rule || rule.Temperature === 'always' ||
+                (rule.Temperature === 'none' && selected === 0);
+            for (const option of effort.options) {
+                option.disabled = Boolean(rule && option.value !== '' &&
+                    !rule.Efforts.includes(Number(option.value)) && !option.selected);
+            }
+            effort.setCustomValidity(effortSupported ? '' : 'Choose a supported reasoning effort or provider default.');
+            temperature.disabled = !temperatureSupported && temperature.value === '';
+            temperature.setCustomValidity(temperatureSupported || temperature.value === ''
+                ? '' : 'Clear temperature or choose a compatible model and effort.');
+            help.textContent = !rule
+                ? 'Model support is unknown. Leave settings at provider default unless you know the deployment supports them.'
+                : !effortSupported || (!temperatureSupported && temperature.value !== '')
+                    ? 'Clear unsupported settings before saving.'
+                    : temperatureSupported
+                        ? 'Leave settings blank to use the provider defaults.'
+                        : rule.Temperature === 'none'
+                            ? 'Temperature is available only with reasoning effort set to None.'
+                            : 'This model uses its provider default for temperature.';
+        };
+        temperature.addEventListener('invalid', () => { temperature.closest('details').open = true; });
+        group.addEventListener('input', refresh);
+        group.addEventListener('change', refresh);
+        refresh();
+    }
+
+    document.querySelectorAll('[data-model-settings]').forEach(initializeModelSettings);
+
     const dialog = document.getElementById('agent-profile-dialog');
     if (!dialog || typeof dialog.showModal !== 'function') return;
 
@@ -162,6 +204,7 @@
     }
 
     function openProfile() {
+        dialog.querySelectorAll('[data-model-settings]').forEach(initializeModelSettings);
         dialog.querySelectorAll('[data-instruction-tabs]').forEach(initializeInstructionEditor);
         dialog.showModal();
         dialog.querySelector('.input-validation-error')?.focus();

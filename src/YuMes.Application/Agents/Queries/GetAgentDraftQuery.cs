@@ -23,7 +23,8 @@ public sealed record AgentDraftResult(
     AgentVersionDetails? Source = null,
     string Instructions = "",
     string Model = "",
-    decimal Temperature = AgentVersion.DefaultTemperature);
+    decimal? Temperature = null,
+    ModelReasoningEffort? ReasoningEffort = null);
 
 public sealed class GetAgentDraftHandler(
     ISender sender,
@@ -64,7 +65,7 @@ public sealed class GetAgentDraftHandler(
         return new(AgentSelectionStatus.Found, agent, query.SourceVersionId.HasValue ? version : null,
             version?.Instructions ?? "",
             version is null ? config.DefaultModel ?? "" : version.HasConfiguredModel ? version.Model : "",
-            version?.Temperature ?? AgentVersion.DefaultTemperature);
+            version?.Temperature, version?.ReasoningEffort);
     }
 
     private async Task<AgentDetails?> ResolveAgentAsync(GetAgentDraftQuery query, CancellationToken token)

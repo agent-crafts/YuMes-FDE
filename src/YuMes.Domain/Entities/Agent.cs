@@ -35,21 +35,27 @@ public sealed class Agent : Base
         MarkUpdated();
     }
 
-    public AgentVersion AddDraft(string instructions, string model, decimal temperature)
+    public AgentVersion AddDraft(string instructions, string model, decimal? temperature,
+        ModelReasoningEffort? reasoningEffort = null)
     {
         EnsureNotDeleted();
         var number = versions.Count == 0 ? 1 : checked(versions.Max(v => v.VersionNumber) + 1);
-        var version = AgentVersion.Create(Id, number, instructions, model, temperature);
+        var version = AgentVersion.Create(Id, number, instructions, model, temperature, reasoningEffort);
         versions.Add(version);
         MarkUpdated();
         return version;
     }
 
-    public void UpdateDraft(AgentVersion version, string instructions, string model, decimal temperature)
+    public void UpdateDraft(
+        AgentVersion version,
+        string instructions,
+        string model,
+        decimal? temperature,
+        ModelReasoningEffort? reasoningEffort = null)
     {
         EnsureNotDeleted();
         EnsureVersion(version);
-        version.UpdateDraft(instructions, model, temperature);
+        version.UpdateDraft(instructions, model, temperature, reasoningEffort);
         MarkUpdated();
     }
 

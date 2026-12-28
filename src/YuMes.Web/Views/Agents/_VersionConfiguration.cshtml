@@ -13,7 +13,8 @@
             }
         </dd>
     </div>
-    <div><dt>Temperature</dt><dd>@Model.Temperature</dd></div>
+    <div><dt>Reasoning effort</dt><dd>@(Model.ReasoningEffort?.ToString() ?? "Provider default")</dd></div>
+    <div><dt>Temperature</dt><dd>@(Model.Temperature?.ToString() ?? "Provider default")</dd></div>
     @if (Model.ActivatedAtUtc is { } activated)
     {
         <div><dt>Published</dt><dd><time datetime="@activated.ToString("O")">@activated.ToString("MMM d, yyyy")</time></dd></div>

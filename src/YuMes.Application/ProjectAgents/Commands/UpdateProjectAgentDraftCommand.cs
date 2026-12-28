@@ -13,7 +13,8 @@ public sealed record UpdateProjectAgentDraftCommand(
     Guid VersionId,
     string Instructions,
     string Model,
-    decimal Temperature) : ICommand<AgentSaveResult>;
+    decimal? Temperature,
+    ModelReasoningEffort? ReasoningEffort = null) : ICommand<AgentSaveResult>;
 
 public sealed class UpdateProjectAgentDraftHandler(
     IProjectAgentRepository assignments,
@@ -26,7 +27,8 @@ public sealed class UpdateProjectAgentDraftHandler(
         => await work.ExecuteAsync(
             async ct =>
             {
-                if (!ProjectVersionValidation.IsValid(command.Instructions, command.Model, command.Temperature))
+                if (!ProjectVersionValidation.IsValid(
+                        command.Instructions, command.Model, command.Temperature, command.ReasoningEffort))
                 {
                     return AgentSaveResult.InvalidTransition;
                 }
@@ -56,7 +58,7 @@ public sealed class UpdateProjectAgentDraftHandler(
                     return AgentSaveResult.InvalidTransition;
                 }
 
-                assignment.UpdateDraft(version, command.Instructions, command.Model, command.Temperature);
+                assignment.UpdateDraft(version, command.Instructions, command.Model, command.Temperature, command.ReasoningEffort);
                 return AgentSaveResult.Saved;
             },
             AgentSaveResult.Saved,

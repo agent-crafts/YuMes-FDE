@@ -12,7 +12,8 @@ public sealed record UpdateAgentDraftCommand(
     Guid VersionId,
     string Instructions,
     string Model,
-    decimal Temperature) : ICommand<AgentSaveResult>;
+    decimal? Temperature,
+    ModelReasoningEffort? ReasoningEffort = null) : ICommand<AgentSaveResult>;
 
 public sealed class UpdateAgentDraftHandler(
     IAgentRepository agents,
@@ -30,6 +31,11 @@ public sealed class UpdateAgentDraftHandler(
                     return AgentSaveResult.NotFound;
                 }
 
+                if (!OpenAIModelSettings.IsValid(command.Model, command.ReasoningEffort, command.Temperature))
+                {
+                    return AgentSaveResult.InvalidTransition;
+                }
+
                 var agent = await agents.GetByIdAsync(command.AgentId, ct);
                 var version = agent?.Versions.SingleOrDefault(v => v.Id == command.VersionId);
 
@@ -43,7 +49,7 @@ public sealed class UpdateAgentDraftHandler(
                     return AgentSaveResult.InvalidTransition;
                 }
 
-                agent.UpdateDraft(version, command.Instructions, command.Model, command.Temperature);
+                agent.UpdateDraft(version, command.Instructions, command.Model, command.Temperature, command.ReasoningEffort);
                 return AgentSaveResult.Saved;
             },
             AgentSaveResult.Saved,

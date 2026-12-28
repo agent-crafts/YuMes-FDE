@@ -153,11 +153,15 @@ namespace YuMes.Infrastructure.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("model");
 
+                    b.Property<int?>("ReasoningEffort")
+                        .HasColumnType("integer")
+                        .HasColumnName("reasoning_effort");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
-                    b.Property<decimal>("Temperature")
+                    b.Property<decimal?>("Temperature")
                         .HasPrecision(3, 2)
                         .HasColumnType("numeric(3,2)")
                         .HasColumnName("temperature");
@@ -192,6 +196,8 @@ namespace YuMes.Infrastructure.Migrations
                             t.HasCheckConstraint("ck_agent_versions_activation", "(status = 0 AND activated_at_utc IS NULL) OR (status <> 0 AND activated_at_utc IS NOT NULL AND lower(btrim(model)) NOT IN ('', 'unconfigured'))");
 
                             t.HasCheckConstraint("ck_agent_versions_number", "version_number > 0");
+
+                            t.HasCheckConstraint("ck_agent_versions_reasoning_effort", "reasoning_effort IN (0,1,2,3,4)");
 
                             t.HasCheckConstraint("ck_agent_versions_status", "status IN (0,1,2)");
 
@@ -603,11 +609,15 @@ namespace YuMes.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("source_catalog_version_id");
 
+                    b.Property<int?>("ReasoningEffort")
+                        .HasColumnType("integer")
+                        .HasColumnName("reasoning_effort");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
-                    b.Property<decimal>("Temperature")
+                    b.Property<decimal?>("Temperature")
                         .HasPrecision(3, 2)
                         .HasColumnType("numeric(3,2)")
                         .HasColumnName("temperature");
@@ -644,6 +654,8 @@ namespace YuMes.Infrastructure.Migrations
                             t.HasCheckConstraint("ck_project_agent_versions_activation", "(status = 0 AND activated_at_utc IS NULL) OR (status <> 0 AND activated_at_utc IS NOT NULL AND lower(btrim(model)) NOT IN ('', 'unconfigured'))");
 
                             t.HasCheckConstraint("ck_project_agent_versions_number", "version_number > 0");
+
+                            t.HasCheckConstraint("ck_project_agent_versions_reasoning_effort", "reasoning_effort IN (0,1,2,3,4)");
 
                             t.HasCheckConstraint("ck_project_agent_versions_status", "status IN (0,1,2)");
 

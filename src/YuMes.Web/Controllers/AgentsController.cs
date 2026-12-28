@@ -695,7 +695,8 @@ public sealed class AgentsController(
         {
             Instructions = result.Instructions,
             Model = result.Model,
-            Temperature = result.Temperature
+            Temperature = result.Temperature,
+            ReasoningEffort = result.ReasoningEffort
         };
         Response.Headers.Vary = "X-YuMes-Agent-Dialog";
         Response.Headers.CacheControl = "no-store";
@@ -738,7 +739,7 @@ public sealed class AgentsController(
         }
 
         var result = await sender.Send(new SaveAgentDraftCommand(
-            id, versionId, form.Instructions, form.Model, form.Temperature!.Value, routeProjectId), token);
+            id, versionId, form.Instructions, form.Model, form.Temperature, routeProjectId, form.ReasoningEffort), token);
 
         return VersionResult(result.Status, id, "Draft saved.", routeProjectId);
     }

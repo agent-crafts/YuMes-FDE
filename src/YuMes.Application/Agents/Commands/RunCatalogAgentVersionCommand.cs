@@ -65,7 +65,8 @@ public sealed class RunCatalogAgentVersionHandler(
         var response = await runtime.RunAsync(new AgentRunRequest
         {
             Agent = new AgentDefinition(
-                agent.Name, PlaygroundInstructions.Compose(version.Instructions), version.Model, (float)version.Temperature),
+                agent.Name, PlaygroundInstructions.Compose(version.Instructions), version.Model,
+                (float?)version.Temperature, ModelReasoningMapping.ToRuntime(version.ReasoningEffort)),
             Input = command.Prompt,
             History = command.History
         }, token);
