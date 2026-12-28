@@ -15,7 +15,7 @@
             </div>
             @if (User.IsInRole("Owner"))
             {
-            <button class="btn primary studio-add-agent studio-icon-button" aria-label="Add project" title="Add project" type="button" data-project-dialog="project-create" aria-haspopup="dialog">@await Html.PartialAsync("_SidebarIcon", "plus")</button>
+                <button class="btn primary studio-add-agent studio-icon-button" aria-label="Add project" title="Add project" type="button" data-project-dialog="project-create" aria-haspopup="dialog">@await Html.PartialAsync("_SidebarIcon", "plus")</button>
             }
         </div>
     </div>
@@ -49,9 +49,15 @@
                     <li class="panel studio-agent-card project-card">
                         <div class="studio-person">
                             <span class="studio-icon">
-                            @if (!string.IsNullOrWhiteSpace(project.LogoUrl) && YuMes.Web.ViewModels.Projects.ProjectForm.IsSafeLogo(project.LogoUrl))
-                            { <img src="@project.LogoUrl" alt="" width="32" height="32" referrerpolicy="no-referrer" /> }
-                            else { @await Html.PartialAsync("_SidebarIcon", "overview") }
+                                @if (!string.IsNullOrWhiteSpace(project.LogoUrl) && YuMes.Web.ViewModels.Projects.ProjectForm.IsSafeLogo(project.LogoUrl))
+                                {
+                                    <img src="@project.LogoUrl" alt="" width="32" height="32" referrerpolicy="no-referrer" />
+                                }
+                                else
+                                {
+
+                                    @await Html.PartialAsync("_SidebarIcon", "overview")
+                                }
                             </span>
                             <div><h3><a asp-action="Profile" asp-route-id="@project.Id">@project.Name</a></h3><p title="@project.Description">@project.Description</p></div>
                         </div>
@@ -64,29 +70,28 @@
                                     <span class="studio-model-badge" style="overflow-wrap: anywhere">@(string.IsNullOrEmpty(summary.Models) ? "Models: None" : $"Models: {summary.Models}")</span>
                                 </div>
                             }
-                            <div class="studio-card-actions"><a class="btn studio-icon-button" asp-action="Profile" asp-route-id="@project.Id" aria-label="View project" title="View project">@await Html.PartialAsync("_SidebarIcon", "eye")</a></div>
                         </div>
                     </li>
                 }
             </ul>
         </section>
     }
-@if (User.IsInRole("Owner"))
-{
-<dialog class="studio-profile-dialog" id="project-create" aria-labelledby="project-create-title">
-    <form class="studio-form" asp-action="Create" method="post" data-agent-save>
-        <div class="studio-dialog-heading"><h2 id="project-create-title">Add project</h2></div>
-        @await Html.PartialAsync("_ProjectFields", ("project-create", "", (string?)null, (string?)null))
-        <div class="studio-footer">
-            <button type="button" class="btn" data-close-project-dialog>Cancel</button>
-            <button type="submit" class="btn primary">
-                    <partial name="_SaveButtonIndicator" />
-                    Add project
-                </button>
-        </div>
-    </form>
-</dialog>
-}
+    @if (User.IsInRole("Owner"))
+    {
+        <dialog class="studio-profile-dialog" id="project-create" aria-labelledby="project-create-title">
+            <form class="studio-form" asp-action="Create" method="post" data-agent-save>
+                <div class="studio-dialog-heading"><h2 id="project-create-title">Add project</h2></div>
+                @await Html.PartialAsync("_ProjectFields", ("project-create", "", (string?)null, (string?)null))
+                <div class="studio-footer">
+                    <button type="button" class="btn" data-close-project-dialog>Cancel</button>
+                    <button type="submit" class="btn primary">
+                        <partial name="_SaveButtonIndicator" />
+                        Add project
+                    </button>
+                </div>
+            </form>
+        </dialog>
+    }
 </section>
 @section Scripts {
     <script defer src="~/js/projects.js" asp-append-version="true"></script>
