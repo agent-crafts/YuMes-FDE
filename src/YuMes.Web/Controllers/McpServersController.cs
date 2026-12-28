@@ -427,7 +427,7 @@ public sealed class McpServersController(
         if (result == IntegrationManagementResult.Invalid) return BadRequest();
         if (result == IntegrationManagementResult.InUse)
         {
-            SetToolNotice(false, "This integration has tools assigned to agents and cannot be deleted. Disable it in the project instead.");
+            SetToolNotice(false, "Agents use this integration’s tools, so it cannot be deleted.");
             return RedirectToAction(nameof(Profile), new { id });
         }
         if (result != IntegrationManagementResult.Saved)

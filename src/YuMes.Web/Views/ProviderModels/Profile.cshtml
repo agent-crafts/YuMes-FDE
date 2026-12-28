@@ -74,9 +74,11 @@
                 <div class="mcp-management-grid">
                     <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="model-availability-heading">
                         <h2 id="model-availability-heading">Model availability</h2>
-                        <p>@(Model.Model.IsEnabled
+                        <p>
+                            @(Model.Model.IsEnabled
                             ? "Available for new agent draft saves."
-                            : "Unavailable for new agent draft saves. Existing versions retain their settings.")</p>
+                            : "Unavailable for new agent draft saves. Existing versions retain their settings.")
+                        </p>
                         <div class="mcp-management-actions">
                             <button type="button" class="btn @(Model.Model.IsEnabled ? "outline-danger" : "outline-primary")"
                                     data-model-availability-open aria-haspopup="dialog" aria-controls="model-availability-dialog">
@@ -87,10 +89,16 @@
 
                     <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="delete-model-heading">
                         <h2 id="delete-model-heading">Delete model</h2>
-                        <p>@(Model.IsReferenced ? "This model is used by agent versions and cannot be deleted. Disable it instead." : "Delete this model. Its record is retained.")</p>
+                        <p>
+                            @(Model.IsReferenced ? "Reassign agents before deleting this discipline." : "Delete this model.Its record is retained.")
+                        </p>
                         <div class="mcp-management-actions">
-                            <button type="button" class="btn studio-danger" data-model-delete-open
-                                    aria-haspopup="dialog" aria-controls="model-delete-dialog" disabled="@Model.IsReferenced">Delete model</button>
+                            <span title="@(Model.IsReferenced ? "Reassign agents before deleting this discipline." : null)">
+                                <button type="button" class="btn studio-danger" data-model-delete-open
+                                        aria-haspopup="dialog" aria-controls="model-delete-dialog" disabled="@Model.IsReferenced">
+                                    Delete model
+                                </button>
+                            </span>
                         </div>
                     </section>
                 </div>
@@ -110,7 +118,7 @@
                         <div class="panel studio-empty">
                             <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
                             <h2>No agents assigned</h2>
-                            <p>Agents appear here when their active version uses this model.</p>
+                            <p>Agents using this model in their active version.</p>
                         </div>
                     }
                     else
@@ -139,8 +147,10 @@
                                     <div class="studio-person">
                                         <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
                                         <div class="mcp-server-identity">
-                                            <h3><a asp-controller="Agents" asp-action="ProjectProfile"
-                                                   asp-route-id="@agent.AgentId" asp-route-projectId="@agent.ProjectId">@agent.AgentName</a></h3>
+                                            <h3>
+                                                <a asp-controller="Agents" asp-action="ProjectProfile"
+                                                   asp-route-id="@agent.AgentId" asp-route-projectId="@agent.ProjectId">@agent.AgentName</a>
+                                            </h3>
                                         </div>
                                     </div>
                                     <div class="studio-card-footer">
@@ -177,9 +187,11 @@
             <input type="hidden" name="isEnabled" value="@(Model.Model.IsEnabled ? "false" : "true")" />
             <partial name="_ModalHeading" model='new ModalModel("model-availability-title", $"{operation} model?", "check")' />
             <div class="@(Model.Model.IsEnabled ? "studio-delete-message" : "studio-enable-message")">
-                <p>@(Model.Model.IsEnabled
+                <p>
+                    @(Model.Model.IsEnabled
                     ? "This model will be unavailable for new agent draft saves. Existing versions and their runs remain available."
-                    : "This model will be available for new agent draft saves.")</p>
+                    : "This model will be available for new agent draft saves.")
+                </p>
                 <dl class="studio-metadata studio-confirmation-details">
                     <div><dt>Model</dt><dd>@Model.Model.DisplayName</dd></div>
                     <div><dt>Model ID</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", Model.Model.ModelId)</dd></div>

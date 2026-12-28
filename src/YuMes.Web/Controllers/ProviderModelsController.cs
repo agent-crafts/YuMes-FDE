@@ -158,7 +158,7 @@ public sealed class ProviderModelsController(ISender sender) : Controller
         TempData["ModelNotice"] = result switch
         {
             ProviderModelDeleteResult.InUse =>
-                "This model is used by agent versions and cannot be deleted. Disable it instead.",
+                "Reassign agents before deleting this discipline.",
             ProviderModelDeleteResult.ConfirmationMismatch => "The model identifier must match exactly.",
             _ => "The configuration changed. Reload and try again."
         };

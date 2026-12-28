@@ -124,7 +124,7 @@
         @if (canManageProjects && !User.IsInRole("Owner"))
         {
             <div class="pt-[12px]">
-                <div id="integration-studio-heading" class="navlabel">AGENT STUDIO</div>
+                <div id="integration-studio-heading" class="navlabel">Agent Studio</div>
                 <nav aria-labelledby="integration-studio-heading">
                     <a asp-controller="Agents" asp-action="Index" class="@navLink" aria-current="@(isAgents ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "agents")<span>Agents</span></a>
                     <a asp-controller="Tools" asp-action="Index" class="@navLink" aria-current="@(isTools ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "tools")<span>Tools</span></a>
@@ -135,7 +135,7 @@
         @if (User.IsInRole("Owner"))
         {
             <div class="pt-[12px]">
-                <div id="agent-studio-heading" class="navlabel">AGENT STUDIO</div>
+                    <div id="agent-studio-heading" class="navlabel">Agent Studio</div>
                 <nav aria-labelledby="agent-studio-heading">
                     <a asp-controller="Agents" asp-action="Index" class="@navLink" aria-current="@(isAgents ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "agents")<span>Agents</span></a>
                     <a asp-controller="ComingSoon" asp-action="Skills" class="@navLink" aria-current="@(isComingSoon && comingSoonAction == "Skills" ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "memory")<span>Skills</span></a>
@@ -174,7 +174,7 @@
                 }
                 else if (isAgentStudio)
                 {
-                    <span>AGENT STUDIO</span><em aria-hidden="true">/</em>
+                    <span>Agent Studio</span><em aria-hidden="true">/</em>
                 }
                 else
                 {
