@@ -1,6 +1,6 @@
 using Mediator;
 using YuMes.Application.Agents.Helpers;
-using YuMes.Application.ModelConfigurations;
+using YuMes.Application.ProviderModels;
 using YuMes.Domain.Enums;
 using YuMes.Application.ProjectAgents.Commands;
 using YuMes.Domain.Repositories;
@@ -21,7 +21,7 @@ public sealed record SaveAgentDraftResult(AgentSaveResult Status, bool InvalidMo
 public sealed class SaveAgentDraftHandler(
     ISender sender,
     AgentVersionScopeAccess scopeAccess,
-    IModelConfigurationRepository models)
+    IProviderModelRepository models)
     : ICommandHandler<SaveAgentDraftCommand, SaveAgentDraftResult>
 {
     public async ValueTask<SaveAgentDraftResult> Handle(SaveAgentDraftCommand command, CancellationToken token)
@@ -33,7 +33,7 @@ public sealed class SaveAgentDraftHandler(
             return new(AgentSaveResult.NotFound);
         }
 
-        if (!await ModelConfigurationAccess.SupportsAsync(
+        if (!await ProviderModelAccess.SupportsAsync(
                 models, command.Model, command.ReasoningEffort, command.Temperature, token))
         {
             return new(AgentSaveResult.InvalidTransition, InvalidModelSettings: true);

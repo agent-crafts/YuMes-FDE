@@ -1,12 +1,12 @@
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
 
-namespace YuMes.Application.ModelConfigurations;
+namespace YuMes.Application.ProviderModels;
 
-internal static class ModelConfigurationAccess
+internal static class ProviderModelAccess
 {
     internal static async Task<bool> SupportsAsync(
-        IModelConfigurationRepository models, string? modelId,
+        IProviderModelRepository models, string? modelId,
         ModelReasoningEffort? effort, decimal? temperature, CancellationToken token)
     {
         if (string.IsNullOrWhiteSpace(modelId))

@@ -1,6 +1,6 @@
-@model YuMes.Web.ViewModels.ModelConfigurations.ModelConfigurationForm
+@model YuMes.Web.ViewModels.ProviderModels.ProviderModelForm
 @using YuMes.Domain.Enums
-    <form class="studio-form model-configuration-form" asp-action="Save" method="post">
+    <form class="studio-form provider-model-form" asp-action="Save" method="post">
         <partial name="_ModalHeading" model='new ModalModel("model-dialog-title", Model.Id.HasValue ? "Edit model" : "Add model", Model.Id.HasValue ? "edit" : "plus")' />
         <p class="studio-help">Changes apply to future draft saves. Existing agent versions retain their settings.</p>
         <input asp-for="Id" type="hidden" />

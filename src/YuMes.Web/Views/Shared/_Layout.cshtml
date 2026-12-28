@@ -17,7 +17,7 @@
     var isProjects = projectAgent is not null || string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Projects", StringComparison.OrdinalIgnoreCase)
         || string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ProjectMcpServers", StringComparison.OrdinalIgnoreCase);
     var isUsers = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Users", StringComparison.OrdinalIgnoreCase);
-    var isModels = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ModelConfigurations", StringComparison.OrdinalIgnoreCase);
+    var isModels = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ProviderModels", StringComparison.OrdinalIgnoreCase);
     var isDisciplines = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Disciplines", StringComparison.OrdinalIgnoreCase);
     var isTeamDirectory = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "TeamDirectory", StringComparison.OrdinalIgnoreCase);
     const string navLink = "mb-[4px] flex flex-row flex-nowrap items-center whitespace-nowrap gap-[12px] rounded-[7px] font-medium hover:bg-[#23382b] aria-[current=page]:bg-[var(--lime)] aria-[current=page]:text-[#213629] motion-safe:transition-colors min-[721px]:gap-[9px]";
@@ -146,7 +146,7 @@
                 <div id="administration-heading" class="navlabel">ADMINISTRATION</div>
                 <nav aria-labelledby="administration-heading">
                     <a asp-controller="Users" asp-action="Index" class="@navLink" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "users")<span>Users</span></a>
-                    <a asp-controller="ModelConfigurations" asp-action="Index" class="@navLink" aria-current="@(isModels ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "server")<span>Models</span></a>
+                    <a asp-controller="ProviderModels" asp-action="Index" class="@navLink" aria-current="@(isModels ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "server")<span>Models</span></a>
                     <a asp-controller="Disciplines" asp-action="Index" class="@navLink" aria-current="@(isDisciplines ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "shapes")<span>Disciplines</span></a>
                 </nav>
             </div>
@@ -202,9 +202,9 @@
                 {
                     <a asp-controller="Disciplines" asp-action="Index" asp-route-id="">Disciplines</a><em aria-hidden="true">/</em>
                 }
-                @if (ViewData["ShowModelConfigurationsBreadcrumb"] is true)
+                @if (ViewData["ShowProviderModelsBreadcrumb"] is true)
                 {
-                    <a asp-controller="ModelConfigurations" asp-action="Index">Models</a><em aria-hidden="true">/</em>
+                    <a asp-controller="ProviderModels" asp-action="Index">Models</a><em aria-hidden="true">/</em>
                 }
                 @if (ViewData["ShowProjectsBreadcrumb"] is true && isOwner)
                 {

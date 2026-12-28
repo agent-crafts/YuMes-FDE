@@ -3,12 +3,12 @@ using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Tests.Entities;
 
-public sealed class ModelConfigurationTests
+public sealed class ProviderModelTests
 {
     [Fact]
     public void Supports_only_configured_efforts_and_temperature_modes()
     {
-        var model = ModelConfiguration.Create(ModelProvider.OpenAI, "gpt-5.2", "GPT 5.2",
+        var model = ProviderModel.Create(ModelProvider.OpenAI, "gpt-5.2", "GPT 5.2",
             [ModelReasoningEffort.None, ModelReasoningEffort.High],
             ModelTemperatureSupport.WhenReasoningNone, true);
 
@@ -24,7 +24,7 @@ public sealed class ModelConfigurationTests
     [Fact]
     public void Soft_delete_is_idempotent_and_prevents_updates()
     {
-        var model = ModelConfiguration.Create(
+        var model = ProviderModel.Create(
             ModelProvider.OpenAI, "model", "Model", [], ModelTemperatureSupport.Always, true);
 
         model.SoftDelete();
@@ -42,7 +42,7 @@ public sealed class ModelConfigurationTests
     [Fact]
     public void Temperature_with_none_requires_none_to_be_configured()
     {
-        Assert.Throws<ArgumentException>(() => ModelConfiguration.Create(
+        Assert.Throws<ArgumentException>(() => ProviderModel.Create(
             ModelProvider.OpenAI, "model", "Model", [ModelReasoningEffort.High],
             ModelTemperatureSupport.WhenReasoningNone, true));
     }

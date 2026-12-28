@@ -1,9 +1,9 @@
-@model YuMes.Application.ModelConfigurations.Queries.ModelConfigurationProfile
+@model YuMes.Application.ProviderModels.Queries.ProviderModelProfile
 @using YuMes.Domain.Enums
 @{
     ViewData["Title"] = Model.Model.DisplayName;
     ViewData["BrowserTitle"] = $"{Model.Model.DisplayName} · Model";
-    ViewData["ShowModelConfigurationsBreadcrumb"] = true;
+    ViewData["ShowProviderModelsBreadcrumb"] = true;
     var selected = ViewData["OpenModelForm"] is null
         && string.Equals(Context.Request.Query["tab"].ToString(), "agents", StringComparison.OrdinalIgnoreCase)
             ? "agents" : "overview";
@@ -87,7 +87,7 @@
 
                     <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="delete-model-heading">
                         <h2 id="delete-model-heading">Delete model</h2>
-                        <p>Delete this model configuration. Its record is retained. Models referenced by agent versions cannot be deleted.</p>
+                        <p>Delete this model. Its record is retained. Models referenced by agent versions cannot be deleted.</p>
                         <div class="mcp-management-actions">
                             <button type="button" class="btn studio-danger" data-model-delete-open
                                     aria-haspopup="dialog" aria-controls="model-delete-dialog">Delete model</button>
@@ -158,7 +158,7 @@
     </profile-layout>
 
     <shared-modal id="model-dialog" aria-labelledby="model-dialog-title">
-        @if (ViewData["OpenModelForm"] is YuMes.Web.ViewModels.ModelConfigurations.ModelConfigurationForm form)
+        @if (ViewData["OpenModelForm"] is YuMes.Web.ViewModels.ProviderModels.ProviderModelForm form)
         {
             <partial name="_ModelForm" model="form" />
         }
@@ -197,7 +197,7 @@
         <form class="studio-form" asp-action="Delete" asp-route-id="@Model.Model.Id" method="post" data-agent-save>
             <partial name="_ModalHeading" model='new ModalModel("model-delete-title", "Delete model?", "trash")' />
             @await Html.PartialAsync("_DeleteConfirmationDetails",
-                ("Deletes this configuration while retaining its record. Models used by agent versions cannot be deleted.", Model.Model.ModelId))
+                ("Deletes this model while retaining its record. Models used by agent versions cannot be deleted.", Model.Model.ModelId))
             @await Html.PartialAsync("_DeleteNameConfirmation",
                 ("model-confirmation-name", Model.Model.ModelId, "model identifier"))
             <modal-footer>
@@ -211,5 +211,5 @@
 @section Scripts {
     <script defer src="~/js/profile-tabs.js" asp-append-version="true"></script>
     <script defer src="~/js/delete-name-confirmation.js" asp-append-version="true"></script>
-    <script defer src="~/js/model-configurations.js" asp-append-version="true"></script>
+    <script defer src="~/js/provider-models.js" asp-append-version="true"></script>
 }

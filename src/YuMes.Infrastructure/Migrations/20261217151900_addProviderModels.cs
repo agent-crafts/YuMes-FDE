@@ -5,12 +5,12 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace YuMes.Infrastructure.Migrations;
 
-public partial class addModelConfigurations : Migration
+public partial class addProviderModels : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.CreateTable(
-            name: "model_configurations",
+            name: "provider_models",
             columns: table => new
             {
                 id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -28,16 +28,16 @@ public partial class addModelConfigurations : Migration
             },
             constraints: table =>
             {
-                table.PrimaryKey("pk_model_configurations", x => x.id);
-                table.CheckConstraint("ck_model_configurations_efforts", "supported_efforts BETWEEN 0 AND 31");
-                table.CheckConstraint("ck_model_configurations_none", "temperature_support <> 2 OR (supported_efforts & 1) = 1");
-                table.CheckConstraint("ck_model_configurations_provider", "provider IN (0)");
-                table.CheckConstraint("ck_model_configurations_temperature", "temperature_support IN (0,1,2)");
+                table.PrimaryKey("pk_provider_models", x => x.id);
+                table.CheckConstraint("ck_provider_models_efforts", "supported_efforts BETWEEN 0 AND 31");
+                table.CheckConstraint("ck_provider_models_none", "temperature_support <> 2 OR (supported_efforts & 1) = 1");
+                table.CheckConstraint("ck_provider_models_provider", "provider IN (0)");
+                table.CheckConstraint("ck_provider_models_temperature", "temperature_support IN (0,1,2)");
             });
 
         migrationBuilder.CreateIndex(
-            name: "ux_model_configurations_provider_model",
-            table: "model_configurations",
+            name: "ux_provider_models_provider_model",
+            table: "provider_models",
             columns: new[] { "provider", "model_id" },
             unique: true,
             filter: "is_active");
@@ -45,6 +45,6 @@ public partial class addModelConfigurations : Migration
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropTable(name: "model_configurations");
+        migrationBuilder.DropTable(name: "provider_models");
     }
 }

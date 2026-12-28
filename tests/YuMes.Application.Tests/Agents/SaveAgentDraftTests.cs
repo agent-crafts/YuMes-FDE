@@ -94,11 +94,11 @@ public sealed class SaveAgentDraftTests
                     _ => AgentSaveResult.Saved
                 });
             });
-            var model = ModelConfiguration.Create(ModelProvider.OpenAI, "model", "Model", [],
+            var model = ProviderModel.Create(ModelProvider.OpenAI, "model", "Model", [],
                 ModelTemperatureSupport.Always, true);
-            var models = TestProxy<IModelConfigurationRepository>.Create((method, args) =>
-                method.Name == nameof(IModelConfigurationRepository.FindAsync)
-                    ? Task.FromResult<ModelConfiguration?>(Equals(args![1], "model") ? model : null)
+            var models = TestProxy<IProviderModelRepository>.Create((method, args) =>
+                method.Name == nameof(IProviderModelRepository.FindAsync)
+                    ? Task.FromResult<ProviderModel?>(Equals(args![1], "model") ? model : null)
                     : throw new NotSupportedException(method.Name));
             Handler = new SaveAgentDraftHandler(
                 sender,

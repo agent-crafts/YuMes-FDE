@@ -1,26 +1,26 @@
-using YuMes.Application.ModelConfigurations.Queries;
+using YuMes.Application.ProviderModels.Queries;
 using YuMes.Application.Tests.Agents;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
 using YuMes.Domain.Services;
 
-namespace YuMes.Application.Tests.ModelConfigurations;
+namespace YuMes.Application.Tests.ProviderModels;
 
-public sealed class ListModelConfigurationsTests
+public sealed class ListProviderModelsTests
 {
     [Fact]
     public async Task Returns_agent_counts_for_each_model()
     {
-        var first = ModelConfiguration.Create(
+        var first = ProviderModel.Create(
             ModelProvider.OpenAI, "first", "First", [], ModelTemperatureSupport.Always, true);
-        var second = ModelConfiguration.Create(
+        var second = ProviderModel.Create(
             ModelProvider.OpenAI, "second", "Second", [], ModelTemperatureSupport.Always, false);
-        var models = TestProxy<IModelConfigurationRepository>.Create((method, _) => method.Name switch
+        var models = TestProxy<IProviderModelRepository>.Create((method, _) => method.Name switch
         {
-            nameof(IModelConfigurationRepository.ListModelsAsync) =>
-                Task.FromResult<IReadOnlyList<ModelConfiguration>>([first, second]),
-            nameof(IModelConfigurationRepository.CountAgentsUsingModelsAsync) =>
+            nameof(IProviderModelRepository.ListModelsAsync) =>
+                Task.FromResult<IReadOnlyList<ProviderModel>>([first, second]),
+            nameof(IProviderModelRepository.CountAgentsUsingModelsAsync) =>
                 Task.FromResult<IReadOnlyDictionary<string, int>>(new Dictionary<string, int> { ["first"] = 3 }),
             _ => throw new NotSupportedException(method.Name)
         });
@@ -29,9 +29,9 @@ public sealed class ListModelConfigurationsTests
             method.Name == nameof(IUserRepository.GetByIdAsync)
                 ? Task.FromResult<User?>(owner)
                 : throw new NotSupportedException(method.Name));
-        var handler = new ModelConfigurationQueryHandler(models, users, new TestApplicationContext(owner.Id));
+        var handler = new ProviderModelQueryHandler(models, users, new TestApplicationContext(owner.Id));
 
-        var result = await handler.Handle(new ListModelConfigurationsQuery(), default);
+        var result = await handler.Handle(new ListProviderModelsQuery(), default);
 
         Assert.NotNull(result);
         Assert.Equal(3, result.Single(model => model.Id == first.Id).AgentCount);

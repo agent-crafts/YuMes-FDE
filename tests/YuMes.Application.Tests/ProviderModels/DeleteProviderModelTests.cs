@@ -1,13 +1,13 @@
-using YuMes.Application.ModelConfigurations.Commands;
+using YuMes.Application.ProviderModels.Commands;
 using YuMes.Application.Tests.Agents;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
 using YuMes.Domain.Services;
 
-namespace YuMes.Application.Tests.ModelConfigurations;
+namespace YuMes.Application.Tests.ProviderModels;
 
-public sealed class DeleteModelConfigurationTests
+public sealed class DeleteProviderModelTests
 {
     [Fact]
     public async Task Deletes_unreferenced_model_after_exact_confirmation()
@@ -15,9 +15,9 @@ public sealed class DeleteModelConfigurationTests
         var fixture = new Fixture(isReferenced: false);
 
         var result = await fixture.Handler.Handle(
-            new DeleteModelConfigurationCommand(fixture.Model.Id, fixture.Model.ModelId), default);
+            new DeleteProviderModelCommand(fixture.Model.Id, fixture.Model.ModelId), default);
 
-        Assert.Equal(ModelConfigurationDeleteResult.Deleted, result);
+        Assert.Equal(ProviderModelDeleteResult.Deleted, result);
         Assert.False(fixture.Model.IsActive);
         Assert.True(fixture.ReferenceCheckPerformed);
     }
@@ -28,9 +28,9 @@ public sealed class DeleteModelConfigurationTests
         var fixture = new Fixture(isReferenced: true);
 
         var result = await fixture.Handler.Handle(
-            new DeleteModelConfigurationCommand(fixture.Model.Id, fixture.Model.ModelId), default);
+            new DeleteProviderModelCommand(fixture.Model.Id, fixture.Model.ModelId), default);
 
-        Assert.Equal(ModelConfigurationDeleteResult.InUse, result);
+        Assert.Equal(ProviderModelDeleteResult.InUse, result);
         Assert.True(fixture.Model.IsActive);
         Assert.True(fixture.ReferenceCheckPerformed);
     }
@@ -41,9 +41,9 @@ public sealed class DeleteModelConfigurationTests
         var fixture = new Fixture(isReferenced: false);
 
         var result = await fixture.Handler.Handle(
-            new DeleteModelConfigurationCommand(fixture.Model.Id, "different-model"), default);
+            new DeleteProviderModelCommand(fixture.Model.Id, "different-model"), default);
 
-        Assert.Equal(ModelConfigurationDeleteResult.ConfirmationMismatch, result);
+        Assert.Equal(ProviderModelDeleteResult.ConfirmationMismatch, result);
         Assert.True(fixture.Model.IsActive);
         Assert.False(fixture.ReferenceCheckPerformed);
     }
@@ -54,20 +54,20 @@ public sealed class DeleteModelConfigurationTests
         var fixture = new Fixture(isReferenced: false, isOwner: false);
 
         var result = await fixture.Handler.Handle(
-            new DeleteModelConfigurationCommand(fixture.Model.Id, fixture.Model.ModelId), default);
+            new DeleteProviderModelCommand(fixture.Model.Id, fixture.Model.ModelId), default);
 
-        Assert.Equal(ModelConfigurationDeleteResult.NotFound, result);
+        Assert.Equal(ProviderModelDeleteResult.NotFound, result);
         Assert.True(fixture.Model.IsActive);
         Assert.False(fixture.ReferenceCheckPerformed);
     }
 
     private sealed class Fixture
     {
-        public ModelConfiguration Model { get; } = ModelConfiguration.Create(
+        public ProviderModel Model { get; } = ProviderModel.Create(
             ModelProvider.OpenAI, "model-id", "Model name", [], ModelTemperatureSupport.Always, true);
 
         public bool ReferenceCheckPerformed { get; private set; }
-        public DeleteModelConfigurationHandler Handler { get; }
+        public DeleteProviderModelHandler Handler { get; }
 
         public Fixture(bool isReferenced, bool isOwner = true)
         {
@@ -78,16 +78,16 @@ public sealed class DeleteModelConfigurationTests
                 method.Name == nameof(IUserRepository.GetByIdAsync)
                     ? Task.FromResult<User?>(Equals(args![0], user.Id) ? user : null)
                     : throw new NotSupportedException(method.Name));
-            var models = TestProxy<IModelConfigurationRepository>.Create((method, args) => method.Name switch
+            var models = TestProxy<IProviderModelRepository>.Create((method, args) => method.Name switch
             {
-                nameof(IModelConfigurationRepository.GetByIdAsync) =>
-                    Task.FromResult<ModelConfiguration?>(Equals(args![0], Model.Id) ? Model : null),
-                nameof(IModelConfigurationRepository.IsReferencedAsync) =>
+                nameof(IProviderModelRepository.GetByIdAsync) =>
+                    Task.FromResult<ProviderModel?>(Equals(args![0], Model.Id) ? Model : null),
+                nameof(IProviderModelRepository.IsReferencedAsync) =>
                     ReferenceCheck(isReferenced),
                 _ => throw new NotSupportedException(method.Name)
             });
 
-            Handler = new DeleteModelConfigurationHandler(
+            Handler = new DeleteProviderModelHandler(
                 models, users, new TestApplicationContext(user.Id), new InlineUnitOfWork());
         }
 

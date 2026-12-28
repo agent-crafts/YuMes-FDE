@@ -12,8 +12,8 @@ using YuMes.Infrastructure.Persistence;
 namespace YuMes.Infrastructure.Migrations
 {
     [DbContext(typeof(YuMesDbContext))]
-    [Migration("20261217151900_addModelConfigurations")]
-    partial class addModelConfigurations
+    [Migration("20261217151900_addProviderModels")]
+    partial class addProviderModels
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -177,7 +177,7 @@ namespace YuMes.Infrastructure.Migrations
                     b.ToTable("mcp_tools", (string)null);
                 });
 
-            modelBuilder.Entity("YuMes.Domain.Entities.ModelConfiguration", b =>
+            modelBuilder.Entity("YuMes.Domain.Entities.ProviderModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -234,22 +234,22 @@ namespace YuMes.Infrastructure.Migrations
                         .HasColumnName("updated_by");
 
                     b.HasKey("Id")
-                        .HasName("pk_model_configurations");
+                        .HasName("pk_provider_models");
 
                     b.HasIndex("Provider", "ModelId")
                         .IsUnique()
-                        .HasDatabaseName("ux_model_configurations_provider_model")
+                        .HasDatabaseName("ux_provider_models_provider_model")
                         .HasFilter("is_active");
 
-                    b.ToTable("model_configurations", null, t =>
+                    b.ToTable("provider_models", null, t =>
                         {
-                            t.HasCheckConstraint("ck_model_configurations_efforts", "supported_efforts BETWEEN 0 AND 31");
+                            t.HasCheckConstraint("ck_provider_models_efforts", "supported_efforts BETWEEN 0 AND 31");
 
-                            t.HasCheckConstraint("ck_model_configurations_none", "temperature_support <> 2 OR (supported_efforts & 1) = 1");
+                            t.HasCheckConstraint("ck_provider_models_none", "temperature_support <> 2 OR (supported_efforts & 1) = 1");
 
-                            t.HasCheckConstraint("ck_model_configurations_provider", "provider IN (0)");
+                            t.HasCheckConstraint("ck_provider_models_provider", "provider IN (0)");
 
-                            t.HasCheckConstraint("ck_model_configurations_temperature", "temperature_support IN (0,1,2)");
+                            t.HasCheckConstraint("ck_provider_models_temperature", "temperature_support IN (0,1,2)");
                         });
                 });
 

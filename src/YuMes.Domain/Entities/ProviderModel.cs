@@ -3,11 +3,11 @@ using YuMes.Domain.Enums;
 namespace YuMes.Domain.Entities;
 
 /// <summary>A workspace-approved model available for new agent version configurations.</summary>
-public sealed class ModelConfiguration : Base
+public sealed class ProviderModel : Base
 {
     public const int NameLimit = 100;
 
-    private ModelConfiguration(ModelProvider provider, string modelId, string displayName,
+    private ProviderModel(ModelProvider provider, string modelId, string displayName,
         int supportedEfforts, ModelTemperatureSupport temperatureSupport, bool isEnabled)
     {
         Provider = provider;
@@ -26,7 +26,7 @@ public sealed class ModelConfiguration : Base
     public bool IsEnabled { get; private set; }
     public bool IsActive { get; private set; } = true;
 
-    public static ModelConfiguration Create(
+    public static ProviderModel Create(
         ModelProvider provider, string modelId, string displayName,
         IReadOnlyCollection<ModelReasoningEffort> efforts, ModelTemperatureSupport temperatureSupport, bool isEnabled)
     {
