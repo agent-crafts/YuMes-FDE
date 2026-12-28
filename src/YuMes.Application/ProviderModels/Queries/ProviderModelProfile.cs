@@ -5,5 +5,6 @@ namespace YuMes.Application.ProviderModels.Queries;
 public sealed record ProviderModelProfile(
     ProviderModelDetails Model,
     IReadOnlyList<ProviderModelAgentSummary> Agents,
-    IReadOnlyList<ProviderModelProjectAgentSummary> ProjectAgents);
+    IReadOnlyList<ProviderModelProjectAgentSummary> ProjectAgents,
+    bool IsReferenced);
 
