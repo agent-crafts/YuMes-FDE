@@ -230,12 +230,16 @@
                             @if (configured)
                             {
                                 <div data-mcp-configuration-summary>
-                                    <dl class="studio-metadata mcp-configuration-summary">
+                                    <div class="mcp-configuration-summary">
                                         @foreach (var field in fields)
                                         {
-                                            <div><dt>@field.Value</dt><dd>@values.GetValueOrDefault(field.Key)</dd></div>
+                                            <div class="studio-field">
+                                                <label for="project-configuration-display-@field.Key">@field.Value</label>
+                                                <input id="project-configuration-display-@field.Key" type="text"
+                                                       value="@values.GetValueOrDefault(field.Key)" readonly />
+                                            </div>
                                         }
-                                    </dl>
+                                    </div>
                                     <div class="studio-footer">
                                         <button class="btn primary" type="button" data-mcp-configuration-update
                                                 aria-controls="project-configuration-form">Update configuration</button>
