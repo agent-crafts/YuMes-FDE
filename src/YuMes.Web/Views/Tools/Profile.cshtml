@@ -8,6 +8,7 @@
     var assigned = agents.Where(a => tool.AssignedAgentIds.Contains(a.Id)).ToArray();
     var toolIcon = "tools";
     ViewData["Title"] = tool.DisplayName;
+    ViewData["BrowserTitle"] = $"{tool.DisplayName} · Tool";
     ViewData["ShowToolsBreadcrumb"] = true;
     var tabs = owner ? new[] { "Overview", "Manage Agents", "Manage Permissions", "Schema", "About" } : new[] { "Overview", "Manage Agents", "Schema", "About" };
     var selected = tabs.FirstOrDefault(tab => string.Equals(tab.Replace(' ', '-'), Context.Request.Query["tab"].ToString(), StringComparison.OrdinalIgnoreCase)) ?? "Overview";

@@ -1,6 +1,7 @@
 @model YuMes.Domain.Entities.McpServer
 @{
     ViewData["Title"] = Model.Name;
+    ViewData["BrowserTitle"] = $"{Model.Name} · Integration";
     ViewData["ShowIntegrationsBreadcrumb"] = true;
     var statusAction = "Delete";
     var projectItem = ViewData["SelectedProjectIntegration"] as YuMes.Domain.Repositories.ProjectMcpServerItem;

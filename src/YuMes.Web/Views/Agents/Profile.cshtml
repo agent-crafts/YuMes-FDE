@@ -9,6 +9,7 @@
 @using YuMes.Web.ViewModels.Teams
 @{
     ViewData["Title"] = "Agent profile";
+    ViewData["BrowserTitle"] = $"{Model.Name} · Agent";
     ViewData["ShowAgentsBreadcrumb"] = !Model.ProjectId.HasValue;
     if (Model.ProjectId.HasValue)
     {
