@@ -16,4 +16,10 @@
             <option value="ApiKey" selected="@(Model.AuthenticationType == McpAuthenticationType.ApiKey)">API key</option>
         </select>
     </div>
+    <div class="studio-field">
+        <label for="@(Model.IdPrefix)-configuration-fields">Project configuration fields</label>
+        <textarea id="@(Model.IdPrefix)-configuration-fields" name="configurationFields" maxlength="8000"
+                  rows="4" aria-describedby="@(Model.IdPrefix)-configuration-help">@Model.ConfigurationFields</textarea>
+        <small id="@(Model.IdPrefix)-configuration-help">Required non-secret fields as a JSON object of keys and labels, for example {"repository":"Repository"}. Use {} for no fields.</small>
+    </div>
 </div>

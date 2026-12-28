@@ -1,4 +1,5 @@
 using YuMes.Domain.Catalogs;
+using YuMes.Domain.Services;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Entities;
@@ -30,6 +31,7 @@ public sealed class McpServer : Base
     public string Icon { get; private set; } = McpServerIcons.Default;
 
     public McpAuthenticationType AuthenticationType { get; private set; }
+    public string ConfigurationFields { get; private set; } = "{}";
     public static McpServer Create(string name, string endpoint,
         McpAuthenticationType authenticationType = McpAuthenticationType.None,
         string icon = McpServerIcons.Default)
@@ -48,6 +50,23 @@ public sealed class McpServer : Base
         Endpoint = validatedEndpoint;
         AuthenticationType = authenticationType;
         Icon = icon;
+        MarkUpdated();
+    }
+
+    public void SetConfigurationFields(string fields)
+    {
+        if (!McpConfigurationFields.TryParse(fields, out var parsed))
+        {
+            throw new ArgumentException("Invalid configuration fields.", nameof(fields));
+        }
+
+        var normalized = System.Text.Json.JsonSerializer.Serialize(parsed);
+        if (ConfigurationFields == normalized)
+        {
+            return;
+        }
+
+        ConfigurationFields = normalized;
         MarkUpdated();
     }
 

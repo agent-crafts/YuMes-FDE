@@ -16,6 +16,8 @@ internal sealed class McpServerConfiguration : BaseEntityConfiguration<McpServer
         builder.Property(server => server.Endpoint).HasColumnName("endpoint").HasMaxLength(McpServer.EndpointLimit).IsRequired();
         builder.Property(server => server.Icon).HasColumnName("icon").HasMaxLength(McpServerIcons.MaxLength).HasDefaultValue(McpServerIcons.Default).IsRequired();
         builder.Property(server => server.AuthenticationType).HasColumnName("authentication_type").IsRequired();
+        builder.Property(server => server.ConfigurationFields).HasColumnName("configuration_fields")
+            .HasColumnType("text").HasDefaultValue("{}").IsRequired();
         builder.Property(server => server.IsActive).HasColumnName("is_active").IsRequired();
         builder.HasQueryFilter(server => server.IsActive);
     }

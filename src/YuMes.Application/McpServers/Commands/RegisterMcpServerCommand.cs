@@ -9,7 +9,8 @@ using YuMes.Domain.Repositories;
 namespace YuMes.Application.McpServers.Commands;
 
 public sealed record RegisterMcpServerCommand(
-    string Name, string Endpoint, McpAuthenticationType AuthenticationType, string Icon) : ICommand<Guid?>;
+    string Name, string Endpoint, McpAuthenticationType AuthenticationType, string Icon,
+    string ConfigurationFields = "{}") : ICommand<Guid?>;
 
 public sealed class RegisterMcpServerHandler(IMcpServerRepository servers, IUnitOfWork unitOfWork)
     : ICommandHandler<RegisterMcpServerCommand, Guid?>
@@ -27,6 +28,7 @@ public sealed class RegisterMcpServerHandler(IMcpServerRepository servers, IUnit
             // Validate connection options without opening a connection or resolving DNS.
             var connection = new McpConnectionOptions(endpoint);
             server = McpServer.Create(command.Name, connection.Endpoint.AbsoluteUri, command.AuthenticationType, command.Icon);
+            server.SetConfigurationFields(command.ConfigurationFields);
         }
         catch (ArgumentException)
         {

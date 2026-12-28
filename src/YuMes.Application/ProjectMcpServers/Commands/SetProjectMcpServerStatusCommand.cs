@@ -2,6 +2,7 @@ using Mediator;
 using YuMes.Application.McpServers.Commands;
 using YuMes.Application.Projects.Helpers;
 using YuMes.Domain.Extensions;
+using YuMes.Domain.Services;
 using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.ProjectMcpServers.Commands;
@@ -9,7 +10,7 @@ namespace YuMes.Application.ProjectMcpServers.Commands;
 public sealed record SetProjectMcpServerStatusCommand(Guid ProjectId, Guid ServerId, bool Enabled,
     string? ConfirmationName, bool IsValid) : ICommand<IntegrationManagementResult>;
 
-public sealed class SetProjectMcpServerStatusHandler(ProjectManagementAccess access, IProjectMcpServerRepository integrations, IUnitOfWork work)
+public sealed class SetProjectMcpServerStatusHandler(ProjectManagementAccess access, IProjectMcpServerRepository integrations, IMcpServerRepository servers, IUnitOfWork work)
     : ICommandHandler<SetProjectMcpServerStatusCommand, IntegrationManagementResult>
 {
     public async ValueTask<IntegrationManagementResult> Handle(SetProjectMcpServerStatusCommand command, CancellationToken token)
@@ -24,6 +25,12 @@ public sealed class SetProjectMcpServerStatusHandler(ProjectManagementAccess acc
                 if (!string.Equals(item.Name, command.ConfirmationName, StringComparison.Ordinal))
                     return IntegrationManagementResult.Invalid;
                 if (!command.IsValid) return IntegrationManagementResult.Failed;
+                if (command.Enabled)
+                {
+                    var server = await servers.GetByIdAsync(command.ServerId, ct);
+                    if (server is null || !McpConfigurationFields.ValidValues(server.ConfigurationFields, item.Settings))
+                        return IntegrationManagementResult.Invalid;
+                }
                 return await integrations.SetAsync(command.ProjectId, command.ServerId, command.Enabled, item.Settings, ct)
                     ? IntegrationManagementResult.Saved : IntegrationManagementResult.Failed;
             }, IntegrationManagementResult.Saved, _ => IntegrationManagementResult.Failed, token);

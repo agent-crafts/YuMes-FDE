@@ -46,16 +46,17 @@ public sealed class McpServersController(
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
     [HttpPost("register"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(string name, string endpoint,
-        McpAuthenticationType authenticationType, string icon, CancellationToken token)
+        McpAuthenticationType authenticationType, string icon, CancellationToken token, string? configurationFields = null)
     {
         ViewData["Name"] = name;
         ViewData["Endpoint"] = endpoint;
         ViewData["AuthenticationType"] = authenticationType;
         ViewData["Icon"] = icon;
+        ViewData["ConfigurationFields"] = configurationFields;
 
         if (ModelState.IsValid)
         {
-            var id = await sender.Send(new RegisterMcpServerCommand(name, endpoint, authenticationType, icon), token);
+            var id = await sender.Send(new RegisterMcpServerCommand(name, endpoint, authenticationType, icon, configurationFields ?? "{}"), token);
             if (id is { } serverId)
             {
                 SetToolNotice(true, "Integration added.");
@@ -170,10 +171,10 @@ public sealed class McpServersController(
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
     [HttpPost("{id:guid}/edit"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(Guid id, string name, string endpoint,
-        McpAuthenticationType authenticationType, string icon, CancellationToken token)
+        McpAuthenticationType authenticationType, string icon, CancellationToken token, string? configurationFields = null)
     {
         var result = ModelState.IsValid
-            ? await sender.Send(new UpdateMcpServerCommand(id, name, endpoint, authenticationType, icon), token)
+            ? await sender.Send(new UpdateMcpServerCommand(id, name, endpoint, authenticationType, icon, configurationFields), token)
             : UpdateMcpServerResult.InvalidSettings;
 
         if (result == UpdateMcpServerResult.Success)
@@ -186,13 +187,13 @@ public sealed class McpServersController(
         if (profile is null)
             return NotFound();
 
-        ViewData["EditFields"] = new McpIntegrationFieldsModel("edit-mcp", name, endpoint, authenticationType, icon);
+        ViewData["EditFields"] = new McpIntegrationFieldsModel("edit-mcp", name, endpoint, authenticationType, icon, configurationFields ?? "{}");
         ViewData["EditError"] = result switch
         {
             UpdateMcpServerResult.EndpointInUse => "Remove imported tools before changing the endpoint.",
             UpdateMcpServerResult.DuplicateEndpoint => "This endpoint is already registered.",
             UpdateMcpServerResult.PersistenceConflict => "Integration changed concurrently. Review the settings and try again.",
-            _ => "Check the name, HTTPS endpoint on port 443, authentication type and brand icon."
+            _ => "Check the name, endpoint, authentication, icon and configuration fields."
         };
         ApplyProfile(profile);
         return View(nameof(Profile), profile.Server);
