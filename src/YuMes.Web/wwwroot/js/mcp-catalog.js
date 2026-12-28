@@ -139,7 +139,11 @@
         button.addEventListener('click', () => dialog?.showModal());
         dialog?.querySelector('[data-mcp-dialog-close]')?.addEventListener('click', () => dialog.close());
     });
+    const initializeCredentialDialogs = root => root.querySelectorAll('[data-mcp-credential-discovery]').forEach(dialog => {
+        dialog.addEventListener('close', () => dialog.querySelector('form')?.reset());
+    });
     initializeDialogs(document);
+    initializeCredentialDialogs(document);
     initializeDiscovery();
     const editDialog = document.querySelector('#mcp-edit-dialog[data-mcp-edit-error="true"]');
     editDialog?.showModal();
@@ -255,6 +259,7 @@
                     oldPanel.querySelector('dialog[open]')?.close();
                     oldPanel.replaceWith(panel);
                     initializeDialogs(panel);
+                    initializeCredentialDialogs(panel);
                     initializeForms(panel);
                     document.dispatchEvent(new CustomEvent('mcp-tools-updated', { detail: panel }));
                     initializeDiscovery();

@@ -11,6 +11,7 @@ public sealed record PendingMcpConnection(
     string? BearerToken,
     DateTimeOffset? ExpiresAtUtc)
 {
+    public Guid? ServerId { get; init; }
     public string? Username { get; init; }
     public string? Password { get; init; }
     public string? ApiKeyHeader { get; init; }

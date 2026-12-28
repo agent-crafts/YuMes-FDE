@@ -3,8 +3,6 @@ using YuMes.Domain.Services;
 using YuMes.Application.Tools.Mcp.Helpers;
 using Mediator;
 using YuMes.Application.Tools.Mcp.Queries;
-using YuMes.Domain.Entities;
-using YuMes.Domain.Extensions;
 using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.Tools.Mcp.Commands;
@@ -30,43 +28,15 @@ public sealed class AddMcpServerToolsHandler(
         if (server is null)
             return false;
 
-        var endpoint = server.Endpoint;
+        if (!server.IsActive)
+        {
+            return false;
+        }
+
+        var connection = new McpServerConnectionSettings(server.Endpoint, server.AuthenticationType);
         var discovered = await sender.Send(new DiscoverMcpServerToolsQuery(server, command.ProjectId), token);
 
-        return await unitOfWork.ExecuteAsync(async ct =>
-        {
-            // Re-read inside the serializable transaction so discovery from an old
-            // endpoint cannot be imported after an integration edit.
-            if (!string.Equals(await servers.GetEndpointAsync(command.ServerId, ct), endpoint, StringComparison.Ordinal))
-                return false;
-
-            var existing = await remoteTools.ListByServerIdAsync(command.ServerId, ct);
-            var entries = new List<(Tool Tool, McpTool Remote, McpTool? Previous)>();
-
-            foreach (var name in command.Selected)
-            {
-                var descriptor = discovered.SingleOrDefault(candidate => candidate.Name == name);
-                if (descriptor is null || !McpToolImport.IsValidName(name))
-                    return false;
-
-                var previous = existing.SingleOrDefault(candidate => candidate.RemoteName == name);
-                if (previous is not null && await tools.GetByIdAsync(previous.ToolId, ct) is not null)
-                    return false;
-
-                var (tool, remote) = McpToolImport.CreateEntry(server, descriptor);
-                entries.Add((tool, remote, previous));
-            }
-
-            foreach (var (tool, remote, previous) in entries)
-            {
-                if (previous is not null)
-                    remoteTools.Remove(previous);
-
-                tools.Add(tool);
-                remoteTools.Add(remote);
-            }
-
-            return true;
-        }, true, _ => false, token);
+        return await McpToolImport.SaveAsync(
+            server, connection, command.Selected, discovered, servers, remoteTools, tools, unitOfWork, token);
     }
 }

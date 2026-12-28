@@ -7,6 +7,12 @@ namespace YuMes.Infrastructure.Repositories;
 
 internal sealed class McpServerRepository(YuMesDbContext context) : GenericRepository<McpServer>(context), IMcpServerRepository
 {
+    public Task<McpServerConnectionSettings?> GetConnectionSettingsAsync(Guid id, CancellationToken token) =>
+        context.Set<McpServer>()
+            .Where(server => server.Id == id && server.IsActive)
+            .Select(server => new McpServerConnectionSettings(server.Endpoint, server.AuthenticationType))
+            .SingleOrDefaultAsync(token);
+
     public Task<string?> GetEndpointAsync(Guid id, CancellationToken token) =>
         context.Set<McpServer>()
             .Where(server => server.Id == id)
