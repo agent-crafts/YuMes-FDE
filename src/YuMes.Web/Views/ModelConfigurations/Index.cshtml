@@ -34,7 +34,7 @@
                     <h2>@item.DisplayName</h2>
                     <p>@item.Provider · <code>@item.ModelId</code></p>
                     <div class="studio-card-footer">
-                        <span class="studio-pill" data-status="@(model.IsEnabled ? "Active" : "Archived")">@(model.IsEnabled ? "Enabled" : "Disabled")</span>
+                        <span class="studio-pill" data-status="@(item.IsEnabled ? "Active" : "Archived")">@(item.IsEnabled ? "Enabled" : "Disabled")</span>
                         <a class="btn" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
                     </div>
                 </li>
