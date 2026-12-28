@@ -29,6 +29,7 @@ public sealed class GetProviderModelProfileHandler(
 
         var agents = await models.ListAgentsUsingModelAsync(model.ModelId, token);
         var projectAgents = await models.ListProjectAgentsUsingModelAsync(model.ModelId, token);
-        return new ProviderModelProfile(ProviderModelDetails.From(model), agents, projectAgents);
+        var isReferenced = await models.IsReferencedAsync(model.ModelId, token);
+        return new ProviderModelProfile(ProviderModelDetails.From(model), agents, projectAgents, isReferenced);
     }
 }

@@ -21,6 +21,7 @@ public sealed class GetProviderModelProfileTests
         {
             nameof(IProviderModelRepository.GetByIdAsync) =>
                 Task.FromResult<ProviderModel?>(Equals(args![0], model.Id) ? model : null),
+            nameof(IProviderModelRepository.IsReferencedAsync) => Task.FromResult(true),
             nameof(IProviderModelRepository.ListAgentsUsingModelAsync) =>
                 Task.FromResult<IReadOnlyList<ProviderModelAgentSummary>>([workspaceAgent]),
             nameof(IProviderModelRepository.ListProjectAgentsUsingModelAsync) =>
@@ -38,6 +39,7 @@ public sealed class GetProviderModelProfileTests
 
         Assert.NotNull(profile);
         Assert.Equal(model.Id, profile.Model.Id);
+        Assert.True(profile.IsReferenced);
         Assert.Equal([workspaceAgent], profile.Agents);
         Assert.Equal([projectAgent], profile.ProjectAgents);
     }

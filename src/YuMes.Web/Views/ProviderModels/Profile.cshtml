@@ -87,10 +87,10 @@
 
                     <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="delete-model-heading">
                         <h2 id="delete-model-heading">Delete model</h2>
-                        <p>Delete this model. Its record is retained. Models referenced by agent versions cannot be deleted.</p>
+                        <p>@(Model.IsReferenced ? "This model is used by agent versions and cannot be deleted. Disable it instead." : "Delete this model. Its record is retained.")</p>
                         <div class="mcp-management-actions">
                             <button type="button" class="btn studio-danger" data-model-delete-open
-                                    aria-haspopup="dialog" aria-controls="model-delete-dialog">Delete model</button>
+                                    aria-haspopup="dialog" aria-controls="model-delete-dialog" disabled="@Model.IsReferenced">Delete model</button>
                         </div>
                     </section>
                 </div>
