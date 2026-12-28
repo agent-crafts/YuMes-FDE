@@ -174,7 +174,7 @@
             var operation = Model.Model.IsEnabled ? "Disable" : "Enable";
         }
         <form class="studio-form" asp-action="SetAvailability" asp-route-id="@Model.Model.Id" method="post">
-            <input type="hidden" name="isEnabled" value="@(!Model.Model.IsEnabled)" />
+            <input type="hidden" name="isEnabled" value="@(Model.Model.IsEnabled ? "false" : "true")" />
             <partial name="_ModalHeading" model='new ModalModel("model-availability-title", $"{operation} model?", "check")' />
             <div class="@(Model.Model.IsEnabled ? "studio-delete-message" : "studio-enable-message")">
                 <p>@(Model.Model.IsEnabled
