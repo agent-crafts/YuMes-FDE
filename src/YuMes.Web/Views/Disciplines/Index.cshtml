@@ -40,11 +40,11 @@
                     <li class="panel studio-agent-card">
                         <div class="studio-person">
                             <span class="studio-icon">@await Html.PartialAsync("_SidebarIcon", "shapes")</span>
-                            <div>
+                            <div class="discipline-card-copy">
                                 <h3><a asp-action="Profile" asp-route-id="@discipline.Id">@discipline.Name</a></h3>
                                 @if (!string.IsNullOrWhiteSpace(discipline.Description))
                                 {
-                                    <p style="overflow-wrap: anywhere;">@discipline.Description</p>
+                                    <p title="@discipline.Description">@discipline.Description</p>
                                 }
                             </div>
                         </div>

@@ -68,6 +68,8 @@
 }
 .studio-agent-card[hidden] { display: none; }
 .studio-person { min-width: 0; }
+.discipline-card-copy { flex: 1; min-width: 0; }
+.discipline-card-copy p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .studio-card-footer { grid-column: 1 / -1; align-self: end; display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
 .studio-model-badge { max-width: 100%; min-width: 0; padding: 4px 9px; border: 1px solid var(--line); border-radius: 8px; background: #f6f8f4; color: var(--muted); font-size: 12px; }
 .studio-card-actions { margin-inline-start: auto; justify-content: flex-end; }
