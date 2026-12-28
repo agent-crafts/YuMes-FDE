@@ -14,7 +14,8 @@ public interface IDisciplineRepository : IGenericRepository<Discipline>
 
 public enum DisciplineSaveResult { Saved, NotFound, HasMembers, Conflict, ConfirmationMismatch }
 
-public sealed record DisciplineProfile(Guid Id, string Name, string? Description, IReadOnlyList<DisciplineAgentSummary> Agents);
+public sealed record DisciplineProfile(Guid Id, string Name, string? Description,
+    IReadOnlyList<DisciplineAgentSummary> Agents, bool HasTeamMembers = false);
 
 /// <summary>Workspace catalog membership, independent of project availability.</summary>
 public sealed record DisciplineAgentSummary(Guid Id, string Name, int? ActiveVersionNumber, string? ActiveModel);
