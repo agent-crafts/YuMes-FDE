@@ -1,0 +1,9 @@
+@model string
+<span class="studio-copy-value">
+    <span>@Model</span>
+    <button type="button" class="btn studio-icon-button studio-copy-button" data-copy-value="@Model"
+            aria-label="Copy name" title="Copy name">
+        @await Html.PartialAsync("_SidebarIcon", "copy")
+    </button>
+    <span class="studio-copy-feedback" role="status"></span>
+</span>
