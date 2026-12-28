@@ -157,27 +157,41 @@
             {
                 var assignedAgents = ViewData["IntegrationAssignedAgents"] as IReadOnlyList<YuMes.Application.McpServers.Queries.IntegrationAssignedAgent> ?? [];
                 <div class="studio-profile-stack" data-mcp-profile-panel="agents" hidden="@(selected != "Agents")">
-                    <section class="panel studio-profile-panel" aria-labelledby="integration-agents-heading">
-                        <h2 id="integration-agents-heading">Assigned agents</h2>
-                        <p class="studio-profile-description">@(projectId.HasValue
-                            ? "Agents in this project with tools assigned from this integration."
-                            : "Catalog agents assigned to tools from this integration.")</p>
+                    <section class="panel studio-profile-panel studio-roster" aria-labelledby="integration-agents-heading">
+                        <div class="studio-profile-panel-heading">
+                            <div class="studio-profile-heading-copy">
+                                <h2 id="integration-agents-heading">Agents</h2>
+                                <p class="studio-profile-description">@(projectId.HasValue
+                                    ? "Assigned agents registered in this project."
+                                    : "Agents assigned to this integration’s tools.")</p>
+                            </div>
+                        </div>
                         @if (assignedAgents.Count == 0)
                         {
-                            <p>No agents are assigned to this integration’s tools.</p>
+                            <div class="panel studio-empty">
+                                <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
+                                <h2>No agents assigned</h2>
+                                <p>No agents are assigned to this integration’s tools.</p>
+                            </div>
                         }
                         else
                         {
-                            <ul class="studio-card-grid" role="list">
+                            <ul class="studio-card-grid" role="list" aria-label="Assigned agents list">
                                 @foreach (var agent in assignedAgents)
                                 {
-                                    <li class="panel studio-agent-card">
+                                    <li class="panel studio-agent-card mcp-server-card">
                                         <div class="studio-person">
-                                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "users")</span>
-                                            <div><h3>@agent.Name</h3></div>
+                                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
+                                            <div class="mcp-server-identity">
+                                                <h3><a asp-controller="Agents" asp-action="@(projectId is null ? "Profile" : "ProjectProfile")" asp-route-id="@agent.Id" asp-route-projectId="@projectId">@agent.Name</a></h3>
+                                                <p class="studio-card-role">@agent.DisciplineName</p>
+                                            </div>
                                         </div>
                                         <div class="studio-card-footer">
-                                            <span class="studio-model-badge">Tools: @agent.ToolCount</span>
+                                            <div class="mcp-card-badges">
+                                                <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
+                                                <span class="studio-model-badge">@(agent.ActiveVersionNumber is int version ? $"Version: {version}" : "Version: None")</span>
+                                            </div>
                                         </div>
                                     </li>
                                 }

@@ -13,7 +13,8 @@ namespace YuMes.Application.McpServers.Queries;
 public sealed record GetIntegrationProfileQuery(Guid ServerId, Guid? ProjectId, bool IsOwner)
     : IQuery<IntegrationProfile?>;
 
-public sealed record IntegrationAssignedAgent(Guid Id, string Name, int ToolCount);
+public sealed record IntegrationAssignedAgent(
+    Guid Id, string Name, string DisciplineName, int? ActiveVersionNumber, string? ActiveModel);
 
 public sealed record IntegrationProfile(McpServer Server, Project? Project, ProjectMcpServerItem? Integration,
     IReadOnlyList<McpTool>? RemoteTools, IReadOnlyList<Tool>? ToolDetails,
@@ -58,9 +59,11 @@ public sealed class GetIntegrationProfileHandler(
             .ToDictionary(agent => agent.Id);
         if (projectId is null)
         {
-            return permissions.Where(permission => catalogAgents.ContainsKey(permission.AgentId))
-                .GroupBy(permission => permission.AgentId)
-                .Select(group => new IntegrationAssignedAgent(group.Key, catalogAgents[group.Key].Name, group.Count()))
+            var assignedIds = permissions.Select(permission => permission.AgentId).ToHashSet();
+            return (await agents.ListAsync(token))
+                .Where(agent => assignedIds.Contains(agent.Id) && catalogAgents.ContainsKey(agent.Id))
+                .Select(agent => new IntegrationAssignedAgent(
+                    agent.Id, agent.Name, agent.DisciplineName, agent.ActiveVersionNumber, agent.ActiveModel))
                 .OrderBy(agent => agent.Name, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
         }
@@ -69,11 +72,16 @@ public sealed class GetIntegrationProfileHandler(
         var toolAssignments = await projectTools.ListTrackedForAgentsAsync(assignments.Select(a => a.Id).ToArray(), token);
         var allowed = permissions.Select(permission => (permission.AgentId, permission.ToolId)).ToHashSet();
         var assignmentsById = assignments.Where(a => catalogAgents.ContainsKey(a.AgentId)).ToDictionary(a => a.Id);
-        return toolAssignments
+        var assignedAgentIds = toolAssignments
             .Where(tool => assignmentsById.ContainsKey(tool.ProjectAgentId) &&
                 allowed.Contains((assignmentsById[tool.ProjectAgentId].AgentId, tool.ToolId)))
-            .GroupBy(tool => assignmentsById[tool.ProjectAgentId].AgentId)
-            .Select(group => new IntegrationAssignedAgent(group.Key, catalogAgents[group.Key].Name, group.Count()))
+            .Select(tool => assignmentsById[tool.ProjectAgentId].AgentId)
+            .ToHashSet();
+
+        return (await agents.ListForProjectAsync(projectId.Value, token))
+            .Where(agent => assignedAgentIds.Contains(agent.Id))
+            .Select(agent => new IntegrationAssignedAgent(
+                agent.Id, agent.Name, agent.DisciplineName, agent.ActiveVersionNumber, agent.ActiveModel))
             .OrderBy(agent => agent.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
