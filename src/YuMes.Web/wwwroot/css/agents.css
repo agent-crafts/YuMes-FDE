@@ -974,3 +974,34 @@ dialog:not(.studio-playground) .studio-fieldset legend { font-size: 13px; margin
     .studio-instruction-section > summary { align-items: flex-start; }
     .studio-instruction-section-status { padding-block-start: 2px; }
 }
+
+/* Keep the MCP tool selection heading and actions visible while the content scrolls. */
+#mcp-discovered-tools {
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
+}
+
+#mcp-discovered-tools > .studio-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: calc(100dvh - 26px);
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+#mcp-discovered-tools :is(.studio-dialog-heading, .studio-footer) {
+    flex: 0 0 auto;
+}
+
+#mcp-discovered-tools .mcp-discovery-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+#mcp-discovered-tools .tool-discovery-list {
+    min-height: 0;
+    overflow: visible;
+}

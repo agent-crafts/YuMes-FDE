@@ -88,39 +88,41 @@
                             <input type="hidden" name="pendingConnection" value="@(ViewData["PendingCatalogConnection"])" />
                         }
                         <partial name="_ModalHeading" model='new ModalModel("mcp-discovered-title", "Add MCP tools", "check")' />
-                        <div class="tool-connected-summary">
-                            <strong>@Model.Name</strong>
-                            <span class="tool-connected-status">Connected</span>
-                            <span class="tool-connected-endpoint">@Model.Endpoint</span>
-                        </div>
-                        <div class="tool-discovery-header">
-                            <h3 class="tool-discovery-heading">Discovered tools (@discovered.Count)</h3>
-                            <input type="search" class="tool-discovery-filter" data-discovery-filter aria-label="Filter tools by name" placeholder="Filter tools…" autocomplete="off" />
-                            <label class="tool-discovery-select-all"><input type="checkbox" data-discovery-all /> Select all</label>
-                        </div>
-                        <div class="tool-discovery-list" role="group" aria-label="Discovered tools">
-                            @foreach (var item in discovered)
-                            {
-                                var imported = tools.Any(t => t.RemoteName == item.Name);
-                                <div class="tool-permission-option tool-discovery-option">
-                                    <div class="tool-discovery-details">
-                                        <strong>@(System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(item.Name.Replace('_', ' ')))</strong>
-                                        <partial name="~/Views/McpServers/Forms/_DiscoveredToolSchema.cshtml" model="item" />
-                                        <span class="tool-discovery-description">@item.Description</span>
-                                        @if (imported) { <span class="tool-discovery-name">Already imported</span> }
+                        <div class="mcp-discovery-content">
+                            <div class="tool-connected-summary">
+                                <strong>@Model.Name</strong>
+                                <span class="tool-connected-status">Connected</span>
+                                <span class="tool-connected-endpoint">@Model.Endpoint</span>
+                            </div>
+                            <div class="tool-discovery-header">
+                                <h3 class="tool-discovery-heading">Discovered tools (@discovered.Count)</h3>
+                                <input type="search" class="tool-discovery-filter" data-discovery-filter aria-label="Filter tools by name" placeholder="Filter tools…" autocomplete="off" />
+                                <label class="tool-discovery-select-all"><input type="checkbox" data-discovery-all /> Select all</label>
+                            </div>
+                            <div class="tool-discovery-list" role="group" aria-label="Discovered tools">
+                                @foreach (var item in discovered)
+                                {
+                                    var imported = tools.Any(t => t.RemoteName == item.Name);
+                                    <div class="tool-permission-option tool-discovery-option">
+                                        <div class="tool-discovery-details">
+                                            <strong>@(System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(item.Name.Replace('_', ' ')))</strong>
+                                            <partial name="~/Views/McpServers/Forms/_DiscoveredToolSchema.cshtml" model="item" />
+                                            <span class="tool-discovery-description">@item.Description</span>
+                                            @if (imported) { <span class="tool-discovery-name">Already imported</span> }
+                                        </div>
+                                        <input type="checkbox" aria-label="Select @item.Name" name="selected" value="@item.Name" checked="@imported" disabled="@imported" />
                                     </div>
-                                    <input type="checkbox" aria-label="Select @item.Name" name="selected" value="@item.Name" checked="@imported" disabled="@imported" />
-                                </div>
+                                }
+                            </div>
+                            @if (discovered.Count == 0) { <p>No tools were returned.</p> }
+                            @foreach (var missing in tools.Where(t => !discovered.Any(d => d.Name == t.RemoteName)))
+                            {
+                                <p>@missing.RemoteName — Unavailable remotely</p>
                             }
+                            <p data-discovery-empty hidden role="status">No matching tools.</p>
+                            <p class="tool-selection-count" aria-live="polite" data-selection-count>0 tools selected</p>
+                            <p data-mcp-status-error role="alert" hidden></p>
                         </div>
-                        @if (discovered.Count == 0) { <p>No tools were returned.</p> }
-                        @foreach (var missing in tools.Where(t => !discovered.Any(d => d.Name == t.RemoteName)))
-                        {
-                            <p>@missing.RemoteName — Unavailable remotely</p>
-                        }
-                        <p data-discovery-empty hidden role="status">No matching tools.</p>
-                        <p class="tool-selection-count" aria-live="polite" data-selection-count>0 tools selected</p>
-                        <p data-mcp-status-error role="alert" hidden></p>
                         <div class="studio-footer">
                             <button type="button" class="btn" data-mcp-discovery-close>Cancel</button>
                             <partial name="_ActionButton" model='(ActionButtonModel.Confirm("Import", "Importing…") with { Disabled = true })' />
