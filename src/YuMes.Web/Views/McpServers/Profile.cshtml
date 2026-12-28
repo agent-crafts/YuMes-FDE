@@ -201,47 +201,47 @@
                 </div>
             }
             <div class="studio-profile-stack" data-mcp-profile-panel="configurations" hidden="@(selected != "Configurations")">
-            @{
-                var hasFields = YuMes.Domain.Services.McpConfigurationFields.TryParse(Model.ConfigurationFields, out var fields);
-                var values = YuMes.Domain.Services.McpConfigurationFields.ReadValues(projectItem?.ConfigurationValues);
-            }
-            @if (hasFields && fields.Count > 0)
-            {
-                <section class="panel studio-profile-panel" aria-labelledby="project-fields-heading">
-                    <h2 id="project-fields-heading">Project configuration</h2>
-                    <p class="studio-profile-description">Set the non-secret values required by this integration for the selected project.</p>
-                    @if (projectId.HasValue && projectItem is not null)
-                    {
-                        <form class="studio-form" asp-controller="ProjectMcpServers" asp-action="SaveFields"
-                              asp-route-projectId="@projectId" asp-route-serverId="@Model.Id" method="post">
-                            @foreach (var field in fields)
-                            {
-                                <div class="studio-field">
-                                    <label for="project-field-@field.Key">@field.Value</label>
-                                    <input id="project-field-@field.Key" name="values[@field.Key]" required maxlength="500"
-                                           value="@values.GetValueOrDefault(field.Key)" />
-                                </div>
-                            }
-                            <div class="studio-footer">
-                                <button type="submit" class="btn primary">Save configuration</button>
-                            </div>
-                        </form>
-                    }
-                    else
-                    {
-                        <p>Select a project you manage to configure these fields.</p>
-                    }
+                <section class="panel studio-profile-panel" aria-labelledby="configuration-connection-heading">
+                    <h2 id="configuration-connection-heading">Integration information</h2>
+                    <p class="studio-profile-description">View the integration's connection details, transport protocol, and authentication method. These details are shared across the workspace.</p>
+                    <dl class="studio-metadata">
+                        <div><dt>Endpoint</dt><dd style="overflow-wrap:anywhere">@Model.Endpoint</dd></div>
+                        <div><dt>Transport</dt><dd>Streamable HTTP</dd></div>
+                        <div><dt>Authentication</dt><dd>@(Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ? "Anonymous" : Model.AuthenticationType.ToString())</dd></div>
+                    </dl>
                 </section>
-            }
-            <section class="panel studio-profile-panel" aria-labelledby="configuration-connection-heading">
-                <h2 id="configuration-connection-heading">Integration information</h2>
-                <p class="studio-profile-description">View the integration's connection details, transport protocol, and authentication method. These configurationValues are shared across the workspace.</p>
-                <dl class="studio-metadata">
-                    <div><dt>Endpoint</dt><dd style="overflow-wrap:anywhere">@Model.Endpoint</dd></div>
-                    <div><dt>Transport</dt><dd>Streamable HTTP</dd></div>
-                    <div><dt>Authentication</dt><dd>@(Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ? "Anonymous" : Model.AuthenticationType.ToString())</dd></div>
-                </dl>
-            </section>
+                @{
+                    var hasFields = YuMes.Domain.Services.McpConfigurationFields.TryParse(Model.ConfigurationFields, out var fields);
+                    var values = YuMes.Domain.Services.McpConfigurationFields.ReadValues(projectItem?.ConfigurationValues);
+                }
+                @if (hasFields && fields.Count > 0)
+                {
+                    <section class="panel studio-profile-panel" aria-labelledby="project-fields-heading">
+                        <h2 id="project-fields-heading">Project configuration</h2>
+                        <p class="studio-profile-description">Set the non-secret values required by this integration for the selected project.</p>
+                        @if (projectId.HasValue && projectItem is not null)
+                        {
+                            <form class="studio-form" asp-controller="ProjectMcpServers" asp-action="SaveFields"
+                                  asp-route-projectId="@projectId" asp-route-serverId="@Model.Id" method="post">
+                                @foreach (var field in fields)
+                                {
+                                    <div class="studio-field">
+                                        <label for="project-field-@field.Key">@field.Value</label>
+                                        <input id="project-field-@field.Key" name="values[@field.Key]" required maxlength="500"
+                                               value="@values.GetValueOrDefault(field.Key)" />
+                                    </div>
+                                }
+                                <div class="studio-footer">
+                                    <button type="submit" class="btn primary">Save configuration</button>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <p>Select a project you manage to configure these fields.</p>
+                        }
+                    </section>
+                }
                 <section class="panel studio-profile-panel mcp-project-credentials" aria-labelledby="credential-heading">
                     <h2 id="credential-heading">Project credentials</h2>
                     <p class="studio-profile-description">Configure and manage authentication credentials for this integration within the selected project. Credentials are stored securely and isolated from other projects.</p>
