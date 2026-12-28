@@ -99,7 +99,10 @@
             </form>
         </shared-modal>
     }
-    @if (projectItem?.IsEnabled != true) { <p class="studio-notice studio-warning">@(!projectId.HasValue ? "Select a project to use this integration." : "This integration is disabled in the selected project.")</p> }
+    @if (projectId.HasValue && projectItem is not null && !projectItem.IsEnabled)
+    {
+        <p class="studio-notice studio-warning">This integration is disabled in the selected project.</p>
+    }
 
     <profile-layout>
         @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Integration profile sections", tabs.Select(tab => new ProfileNavigationItem(tab == "Playground" ? "Connection Test" : tab, tab == "Overview" ? "overview" : tab == "Tools" ? "tools" : tab == "Configurations" ? "sliders-horizontal" : "flask-conical", Url.Action("Profile", new { id = Model.Id, projectId, tab = tab.ToLowerInvariant() })!, selected == tab, McpTab: tab.ToLowerInvariant())).ToArray()))
@@ -117,16 +120,20 @@
             @if ((projectItem is not null && projectId.HasValue) || User.IsInRole("Owner"))
             {
                 <div class="mcp-management-grid">
-                    @if (projectItem is not null && projectId.HasValue)
-                    {
-                        <section class="panel studio-profile-panel">
-                            <h2>Integration availability</h2>
-                            <p>@(projectItem.IsEnabled ? "This integration is enabled for the selected project. Disable it to prevent agents from using its tools in this project." : "This integration is disabled for the selected project. Enable it to make its tools available to authorized agents.")</p>
+                    <section class="panel studio-profile-panel">
+                        <h2>Integration availability</h2>
+                        @if (projectItem is not null && projectId.HasValue)
+                        {
+                            <p>@(projectItem.IsEnabled ? "This integration is enabled for the selected project. Disable it to prevent agents from using its tools in this project." : "This integration is disabled in the selected project. Enable it to make its tools available to authorized agents.")</p>
                             <div class="mcp-management-actions">
                                 <button class="btn @(projectItem.IsEnabled ? "outline-danger" : "outline-primary")" type="button" data-integration-dialog="project-status-dialog" aria-haspopup="dialog" aria-controls="project-status-dialog">@(projectItem.IsEnabled ? "Disable Integration" : "Enable Integration")</button>
                             </div>
-                        </section>
-                    }
+                        }
+                        else
+                        {
+                            <p>Integration availability is managed per project. Open the project's Integrations tab to enable or disable this integration.</p>
+                        }
+                    </section>
                     @if (User.IsInRole("Owner"))
                     {
                         <section class="panel studio-profile-panel">
@@ -138,10 +145,6 @@
                         </section>
                     }
                 </div>
-            }
-            @if (projectItem is null || !projectId.HasValue)
-            {
-                <p>Select a project to change this integration’s availability.</p>
             }
             </div>
             @if (canViewTools)
