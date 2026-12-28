@@ -3104,3 +3104,16 @@ dialog:not(.studio-playground) .studio-fieldset legend {
         overflow-y: auto;
         overscroll-behavior: contain;
     }
+
+:is(#add-tool-dialog, #mcp-discovered-tools) .tool-discovery-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    cursor: pointer;
+}
+
+:is(#add-tool-dialog, #mcp-discovered-tools) .tool-discovery-select:has(input:disabled) {
+    cursor: default;
+}

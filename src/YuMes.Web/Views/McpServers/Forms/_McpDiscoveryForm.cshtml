@@ -31,11 +31,13 @@ else
         {
             <div class="tool-permission-option tool-discovery-option">
                 <div class="tool-discovery-details">
-                    <strong>@(System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(tool.Name.Replace('_', ' ')))</strong>
+                    <label class="tool-discovery-select">
+                        <strong>@(System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(tool.Name.Replace('_', ' ')))</strong>
+                        <input type="checkbox" aria-label="Select @tool.Name" name="selected" value="@tool.Name" />
+                    </label>
                     <partial name="~/Views/McpServers/Forms/_DiscoveredToolSchema.cshtml" model="tool" />
                     <span class="tool-discovery-description">@tool.Description</span>
                 </div>
-                <input type="checkbox" aria-label="Select @tool.Name" name="selected" value="@tool.Name" />
             </div>
         }
         </div>
