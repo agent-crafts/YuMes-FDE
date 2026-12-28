@@ -17,10 +17,10 @@
                 {
                     <option value="@Model.Model" disabled selected>Unavailable: @Model.Model</option>
                 }
-                @foreach (var model in models)
+                @foreach (var item in models)
                 {
-                    <option value="@model.ModelId" data-efforts="@JsonSerializer.Serialize(model.Efforts)"
-                            data-temperature="@((int)model.TemperatureSupport)">@model.DisplayName</option>
+                    <option value="@item.ModelId" data-efforts="@JsonSerializer.Serialize(item.Efforts)"
+                            data-temperature="@((int)item.TemperatureSupport)">@item.DisplayName</option>
                 }
             </select>
             <span asp-validation-for="Model"></span>

@@ -28,14 +28,14 @@
     else
     {
         <ul class="studio-card-grid" role="list">
-            @foreach (var model in Model)
+            @foreach (var item in Model)
             {
                 <li class="panel studio-agent-card">
-                    <h2>@model.DisplayName</h2>
-                    <p>@model.Provider · <code>@model.ModelId</code></p>
+                    <h2>@item.DisplayName</h2>
+                    <p>@item.Provider · <code>@item.ModelId</code></p>
                     <div class="studio-card-footer">
                         <span class="studio-pill" data-status="@(model.IsEnabled ? "Active" : "Archived")">@(model.IsEnabled ? "Enabled" : "Disabled")</span>
-                        <a class="btn" asp-action="Edit" asp-route-id="@model.Id">Edit</a>
+                        <a class="btn" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
                     </div>
                 </li>
             }
