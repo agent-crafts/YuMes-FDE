@@ -86,6 +86,7 @@
         const model = group.querySelector('[data-model-id]');
         const effort = group.querySelector('[data-model-effort]');
         const temperature = group.querySelector('[data-model-temperature]');
+        const advanced = group.querySelector('[data-model-advanced]');
         const help = group.querySelector('[data-model-help]');
         const refresh = () => {
             const option = model.selectedOptions[0];
@@ -98,18 +99,15 @@
                 item.disabled = item.value !== '' && !efforts.includes(Number(item.value)) && !item.selected;
             }
             effort.setCustomValidity(effortSupported ? '' : 'Choose a supported effort or provider default.');
-            temperature.disabled = !temperatureSupported && temperature.value === '';
-            temperature.setCustomValidity(temperatureSupported || temperature.value === ''
-                ? '' : 'Clear temperature or select compatible settings.');
+            temperature.disabled = !temperatureSupported;
+            advanced.hidden = !temperatureSupported;
             help.textContent = !option?.dataset.efforts
                 ? 'Select an enabled model configured by the workspace administrator.'
-                : !effortSupported || (!temperatureSupported && temperature.value !== '')
-                    ? 'Clear unsupported settings before saving.'
-                    : temperatureSupported
-                        ? 'Leave optional settings blank to use provider defaults.'
-                        : support === 2
-                            ? 'Temperature is available only with None reasoning effort.'
-                            : 'Temperature is unavailable for this model.';
+                : !effortSupported
+                    ? 'Choose a supported reasoning effort or provider default.'
+                    : support === 2 && !temperatureSupported
+                        ? 'Temperature is available only with None reasoning effort.'
+                        : 'Leave optional settings blank to use provider defaults.';
         };
         temperature.addEventListener('invalid', () => { temperature.closest('details').open = true; });
         group.addEventListener('input', refresh);

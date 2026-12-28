@@ -6,6 +6,9 @@
 @{
     var models = ViewData["AvailableModels"] as IReadOnlyList<ModelConfigurationDetails> ?? [];
     var selectedModel = models.FirstOrDefault(model => model.ModelId == Model.Model);
+    var temperatureSupported = selectedModel?.TemperatureSupport == ModelTemperatureSupport.Always ||
+        (selectedModel?.TemperatureSupport == ModelTemperatureSupport.WhenReasoningNone &&
+         Model.ReasoningEffort == ModelReasoningEffort.None);
 }
 <div class="studio-fields">
     <div class="studio-wide studio-fields" data-model-settings>
@@ -36,12 +39,12 @@
             </select>
             <span asp-validation-for="ReasoningEffort"></span>
         </div>
-        <details class="studio-wide">
+        <details class="studio-wide" data-model-advanced hidden="@(!temperatureSupported)">
             <summary>Advanced settings</summary>
             <div class="studio-field">
                 <label asp-for="Temperature">Temperature (0–1)</label>
                 <input asp-for="Temperature" type="number" min="0" max="1" step="0.01"
-                       placeholder="Provider default" data-model-temperature />
+                       placeholder="Provider default" data-model-temperature disabled="@(!temperatureSupported)" />
                 <span asp-validation-for="Temperature"></span>
             </div>
         </details>
