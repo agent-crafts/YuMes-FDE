@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace YuMes.Infrastructure.Migrations;
 
-public partial class addProviderModels : Migration
+public partial class initProviderModels : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
     {

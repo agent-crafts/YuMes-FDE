@@ -12,8 +12,8 @@ using YuMes.Infrastructure.Persistence;
 namespace YuMes.Infrastructure.Migrations
 {
     [DbContext(typeof(YuMesDbContext))]
-    [Migration("20261217151900_addProviderModels")]
-    partial class addProviderModels
+    [Migration("20261217151900_initProviderModels")]
+    partial class initProviderModels
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
