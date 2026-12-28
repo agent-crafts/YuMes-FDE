@@ -16,11 +16,14 @@ internal sealed class ModelConfigurationRepository(YuMesDbContext context)
             .ToListAsync(token);
 
     public Task<ModelConfiguration?> FindAsync(ModelProvider provider, string modelId, CancellationToken token) =>
-        context.ModelConfigurations.SingleOrDefaultAsync(model => model.Provider == provider && model.ModelId == modelId, token);
+        context.ModelConfigurations.AsNoTracking()
+            .SingleOrDefaultAsync(model => model.Provider == provider && model.ModelId == modelId, token);
 
     public async Task<bool> IsReferencedAsync(string modelId, CancellationToken token) =>
-        await context.AgentVersions.AnyAsync(version => version.Model == modelId, token) ||
-        await context.ProjectAgentVersions.AnyAsync(version => version.Model == modelId, token);
+        await context.AgentVersions.IgnoreQueryFilters()
+            .AnyAsync(version => version.Model == modelId, token) ||
+        await context.ProjectAgentVersions.IgnoreQueryFilters()
+            .AnyAsync(version => version.Model == modelId, token);
 
     public async Task<IReadOnlyList<ModelConfigurationAgentSummary>> ListAgentsUsingModelAsync(
         string modelId, CancellationToken token) =>
