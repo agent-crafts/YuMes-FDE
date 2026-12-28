@@ -397,10 +397,16 @@ public sealed class McpServersController(
     {
         var result = await sender.Send(new SetProjectMcpServerStatusCommand(projectId, id, enabled, confirmationName, ModelState.IsValid), token);
         if (result == IntegrationManagementResult.NotFound) return NotFound();
-        if (result == IntegrationManagementResult.Invalid) return BadRequest();
+        if (result == IntegrationManagementResult.ConfigurationRequired)
+        {
+            SetToolNotice(false, "Complete the required project configuration fields before enabling this integration.");
+            return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
+        }
         if (result != IntegrationManagementResult.Saved)
         {
-            SetToolNotice(false, "Unable to update integration availability.");
+            SetToolNotice(false, result == IntegrationManagementResult.Invalid
+                ? "The integration name must match exactly."
+                : "Unable to update integration availability.");
             return RedirectToAction(nameof(Profile), new { id, projectId });
         }
         SetToolNotice(true, enabled ? "Integration enabled." : "Integration disabled.");
