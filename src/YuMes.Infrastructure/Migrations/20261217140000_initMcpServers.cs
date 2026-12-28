@@ -20,7 +20,8 @@ public partial class InitMcpServers : Migration
                 endpoint = table.Column<string>(type: "character varying(2048)", maxLength: 2048, nullable: false),
                 icon = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false, defaultValue: "tool-mcp"),
                 is_active = table.Column<bool>(type: "boolean", nullable: false),
-                authentication_type = table.Column<int>(type: "integer", nullable: false)
+                authentication_type = table.Column<int>(type: "integer", nullable: false),
+                configuration_fields = table.Column<string>(type: "text", nullable: false, defaultValue: "{}")
             },
             constraints: table => table.PrimaryKey("pk_mcp_servers", x => x.id));
     }
