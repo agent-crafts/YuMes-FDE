@@ -34,7 +34,8 @@ public sealed record AgentDetails(
                 v.Temperature,
                 v.HasConfiguredModel,
                 agent.CanActivate(v),
-                v.ActivatedAtUtc))
+                v.ActivatedAtUtc,
+                v.ReasoningEffort))
             .ToList()
             .AsReadOnly();
 
@@ -46,7 +47,8 @@ public sealed record AgentDetails(
                 version.Instructions,
                 version.Model,
                 version.Temperature,
-                version.ActivatedAtUtc);
+                version.ActivatedAtUtc,
+                version.ReasoningEffort);
 
         return new(agent.Id, agent.Name, agent.Description, AgentStatus.Disabled, agent.CreatedAtUtc, agent.UpdatedAtUtc,
             versions, DisciplineId: agent.DisciplineId, DisciplineName: disciplineName, ActiveVersion: active);
@@ -57,8 +59,9 @@ public sealed record AgentVersionSummaryDetails(
     int VersionNumber,
     string Instructions,
     string Model,
-    decimal Temperature,
-    DateTimeOffset? ActivatedAtUtc);
+    decimal? Temperature,
+    DateTimeOffset? ActivatedAtUtc,
+    ModelReasoningEffort? ReasoningEffort = null);
 
 public sealed record AgentVersionDetails(
     Guid Id,
@@ -66,10 +69,11 @@ public sealed record AgentVersionDetails(
     AgentVersionStatus Status,
     string Instructions,
     string Model,
-    decimal Temperature,
+    decimal? Temperature,
     bool HasConfiguredModel,
     bool CanActivate,
-    DateTimeOffset? ActivatedAtUtc);
+    DateTimeOffset? ActivatedAtUtc,
+    ModelReasoningEffort? ReasoningEffort = null);
 
 public sealed class GetAgentHandler(
     IAgentRepository agents,

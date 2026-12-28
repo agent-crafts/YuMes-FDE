@@ -7,9 +7,9 @@
     <form class="studio-form" asp-action="Delete" asp-route-id="@tool.Id" asp-route-projectId="@project?.Id" method="post" data-tool-save>
         <partial name="_ModalHeading" model='new ModalModel("tool-delete-title", $"Delete {tool.DisplayName}?", "trash")' />
         <div class="studio-delete-message">
-            <p>This tool will be removed from the catalog and cannot be executed. Its record is retained.</p>
+            <p>Delete this tool. Its record is retained. Tools assigned to agents cannot be deleted.</p>
             <dl class="studio-metadata studio-confirmation-details">
-                <div><dt>Name</dt><dd>@tool.DisplayName</dd></div>
+                <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", tool.DisplayName)</dd></div>
             </dl>
         </div>
         <div class="studio-field studio-confirmation-field">

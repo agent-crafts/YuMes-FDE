@@ -1,5 +1,7 @@
 using Mediator;
 using YuMes.Application.Agents.Helpers;
+using YuMes.Application.ProviderModels;
+using YuMes.Domain.Enums;
 using YuMes.Application.ProjectAgents.Commands;
 using YuMes.Domain.Repositories;
 
@@ -10,14 +12,16 @@ public sealed record SaveAgentDraftCommand(
     Guid? VersionId,
     string Instructions,
     string Model,
-    decimal Temperature,
-    Guid? ProjectId) : ICommand<SaveAgentDraftResult>;
+    decimal? Temperature,
+    Guid? ProjectId,
+    ModelReasoningEffort? ReasoningEffort = null) : ICommand<SaveAgentDraftResult>;
 
-public sealed record SaveAgentDraftResult(AgentSaveResult Status);
+public sealed record SaveAgentDraftResult(AgentSaveResult Status, bool InvalidModelSettings = false);
 
 public sealed class SaveAgentDraftHandler(
     ISender sender,
-    AgentVersionScopeAccess scopeAccess)
+    AgentVersionScopeAccess scopeAccess,
+    IProviderModelRepository models)
     : ICommandHandler<SaveAgentDraftCommand, SaveAgentDraftResult>
 {
     public async ValueTask<SaveAgentDraftResult> Handle(SaveAgentDraftCommand command, CancellationToken token)
@@ -29,15 +33,21 @@ public sealed class SaveAgentDraftHandler(
             return new(AgentSaveResult.NotFound);
         }
 
+        if (!await ProviderModelAccess.SupportsAsync(
+                models, command.Model, command.ReasoningEffort, command.Temperature, token))
+        {
+            return new(AgentSaveResult.InvalidTransition, InvalidModelSettings: true);
+        }
+
         var projectId = scope.Project?.Id;
-        var (agentId, versionId, instructions, model, temperature, _) = command;
+        var (agentId, versionId, instructions, model, temperature, _, effort) = command;
         ICommand<AgentSaveResult> save = (projectId, versionId) switch
         {
             (Guid project, Guid version) =>
-                new UpdateProjectAgentDraftCommand(project, agentId, version, instructions, model, temperature),
-            (Guid project, null) => new AddProjectAgentDraftCommand(project, agentId, instructions, model, temperature),
-            (null, Guid version) => new UpdateAgentDraftCommand(agentId, version, instructions, model, temperature),
-            _ => new AddAgentDraftCommand(agentId, instructions, model, temperature)
+                new UpdateProjectAgentDraftCommand(project, agentId, version, instructions, model, temperature, effort),
+            (Guid project, null) => new AddProjectAgentDraftCommand(project, agentId, instructions, model, temperature, effort),
+            (null, Guid version) => new UpdateAgentDraftCommand(agentId, version, instructions, model, temperature, effort),
+            _ => new AddAgentDraftCommand(agentId, instructions, model, temperature, effort)
         };
 
         return new(await sender.Send(save, token));

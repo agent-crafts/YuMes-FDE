@@ -1,8 +1,57 @@
 @model YuMes.Web.ViewModels.Agents.DraftForm
 @using YuMes.Domain.Entities
+@using System.Text.Json
+@using YuMes.Application.ProviderModels.Queries
+@using YuMes.Domain.Enums
+@{
+    var models = ViewData["AvailableModels"] as IReadOnlyList<ProviderModelDetails> ?? [];
+    var selectedModel = models.FirstOrDefault(model => model.ModelId == Model.Model);
+    var temperatureSupported = selectedModel?.TemperatureSupport == ModelTemperatureSupport.Always ||
+        (selectedModel?.TemperatureSupport == ModelTemperatureSupport.WhenReasoningNone &&
+         Model.ReasoningEffort == ModelReasoningEffort.None);
+}
 <div class="studio-fields">
-    <div class="studio-field"><label asp-for="Model">Model</label><input asp-for="Model" maxlength="@AgentVersion.ModelLimit" required autofocus /><span asp-validation-for="Model"></span></div>
-    <div class="studio-field"><label asp-for="Temperature">Temperature <span>(0–1)</span></label><input asp-for="Temperature" type="number" min="0" max="1" step="0.01" required /><span asp-validation-for="Temperature"></span></div>
+    <div class="studio-wide studio-fields" data-model-settings>
+        <div class="studio-field">
+            <label asp-for="Model">Model</label>
+            <select asp-for="Model" required data-model-id>
+                <option value="">Select a model</option>
+                @if (selectedModel is null && !string.IsNullOrWhiteSpace(Model.Model))
+                {
+                    <option value="@Model.Model" disabled selected>Unavailable: @Model.Model</option>
+                }
+                @foreach (var item in models)
+                {
+                    <option value="@item.ModelId" data-efforts="@JsonSerializer.Serialize(item.Efforts)"
+                            data-temperature="@((int)item.TemperatureSupport)">@item.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="Model"></span>
+        </div>
+        <div class="studio-field">
+            <label asp-for="ReasoningEffort">Reasoning effort</label>
+            <select asp-for="ReasoningEffort" data-model-effort>
+                <option value="">Provider default</option>
+                @foreach (var effort in Enum.GetValues<ModelReasoningEffort>())
+                {
+                    <option value="@((int)effort)">@((effort == ModelReasoningEffort.ExtraHigh) ? "Extra high" : effort.ToString())</option>
+                }
+            </select>
+            <span asp-validation-for="ReasoningEffort"></span>
+        </div>
+        <details class="studio-wide" data-model-advanced hidden="@(!temperatureSupported)">
+            <summary>Advanced settings</summary>
+            <div class="studio-field">
+                <label asp-for="Temperature">Temperature (0–1)</label>
+                <input asp-for="Temperature" type="number" min="0" max="1" step="0.01"
+                       placeholder="Provider default" data-model-temperature disabled="@(!temperatureSupported)" />
+                <span asp-validation-for="Temperature"></span>
+            </div>
+        </details>
+        <p class="studio-help studio-wide" data-model-help aria-live="polite">
+            Choose a configured model. Leave optional settings blank to use provider defaults.
+        </p>
+    </div>
     <section class="studio-instruction-editor studio-wide" data-instruction-tabs aria-labelledby="agent-instructions-heading">
         <div class="studio-instruction-heading">
             <h3 id="agent-instructions-heading">Instructions</h3>

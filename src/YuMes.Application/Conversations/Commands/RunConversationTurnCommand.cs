@@ -1,3 +1,4 @@
+using YuMes.Application.Agents.Helpers;
 using Mediator;
 using YuMes.Agentic.Core;
 using YuMes.Application.Agents.Playground;
@@ -172,7 +173,7 @@ public sealed class RunConversationTurnHandler(
                     agent.Name,
                     PlaygroundInstructions.Compose(version.Instructions),
                     version.Model,
-                    (float)version.Temperature),
+                    (float?)version.Temperature, ModelReasoningMapping.ToRuntime(version.ReasoningEffort)),
                 Input = prompt,
                 History = ConversationHistory.SelectRecentTurns(recent),
                 Context = executionContext,

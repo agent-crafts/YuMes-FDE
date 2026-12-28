@@ -34,6 +34,12 @@ public sealed class DeleteToolHandler(
                 return ToolManagementResult.ConfirmationMismatch;
             }
 
+            var referenced = await repository.GetReferencedIdsAsync([tool.Id], ct);
+            if (referenced.Contains(tool.Id))
+            {
+                return ToolManagementResult.InUse;
+            }
+
             tool.SoftDelete();
             return ToolManagementResult.Saved;
         }, ToolManagementResult.Saved, _ => ToolManagementResult.Conflict, token);

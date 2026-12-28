@@ -9,6 +9,7 @@ public interface IToolRepository : IGenericRepository<Tool>
 {
     Task<IReadOnlyList<AuthorizedTool>> ListAuthorizedForProjectAsync(Guid projectId, Guid agentId, Guid userId, CancellationToken token = default) => throw new NotSupportedException();
     Task<bool> IsAuthorizedForProjectAsync(Guid projectId, AuthorizedTool tool, Guid agentId, Guid userId, CancellationToken token = default) => throw new NotSupportedException();
+    Task<IReadOnlySet<Guid>> GetReferencedIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token);
     Task<IReadOnlyList<Tool>> ListAsync(CancellationToken token);
     Task<IReadOnlyList<Tool>> ListTrackedByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token = default);
     Task<IReadOnlyList<Tool>> ListFilteredAsync(ToolType type, Guid? serverId, CancellationToken token);

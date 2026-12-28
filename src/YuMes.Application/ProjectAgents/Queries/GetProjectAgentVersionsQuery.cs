@@ -50,7 +50,8 @@ internal static class ProjectAgentDetails
                 v.Temperature,
                 v.HasConfiguredModel,
                 v.HasConfiguredModel && v.Status is (AgentVersionStatus.Draft or AgentVersionStatus.Archived),
-                v.ActivatedAtUtc))
+                v.ActivatedAtUtc,
+                v.ReasoningEffort))
             .ToArray() ?? [];
         var active = versions.SingleOrDefault(v => v.Status == AgentVersionStatus.Active);
 
@@ -73,6 +74,7 @@ internal static class ProjectAgentDetails
                     active.Instructions,
                     active.Model,
                     active.Temperature,
-                    active.ActivatedAtUtc));
+                    active.ActivatedAtUtc,
+                    active.ReasoningEffort));
     }
 }

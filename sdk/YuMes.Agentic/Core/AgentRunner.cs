@@ -307,9 +307,31 @@ internal sealed class AgentRunner(
             {
                 Instructions = instructions,
                 Temperature = request.Agent.Temperature,
+                Reasoning = CreateReasoningOptions(request.Agent.ReasoningEffort),
                 Tools = tools.Count == 0 ? null : tools.ToList()
             }
         });
+    }
+
+    internal static ReasoningOptions? CreateReasoningOptions(AgentReasoningEffort? effort)
+    {
+        if (effort is null)
+        {
+            return null;
+        }
+
+        return new ReasoningOptions
+        {
+            Effort = effort switch
+            {
+                AgentReasoningEffort.None => ReasoningEffort.None,
+                AgentReasoningEffort.Low => ReasoningEffort.Low,
+                AgentReasoningEffort.Medium => ReasoningEffort.Medium,
+                AgentReasoningEffort.High => ReasoningEffort.High,
+                AgentReasoningEffort.ExtraHigh => ReasoningEffort.ExtraHigh,
+                _ => throw new ArgumentOutOfRangeException(nameof(effort))
+            }
+        };
     }
 
     private static List<ChatMessage> BuildMessages(AgentRunRequest request, string context)

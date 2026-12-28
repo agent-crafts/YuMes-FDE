@@ -1,3 +1,5 @@
+using YuMes.Application.ProviderModels;
+using YuMes.Domain.Enums;
 using Mediator;
 using YuMes.Application.ProjectAgents.Helpers;
 using YuMes.Application.Projects.Helpers;
@@ -11,12 +13,14 @@ public sealed record AddProjectAgentDraftCommand(
     Guid AgentId,
     string Instructions,
     string Model,
-    decimal Temperature) : ICommand<AgentSaveResult>;
+    decimal? Temperature,
+    ModelReasoningEffort? ReasoningEffort = null) : ICommand<AgentSaveResult>;
 
 public sealed class AddProjectAgentDraftHandler(
     IProjectAgentRepository assignments,
     IAgentRepository agents,
     ProjectManagementAccess access,
+    IProviderModelRepository models,
     IUnitOfWork work)
     : ICommandHandler<AddProjectAgentDraftCommand, AgentSaveResult>
 {
@@ -24,7 +28,8 @@ public sealed class AddProjectAgentDraftHandler(
         => await work.ExecuteAsync(
             async ct =>
             {
-                if (!ProjectVersionValidation.IsValid(command.Instructions, command.Model, command.Temperature))
+                if (!ProjectVersionValidation.IsValid(
+                        command.Instructions, command.Model, command.Temperature, command.ReasoningEffort))
                 {
                     return AgentSaveResult.InvalidTransition;
                 }
@@ -32,6 +37,12 @@ public sealed class AddProjectAgentDraftHandler(
                 if (await access.GetAsync(command.ProjectId, ct) is null)
                 {
                     return AgentSaveResult.NotFound;
+                }
+
+                if (!await ProviderModelAccess.SupportsAsync(
+                        models, command.Model, command.ReasoningEffort, command.Temperature, ct))
+                {
+                    return AgentSaveResult.InvalidTransition;
                 }
 
                 var agent = await agents.GetIdentityByIdAsync(command.AgentId, ct);
@@ -47,7 +58,7 @@ public sealed class AddProjectAgentDraftHandler(
                     return AgentSaveResult.InvalidTransition;
                 }
 
-                assignment.AddDraft(command.Instructions, command.Model, command.Temperature);
+                assignment.AddDraft(command.Instructions, command.Model, command.Temperature, command.ReasoningEffort);
                 return AgentSaveResult.Saved;
             },
             AgentSaveResult.Saved,

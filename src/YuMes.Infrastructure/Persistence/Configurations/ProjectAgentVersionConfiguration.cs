@@ -13,6 +13,7 @@ internal sealed class ProjectAgentVersionConfiguration : BaseEntityConfiguration
         {
             table.HasCheckConstraint("ck_project_agent_versions_number", "version_number > 0");
             table.HasCheckConstraint("ck_project_agent_versions_temperature", "temperature BETWEEN 0 AND 1");
+            table.HasCheckConstraint("ck_project_agent_versions_reasoning_effort", "reasoning_effort IN (0,1,2,3,4)");
             table.HasCheckConstraint("ck_project_agent_versions_status", "status IN (0,1,2)");
             table.HasCheckConstraint(
                 "ck_project_agent_versions_activation",
@@ -31,6 +32,7 @@ internal sealed class ProjectAgentVersionConfiguration : BaseEntityConfiguration
             .HasMaxLength(AgentVersion.ModelLimit)
             .IsRequired();
         builder.Property(v => v.Temperature).HasColumnName("temperature").HasPrecision(3, 2);
+        builder.Property(v => v.ReasoningEffort).HasColumnName("reasoning_effort").HasConversion<int>();
         builder.Property(v => v.ActivatedAtUtc).HasColumnName("activated_at_utc");
         builder.HasIndex(v => new { v.ProjectAgentId, v.VersionNumber })
             .IsUnique()

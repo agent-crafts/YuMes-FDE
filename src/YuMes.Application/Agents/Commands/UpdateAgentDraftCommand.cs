@@ -1,3 +1,4 @@
+using YuMes.Application.ProviderModels;
 using Mediator;
 using YuMes.Application.Agents.Helpers;
 using YuMes.Domain.Services;
@@ -12,10 +13,12 @@ public sealed record UpdateAgentDraftCommand(
     Guid VersionId,
     string Instructions,
     string Model,
-    decimal Temperature) : ICommand<AgentSaveResult>;
+    decimal? Temperature,
+    ModelReasoningEffort? ReasoningEffort = null) : ICommand<AgentSaveResult>;
 
 public sealed class UpdateAgentDraftHandler(
     IAgentRepository agents,
+    IProviderModelRepository models,
     IUnitOfWork work,
     IUserRepository users,
     IApplicationContext context)
@@ -28,6 +31,12 @@ public sealed class UpdateAgentDraftHandler(
                 if (!await CatalogAgentAccess.IsOwnerAsync(context, users, ct))
                 {
                     return AgentSaveResult.NotFound;
+                }
+
+                if (!await ProviderModelAccess.SupportsAsync(
+                        models, command.Model, command.ReasoningEffort, command.Temperature, ct))
+                {
+                    return AgentSaveResult.InvalidTransition;
                 }
 
                 var agent = await agents.GetByIdAsync(command.AgentId, ct);
@@ -43,7 +52,7 @@ public sealed class UpdateAgentDraftHandler(
                     return AgentSaveResult.InvalidTransition;
                 }
 
-                agent.UpdateDraft(version, command.Instructions, command.Model, command.Temperature);
+                agent.UpdateDraft(version, command.Instructions, command.Model, command.Temperature, command.ReasoningEffort);
                 return AgentSaveResult.Saved;
             },
             AgentSaveResult.Saved,

@@ -1,5 +1,6 @@
 using Mediator;
 using YuMes.Application.Agents.Enums;
+using YuMes.Application.Agents.Helpers;
 using YuMes.Application.Agents.Playground;
 using YuMes.Agentic.Core;
 using YuMes.Application.Tools;
@@ -117,7 +118,8 @@ public sealed class RunAgentPlaygroundHandler(
 
         var result = await runtime.RunAsync(new AgentRunRequest
         {
-            Agent = new AgentDefinition(agent.Name, instructions, version.Model, (float)version.Temperature),
+            Agent = new AgentDefinition(agent.Name, instructions, version.Model,
+                (float?)version.Temperature, ModelReasoningMapping.ToRuntime(version.ReasoningEffort)),
             Input = prompt,
             History = history,
             Context = executionContext,

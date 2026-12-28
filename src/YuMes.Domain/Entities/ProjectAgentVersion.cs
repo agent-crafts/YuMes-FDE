@@ -11,7 +11,7 @@ public sealed class ProjectAgentVersion : Base
         int versionNumber,
         string instructions,
         string model,
-        decimal temperature,
+        decimal? temperature,
         AgentVersionStatus status)
     {
         ProjectAgentId = projectAgentId;
@@ -29,15 +29,16 @@ public sealed class ProjectAgentVersion : Base
         int versionNumber,
         string instructions,
         string model,
-        decimal temperature) =>
-        new(
+        decimal? temperature,
+        ModelReasoningEffort? reasoningEffort = null) =>
+        new ProjectAgentVersion(
             projectAgentId,
             sourceCatalogVersionId,
             versionNumber,
             Agent.ValidateText(instructions, AgentVersion.InstructionsLimit, nameof(instructions)),
             ValidateModel(model),
             ValidateTemperature(temperature),
-            AgentVersionStatus.Draft);
+            AgentVersionStatus.Draft) { ReasoningEffort = AgentVersion.ValidateReasoningEffort(reasoningEffort) };
 
     public Guid ProjectAgentId { get; private set; }
     public Guid? SourceCatalogVersionId { get; private set; }
@@ -45,7 +46,8 @@ public sealed class ProjectAgentVersion : Base
     public AgentVersionStatus Status { get; private set; }
     public string Instructions { get; private set; }
     public string Model { get; private set; }
-    public decimal Temperature { get; private set; }
+    public decimal? Temperature { get; private set; }
+    public ModelReasoningEffort? ReasoningEffort { get; private set; }
     public DateTimeOffset? ActivatedAtUtc { get; private set; }
     public bool HasConfiguredModel =>
         !string.IsNullOrWhiteSpace(Model) &&
@@ -66,7 +68,8 @@ public sealed class ProjectAgentVersion : Base
             && VersionNumber > version.VersionNumber;
     }
 
-    internal void UpdateDraft(string instructions, string model, decimal temperature)
+    internal void UpdateDraft(
+        string instructions, string model, decimal? temperature, ModelReasoningEffort? reasoningEffort = null)
     {
         if (Status != AgentVersionStatus.Draft)
         {
@@ -76,9 +79,11 @@ public sealed class ProjectAgentVersion : Base
         var newInstructions = Agent.ValidateText(instructions, AgentVersion.InstructionsLimit, nameof(instructions));
         var newModel = ValidateModel(model);
         var newTemperature = ValidateTemperature(temperature);
+        var newEffort = AgentVersion.ValidateReasoningEffort(reasoningEffort);
         Instructions = newInstructions;
         Model = newModel;
         Temperature = newTemperature;
+        ReasoningEffort = newEffort;
         MarkUpdated();
     }
 
@@ -108,6 +113,13 @@ public sealed class ProjectAgentVersion : Base
             : throw new ArgumentException("Enter a model identifier.", nameof(model));
     }
 
-    private static decimal ValidateTemperature(decimal value) => value is >= 0 and <= 1 && decimal.Round(value, 2) == value
-        ? value : throw new ArgumentOutOfRangeException(nameof(value), "Use 0 to 1 with at most two decimal places.");
+    private static decimal? ValidateTemperature(decimal? value)
+    {
+        if (value is null || value is >= 0 and <= 1 && decimal.Round(value.Value, 2) == value)
+        {
+            return value;
+        }
+
+        throw new ArgumentOutOfRangeException(nameof(value), "Use 0 to 1 with at most two decimal places.");
+    }
 }

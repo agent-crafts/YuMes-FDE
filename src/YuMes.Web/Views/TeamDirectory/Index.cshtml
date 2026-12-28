@@ -50,7 +50,7 @@
     }
     @if (Model.Directory.Disciplines.Count == 0)
     {
-        <p>No disciplines yet. @if (Model.CanManage) { <a asp-controller="Disciplines" asp-action="Index">Manage disciplines in Settings.</a> }</p>
+        <p>No disciplines registered. @if (Model.CanManage) { <a asp-controller="Disciplines" asp-action="Index">Manage disciplines in Settings.</a> }</p>
     }
     <section class="panel" aria-labelledby="td-chart-title">
         <div class="panelhead td-toolbar">

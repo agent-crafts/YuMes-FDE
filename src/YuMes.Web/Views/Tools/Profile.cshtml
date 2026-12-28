@@ -22,149 +22,158 @@
         <profile-header>
             <div class="studio-profile-identity">
                 <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", toolIcon)</span>
-                <div><h1 id="tool-heading">@tool.DisplayName</h1><div class="studio-profile-labels"><span>@tool.Type Tool</span>@if (Model.IntegrationId.HasValue && Model.IntegrationName is not null) { <a class="tool-integration-link" asp-controller="McpServers" asp-action="Profile" asp-route-id="@Model.IntegrationId" asp-route-projectId="@project?.Id">@Model.IntegrationName</a> }</div></div>
-            </div>
-            @if (owner)
-            {
+                <div><h1 id="tool-heading">@tool.DisplayName</h1><div class="studio-profile-labels"><span>@tool.Type Tool</span>@if (Model.IntegrationId.HasValue && Model.IntegrationName is not null) {
+                    <a class="tool-integration-link" asp-controller="McpServers" asp-action="Profile" asp-route-id="@Model.IntegrationId" asp-route-projectId="@project?.Id">@Model.IntegrationName</a>
+                }
+            </div></div>
+        </div>
+        @if (owner)
+        {
             <div class="studio-row-actions">
                 <button type="button" class="btn studio-icon-button" data-tool-edit-open aria-label="Edit profile" title="Edit profile" aria-haspopup="dialog" aria-controls="tool-edit-dialog">@await Html.PartialAsync("_SidebarIcon", "edit")</button>
             </div>
-            }
-        </profile-header>
-    </div>
-    @if (owner)
-    {
+        }
+    </profile-header>
+</div>
+@if (owner)
+{
     <partial name="~/Views/Tools/Forms/_ToolEditDialog.cshtml" model="Model" />
-    }
+}
 
-    <profile-layout data-profile-tabs>
-        @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Tool profile sections", tabs.Select(tab => new ProfileNavigationItem(tab == "Manage Agents" ? "Agents" : tab == "Manage Permissions" ? "Permissions" : tab, tab switch { "Overview" => "overview", "Manage Agents" => "agents", "Manage Permissions" => "shield-check", "About" => "directory", _ => "tools" }, Url.Action("Profile", new { id = tool.Id, projectId = project?.Id, tab = tab.ToLowerInvariant().Replace(' ', '-') })!, selected == tab)).ToArray()))
-        <div>
-            <div data-profile-panel="overview" hidden="@(selected != "Overview")">
-                <section class="panel studio-profile-panel" aria-labelledby="information-heading">
-                    <h2 id="information-heading">Tool information</h2>
-                    <dl class="studio-metadata">
-                        <div><dt>Identifier</dt><dd><code>@tool.Name</code></dd></div>
-                        <div><dt>Provider</dt><dd>@tool.Type</dd></div>
-                        @if (Model.IntegrationId.HasValue && Model.IntegrationName is not null)
-                        {
-                            <div><dt>Integration</dt><dd><a class="tool-integration-link" asp-controller="McpServers" asp-action="Profile" asp-route-id="@Model.IntegrationId" asp-route-projectId="@project?.Id">@Model.IntegrationName</a></dd></div>
-                        }
-                    </dl>
-                </section>
-                <div class="studio-profile-stack tool-overview-management">
-                    <div class="mcp-management-grid">
-                    <section class="panel studio-profile-panel">
+<profile-layout data-profile-tabs>
+    @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Tool profile sections", tabs.Select(tab => new ProfileNavigationItem(tab == "Manage Agents" ? "Agents" : tab == "Manage Permissions" ? "Permissions" : tab, tab switch { "Overview" => "overview", "Manage Agents" => "agents", "Manage Permissions" => "shield-check", "About" => "directory", _ => "tools" }, Url.Action("Profile", new { id = tool.Id, projectId = project?.Id, tab = tab.ToLowerInvariant().Replace(' ', '-') })!, selected == tab)).ToArray()))
+    <div>
+        <div data-profile-panel="overview" hidden="@(selected != "Overview")">
+            <section class="panel studio-profile-panel" aria-labelledby="information-heading">
+                <h2 id="information-heading">Tool information</h2>
+                <dl class="studio-metadata">
+                    <div><dt>Identifier</dt><dd><code>@tool.Name</code></dd></div>
+                    <div><dt>Provider</dt><dd>@tool.Type</dd></div>
+                    @if (Model.IntegrationId.HasValue && Model.IntegrationName is not null)
+                    {
+                        <div><dt>Integration</dt><dd><a class="tool-integration-link" asp-controller="McpServers" asp-action="Profile" asp-route-id="@Model.IntegrationId" asp-route-projectId="@project?.Id">@Model.IntegrationName</a></dd></div>
+                    }
+                </dl>
+            </section>
+            <div class="studio-profile-stack tool-overview-management">
+                <div class="mcp-management-grid">
+                    <section class="panel studio-profile-panel studio-management-panel">
                         <h2>Tool availability</h2>
                         <p>Tool availability is managed independently for each agent in a project. Open an assigned agent's Tools tab to enable or disable this tool.</p>
                     </section>
                     @if (owner)
                     {
-                        <section class="panel studio-profile-panel">
+                        <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete tool</h2>
-                            <p>Remove this tool from the workspace catalog. It will become unavailable in every project.</p>
+                            <p>Delete this tool. Its record is retained. Tools assigned to agents cannot be deleted.</p>
                             <div class="mcp-management-actions">
                                 <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog" aria-controls="tool-delete-dialog">Delete tool</button>
                             </div>
                         </section>
                     }
-                    </div>
                 </div>
             </div>
-            @if (owner || project is not null)
-            {
-                <div data-profile-panel="manage-agents" hidden="@(selected != "Manage Agents")">
-                    <section class="panel studio-profile-panel studio-roster" aria-labelledby="agents-heading">
-                        <div class="studio-profile-panel-heading">
-                            <div class="studio-profile-heading-copy"><h2 id="agents-heading">Agents</h2>
-                                <p class="studio-profile-description">@(project is null ? "Agents assigned to this tool." : "Assigned agents registered in this project.")</p>
-                            </div>
+        </div>
+        @if (owner || project is not null)
+        {
+            <div data-profile-panel="manage-agents" hidden="@(selected != "Manage Agents")">
+                <section class="panel studio-profile-panel studio-roster" aria-labelledby="agents-heading">
+                    <div class="studio-profile-panel-heading">
+                        <div class="studio-profile-heading-copy">
+                            <h2 id="agents-heading">Agents</h2>
+                            <p class="studio-profile-description">@(project is null ? "Agents assigned to this tool." : "Assigned agents registered in this project.")</p>
+                        </div>
 
+                    </div>
+                    @if (assigned.Length == 0)
+                    {
+                        <div class="panel studio-empty">
+                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
+                            <h2>No agents assigned</h2>
+                            <p>No agents have access to this tool.</p>
                         </div>
-                        @if (assigned.Length == 0)
-                        {
-                            <div class="panel studio-empty"><strong>No agents assigned</strong><p>No agents have access to this tool.</p></div>
-                        }
-                        else
-                        {
-                            <ul class="studio-card-grid" role="list" aria-label="Assigned agents list">
-                                @foreach (var agent in assigned)
-                                {
-                                    <li class="panel studio-agent-card mcp-server-card">
-                                        <div class="studio-person">
-                                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
-                                            <div class="mcp-server-identity">
-                                                <h3><a asp-controller="Agents" asp-action="@(project is null ? "Profile" : "ProjectProfile")" asp-route-id="@agent.Id" asp-route-projectId="@project?.Id">@agent.Name</a></h3>
-                                                <p class="studio-card-role">@agent.DisciplineName</p>
-                                            </div>
+                    }
+                    else
+                    {
+                        <ul class="studio-card-grid" role="list" aria-label="Assigned agents list">
+                            @foreach (var agent in assigned)
+                            {
+                                <li class="panel studio-agent-card mcp-server-card">
+                                    <div class="studio-person">
+                                        <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
+                                        <div class="mcp-server-identity">
+                                            <h3><a asp-controller="Agents" asp-action="@(project is null ? "Profile" : "ProjectProfile")" asp-route-id="@agent.Id" asp-route-projectId="@project?.Id">@agent.Name</a></h3>
+                                            <p class="studio-card-role">@agent.DisciplineName</p>
                                         </div>
-                                        <div class="studio-card-footer">
-                                            <div class="mcp-card-badges">
-                                                <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
-                                                <span class="studio-model-badge">@(agent.ActiveVersionNumber is int version ? $"Version: {version}" : "Version: None")</span>
-                                            </div>
+                                    </div>
+                                    <div class="studio-card-footer">
+                                        <div class="mcp-card-badges">
+                                            <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
+                                            <span class="studio-model-badge">@(agent.ActiveVersionNumber is int version ? $"Version: {version}" : "Version: None")</span>
                                         </div>
-                                    </li>
-                                }
-                            </ul>
-                        }
-                    </section>
-                </div>
-            }
-            @if (owner)
-            {
-                <div data-profile-panel="manage-permissions" hidden="@(selected != "Manage Permissions")">
-                    <section class="panel studio-profile-panel" aria-labelledby="user-permissions-heading">
-                        <div class="studio-profile-panel-heading">
-                            <div class="studio-profile-heading-copy"><h2 id="user-permissions-heading">Permissions</h2>
-                                <p class="studio-profile-description">Choose which user roles can use this tool, then save your changes.</p>
-                            </div>
-                        </div>
-                        <form class="studio-form tool-inline-permissions-form" asp-action="UserPermissions" asp-route-id="@tool.Id" asp-route-projectId="@project?.Id" asp-route-tab="manage-permissions" method="post" data-user-role-save>
-                            <fieldset class="studio-fieldset">
-                                <legend class="tool-secondary-legend">Authorized user roles</legend>
-                                <div class="tool-permissions-grid">
-                                    @foreach (var role in Enum.GetValues<UserRole>())
-                                    {
-                                        <label class="tool-permission-option">
-                                            @await Html.PartialAsync("_SidebarIcon", "shield-check")
-                                            <span>@role</span>
-                                            <input type="checkbox" name="roles" value="@role" checked="@tool.AllowedUserRoles.Contains(role)" />
-                                        </label>
-                                    }
-                                </div>
-                            </fieldset>
-                            <p data-user-role-error role="alert" hidden></p>
-                            <div class="studio-footer">
-                                <partial name="_ActionButton" model="ActionButtonModel.Save()" />
-                            </div>
-                        </form>
-                    </section>
-                </div>
-            }
-            <div data-profile-panel="schema" hidden="@(selected != "Schema")">
-                <partial name="_ToolSchema" model="tool" />
-            </div>
-            <div data-profile-panel="about" hidden="@(selected != "About")">
-                <section class="panel studio-profile-panel" aria-labelledby="about-heading">
-                    <h2 id="about-heading">About</h2>
-                    <p class="studio-profile-description">Details and catalog metadata for this tool.</p>
-                    <p>@tool.Description</p>
-                    <dl class="studio-metadata">
-                        <div><dt>Created (UTC)</dt><dd><time datetime="@tool.CreatedAtUtc.ToString("O")">@tool.CreatedAtUtc.ToString("MMM d, yyyy")</time></dd></div>
-                        @if (tool.UpdatedAtUtc is { } updated)
-                        {
-                            <div><dt>Last updated (UTC)</dt><dd><time datetime="@updated.ToString("O")">@updated.ToString("MMM d, yyyy")</time></dd></div>
-                        }
-                    </dl>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
                 </section>
             </div>
-            @if (owner)
-            {
-                <partial name="~/Views/Tools/Forms/_ToolDeleteDialog.cshtml" model="Model" />
-            }
+        }
+        @if (owner)
+        {
+            <div data-profile-panel="manage-permissions" hidden="@(selected != "Manage Permissions")">
+                <section class="panel studio-profile-panel" aria-labelledby="user-permissions-heading">
+                    <div class="studio-profile-panel-heading">
+                        <div class="studio-profile-heading-copy">
+                            <h2 id="user-permissions-heading">Permissions</h2>
+                            <p class="studio-profile-description">Choose which user roles can use this tool, then save your changes.</p>
+                        </div>
+                    </div>
+                    <form class="studio-form tool-inline-permissions-form" asp-action="UserPermissions" asp-route-id="@tool.Id" asp-route-projectId="@project?.Id" asp-route-tab="manage-permissions" method="post" data-user-role-save>
+                        <fieldset class="studio-fieldset">
+                            <legend class="tool-secondary-legend">Authorized user roles</legend>
+                            <div class="tool-permissions-grid">
+                                @foreach (var role in Enum.GetValues<UserRole>())
+                                {
+                                    <label class="tool-permission-option">
+                                        @await Html.PartialAsync("_SidebarIcon", "shield-check")
+                                        <span>@role</span>
+                                        <input type="checkbox" name="roles" value="@role" checked="@tool.AllowedUserRoles.Contains(role)" />
+                                    </label>
+                                }
+                            </div>
+                        </fieldset>
+                        <p data-user-role-error role="alert" hidden></p>
+                        <div class="studio-footer">
+                            <partial name="_ActionButton" model="ActionButtonModel.Save()" />
+                        </div>
+                    </form>
+                </section>
+            </div>
+        }
+        <div data-profile-panel="schema" hidden="@(selected != "Schema")">
+            <partial name="_ToolSchema" model="tool" />
         </div>
-    </profile-layout>
+        <div data-profile-panel="about" hidden="@(selected != "About")">
+            <section class="panel studio-profile-panel" aria-labelledby="about-heading">
+                <h2 id="about-heading">About</h2>
+                <p class="studio-profile-description">Details and catalog metadata for this tool.</p>
+                <p>@tool.Description</p>
+                <dl class="studio-metadata">
+                    <div><dt>Created (UTC)</dt><dd><time datetime="@tool.CreatedAtUtc.ToString("O")">@tool.CreatedAtUtc.ToString("MMM d, yyyy")</time></dd></div>
+                    @if (tool.UpdatedAtUtc is { } updated)
+                    {
+                        <div><dt>Last updated (UTC)</dt><dd><time datetime="@updated.ToString("O")">@updated.ToString("MMM d, yyyy")</time></dd></div>
+                    }
+                </dl>
+            </section>
+        </div>
+        @if (owner)
+        {
+            <partial name="~/Views/Tools/Forms/_ToolDeleteDialog.cshtml" model="Model" />
+        }
+    </div>
+</profile-layout>
 </section>
 
 @section Scripts {

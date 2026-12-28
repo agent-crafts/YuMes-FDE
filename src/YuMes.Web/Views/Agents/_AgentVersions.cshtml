@@ -20,9 +20,15 @@
         @if (activeVersion is not null)
         {
             <div class="studio-current-version" data-status="Active">
-                <div class="studio-profile-panel-heading">
-                    <h3>Version @activeVersion.VersionNumber</h3>
-                    <span class="studio-pill" data-status="Active">Active</span>
+                <div class="studio-version-heading">
+                    <div class="studio-version-heading-copy">
+                        <h3>Version @activeVersion.VersionNumber</h3>
+                        <span class="studio-pill" data-status="Active">Active</span>
+                    </div>
+                    @if (!projectVersions && User.IsInRole("Owner"))
+                    {
+                        <button type="button" class="btn studio-icon-button" aria-label="Test version @activeVersion.VersionNumber" title="Test version @activeVersion.VersionNumber" aria-haspopup="dialog" aria-controls="agent-playground-dialog" data-playground-url="@Url.Action("CatalogVersionPlayground", new { id = Model.Id, versionId = activeVersion.Id })" disabled="@(!activeVersion.HasConfiguredModel)">@await Html.PartialAsync("_SidebarIcon", "agents")</button>
+                    }
                 </div>
                 <partial name="_VersionConfiguration" model="activeVersion" />
                 <div class="studio-version-actions">
@@ -42,19 +48,25 @@
             @foreach (var version in historyVersions)
             {
                 <article class="panel studio-profile-panel studio-version-row" data-status="@version.Status">
-                    <div class="studio-profile-panel-heading">
-                        <h3>Version @version.VersionNumber</h3>
-                        <span class="studio-pill" data-status="@version.Status">@version.Status</span>
+                    <div class="studio-version-heading">
+                        <div class="studio-version-heading-copy">
+                            <h3>Version @version.VersionNumber</h3>
+                            <span class="studio-pill" data-status="@version.Status">@version.Status</span>
+                        </div>
+                        @if (!projectVersions && User.IsInRole("Owner"))
+                        {
+                            <button type="button" class="btn studio-icon-button" aria-label="Test version @version.VersionNumber" title="Test version @version.VersionNumber" aria-haspopup="dialog" aria-controls="agent-playground-dialog" data-playground-url="@Url.Action("CatalogVersionPlayground", new { id = Model.Id, versionId = version.Id })" disabled="@(!version.HasConfiguredModel)">@await Html.PartialAsync("_SidebarIcon", "agents")</button>
+                        }
+                        else if (projectVersions && Model.Status == AgentStatus.Active && version.Status == AgentVersionStatus.Draft)
+                        {
+                            <button type="button" class="btn studio-icon-button" aria-label="Test draft" title="Test draft" aria-haspopup="dialog" aria-controls="agent-playground-dialog" data-playground-url="@Url.Action("TestDraft", new { id = Model.Id, versionId = version.Id, projectId = Model.ProjectId })">@await Html.PartialAsync("_SidebarIcon", "agents")</button>
+                        }
                     </div>
                     <partial name="_VersionConfiguration" model="version" />
                     <div class="studio-version-actions">
                         @if (version.Status == AgentVersionStatus.Draft)
                         {
                             <a class="btn" asp-route="@(projectVersions ? "ProjectAgentDraftEdit" : "AgentDraftEdit")" asp-route-routeProjectId="@Model.ProjectId" asp-route-id="@Model.Id" asp-route-versionId="@version.Id" data-agent-dialog-link>Edit draft</a>
-                            @if (projectVersions && Model.Status == AgentStatus.Active)
-                            {
-                                <button type="button" class="btn" data-playground-url="@Url.Action("TestDraft", new { id = Model.Id, versionId = version.Id, projectId = Model.ProjectId })">Test draft</button>
-                            }
                         }
                         <a class="btn" asp-route="@(projectVersions ? "ProjectAgentDraftNew" : "AgentDraftNew")" asp-route-routeProjectId="@Model.ProjectId" asp-route-id="@Model.Id" asp-route-sourceVersionId="@version.Id" data-agent-dialog-link>Copy to new draft</a>
                         @if (version.CanActivate)

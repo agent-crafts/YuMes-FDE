@@ -26,8 +26,10 @@ public sealed class DraftForm : IValidatableObject
     [Required, StringLength(AgentVersion.ModelLimit), RegularExpression(@"[^\x00]*")]
     public string Model { get; set; } = "";
 
-    [Required, Range(typeof(decimal), "0", "1")]
-    public decimal? Temperature { get; set; } = AgentVersion.DefaultTemperature;
+    public ModelReasoningEffort? ReasoningEffort { get; set; }
+
+    [Range(typeof(decimal), "0", "1")]
+    public decimal? Temperature { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

@@ -6,7 +6,7 @@
     var statusAction = disabled ? "Enable" : "Disable";
 }
 <div class="mcp-management-grid">
-    <section class="panel studio-profile-panel" aria-labelledby="agent-availability-heading">
+    <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="agent-availability-heading">
         <h2 id="agent-availability-heading">Agent availability</h2>
         @if (Model.ProjectId is null)
         {
@@ -42,7 +42,7 @@
     </section>
     @if (User.IsInRole("Owner"))
     {
-    <section class="panel studio-profile-panel" aria-labelledby="agent-deletion-heading">
+    <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="agent-deletion-heading">
         <h2 id="agent-deletion-heading">Delete agent</h2>
         <p>Remove this agent from the catalog and all projects. Its record and version history are retained.</p>
         <div class="mcp-management-actions">

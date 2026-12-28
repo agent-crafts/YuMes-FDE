@@ -158,6 +158,9 @@ public class ListToolsTests
 
     private sealed class ServerRepository(IReadOnlyList<McpServer> servers) : IMcpServerRepository
     {
+        public Task<IReadOnlyList<IntegrationCatalogCounts>> GetCatalogCountsAsync(
+            IReadOnlyCollection<Guid> serverIds, CancellationToken token) => throw new NotSupportedException();
+
         public int ListCalls { get; private set; }
         public Task<IReadOnlyList<McpServer>> ListByStatusAsync(bool? enabled, CancellationToken token)
         {
@@ -234,6 +237,10 @@ public class ListToolsTests
             (await ListAuthorizedForProjectAsync(projectId, agentId, userId, token)).Contains(candidate);
 
         public Guid? LastServerId { get; private set; }
+
+        public Task<IReadOnlySet<Guid>> GetReferencedIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token) =>
+            Task.FromResult<IReadOnlySet<Guid>>(tool.IsActive && ids.Contains(tool.Id) && tool.Permissions.Count > 0
+                ? new HashSet<Guid> { tool.Id } : new HashSet<Guid>());
 
         public Task<IReadOnlyList<Tool>> ListFilteredAsync(
             ToolType type,

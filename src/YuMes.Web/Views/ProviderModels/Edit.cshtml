@@ -1,0 +1,7 @@
+@model YuMes.Web.ViewModels.ProviderModels.ProviderModelForm
+@{ ViewData["Title"] = Model.Id.HasValue ? "Edit model" : "Add model"; }
+<section class="agent-studio">
+    <div class="panel studio-profile-panel">
+        <partial name="_ModelForm" model="Model" />
+    </div>
+</section>

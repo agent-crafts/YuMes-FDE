@@ -1,3 +1,5 @@
+using YuMes.Application.ProviderModels;
+using YuMes.Domain.Enums;
 using Mediator;
 using YuMes.Application.Agents.Helpers;
 using YuMes.Domain.Services;
@@ -10,10 +12,12 @@ public sealed record AddAgentDraftCommand(
     Guid AgentId,
     string Instructions,
     string Model,
-    decimal Temperature) : ICommand<AgentSaveResult>;
+    decimal? Temperature,
+    ModelReasoningEffort? ReasoningEffort = null) : ICommand<AgentSaveResult>;
 
 public sealed class AddAgentDraftHandler(
     IAgentRepository agents,
+    IProviderModelRepository models,
     IUnitOfWork work,
     IUserRepository users,
     IApplicationContext context)
@@ -28,6 +32,12 @@ public sealed class AddAgentDraftHandler(
                     return AgentSaveResult.NotFound;
                 }
 
+                if (!await ProviderModelAccess.SupportsAsync(
+                        models, command.Model, command.ReasoningEffort, command.Temperature, ct))
+                {
+                    return AgentSaveResult.InvalidTransition;
+                }
+
                 var agent = await agents.GetByIdAsync(command.AgentId, ct);
 
                 if (agent is null)
@@ -35,7 +45,7 @@ public sealed class AddAgentDraftHandler(
                     return AgentSaveResult.NotFound;
                 }
 
-                agent.AddDraft(command.Instructions, command.Model, command.Temperature);
+                agent.AddDraft(command.Instructions, command.Model, command.Temperature, command.ReasoningEffort);
                 return AgentSaveResult.Saved;
             },
             AgentSaveResult.Saved,

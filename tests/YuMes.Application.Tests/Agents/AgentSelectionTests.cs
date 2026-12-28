@@ -36,7 +36,8 @@ public sealed class AgentSelectionTests
         var empty = await handler.Handle(new(agent.Id, null, null), default);
         Assert.Equal(AgentSelectionStatus.Found, empty.Status);
         Assert.Equal("default-model", empty.Model);
-        Assert.Equal(AgentVersion.DefaultTemperature, empty.Temperature);
+        Assert.Null(empty.Temperature);
+        Assert.Null(empty.ReasoningEffort);
 
         var copy = await handler.Handle(new(agent.Id, null, published.Id), default);
         Assert.Equal(AgentSelectionStatus.Found, copy.Status);

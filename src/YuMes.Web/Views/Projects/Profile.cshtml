@@ -131,7 +131,7 @@
                 <div class="studio-delete-message">
                     <p>Removes this member's assignment to @project.Name. Their user account and other project assignments are retained.</p>
                     <dl class="studio-metadata studio-confirmation-details">
-                        <div><dt>Name</dt><dd>@member.DisplayName</dd></div>
+                        <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", member.DisplayName)</dd></div>
                         <div><dt>Email</dt><dd>@member.Email</dd></div>
                     </dl>
                 </div>

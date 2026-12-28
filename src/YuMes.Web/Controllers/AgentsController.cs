@@ -1,3 +1,4 @@
+using YuMes.Application.ProviderModels.Queries;
 using YuMes.Application.ProjectAgents.Queries;
 using YuMes.Application.ProjectAgents.Commands;
 using Mediator;
@@ -201,6 +202,75 @@ public sealed class AgentsController(
             _ => "Assignments changed concurrently. Reload and retry."
         };
         return RedirectToAction(nameof(Profile), new { id, tab = "tools" });
+    }
+
+    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
+    [HttpGet("{id:guid}/versions/{versionId:guid}/playground")]
+    public async Task<IActionResult> CatalogVersionPlayground(Guid id, Guid versionId, CancellationToken token)
+    {
+        Response.Headers.CacheControl = "no-store";
+        var agent = await sender.Send(new GetAgentVersionScopeQuery(id), token);
+        if (agent is null || !agent.Versions.Any(version => version.Id == versionId))
+        {
+            return NotFound();
+        }
+
+        ViewData["PlaygroundVersionId"] = versionId;
+        ViewData["CatalogVersionPlayground"] = true;
+        ViewData["TemporaryPlayground"] = true;
+        return PartialView("_AgentPlayground", agent);
+    }
+
+    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
+    [HttpPost("{id:guid}/playground/version", Name = "RunCatalogVersionPreview")]
+    public async Task<IActionResult> RunCatalogVersionPreview(
+        Guid id,
+        Guid selectedVersionId,
+        string? prompt,
+        List<AgentConversationTurn> history,
+        Guid? conversationVersion,
+        CancellationToken token)
+    {
+        Response.Headers.CacheControl = "no-store";
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(new { error = "Invalid request." });
+        }
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(90));
+
+        try
+        {
+            var result = await sender.Send(
+                new RunCatalogAgentVersionCommand(id, selectedVersionId, prompt, history, conversationVersion),
+                timeout.Token);
+
+            return result.Status switch
+            {
+                PlaygroundResultStatus.Completed => Json(new
+                {
+                    output = result.Output,
+                    html = PlaygroundMarkdown.Render(result.Output ?? string.Empty),
+                    activeVersionId = result.ActiveVersionId
+                }),
+                PlaygroundResultStatus.NotFound => NotFound(new { error = "Agent not found." }),
+                PlaygroundResultStatus.Unavailable => Conflict(new { error = "This version is unavailable or lacks a configured model." }),
+                PlaygroundResultStatus.VersionChanged => Conflict(new { error = "The version changed. Start a new chat." }),
+                _ => BadRequest(new { error = "Invalid prompt or conversation history." })
+            };
+        }
+        catch (Exception exception) when (!token.IsCancellationRequested &&
+            ((exception is OperationCanceledException && timeout.IsCancellationRequested) ||
+             (exception is TimeoutException && exception.Data["YuMes.ExecutionDeadlineExceeded"] is true)))
+        {
+            return StatusCode(504, new { error = "Execution timed out." });
+        }
+        catch (Exception exception) when (!token.IsCancellationRequested)
+        {
+            return StatusCode(502,
+                PlaygroundFailure.Create(exception, id, HttpContext.TraceIdentifier, environment.IsDevelopment(), logger));
+        }
     }
 
     [HttpGet("/projects/{projectId:guid}/agents/{id:guid}/playground")]
@@ -626,8 +696,10 @@ public sealed class AgentsController(
         {
             Instructions = result.Instructions,
             Model = result.Model,
-            Temperature = result.Temperature
+            Temperature = result.Temperature,
+            ReasoningEffort = result.ReasoningEffort
         };
+        ViewData["AvailableModels"] = await sender.Send(new ListAvailableModelsQuery(), token);
         Response.Headers.Vary = "X-YuMes-Agent-Dialog";
         Response.Headers.CacheControl = "no-store";
 
@@ -651,27 +723,31 @@ public sealed class AgentsController(
         CancellationToken token,
         [FromRoute] Guid? routeProjectId = null)
     {
-        if (!ModelState.IsValid)
+        if (ModelState.IsValid)
         {
-            var draft = await sender.Send(new GetAgentDraftQuery(id, versionId,
-                versionId.HasValue ? null : sourceVersionId, Redisplay: true, ProjectId: routeProjectId), token);
-
-            if (draft.Status != AgentSelectionStatus.Found)
+            var result = await sender.Send(new SaveAgentDraftCommand(
+                id, versionId, form.Instructions, form.Model, form.Temperature, routeProjectId, form.ReasoningEffort), token);
+            if (!result.InvalidModelSettings)
             {
-                return SelectionFailure(draft.Status);
+                return VersionResult(result.Status, id, "Draft saved.", routeProjectId);
             }
 
-            ViewData["AgentId"] = id;
-            ViewData["VersionId"] = versionId;
-            ViewData["VersionProjectId"] = routeProjectId;
-            SetDraftSource(draft.Source);
-            return await ShowProfileWithDraftAsync(draft.Agent!, form, token);
+            ModelState.AddModelError(nameof(form.Model), "Select an enabled model and supported settings.");
         }
 
-        var result = await sender.Send(new SaveAgentDraftCommand(
-            id, versionId, form.Instructions, form.Model, form.Temperature!.Value, routeProjectId), token);
+        var draft = await sender.Send(new GetAgentDraftQuery(id, versionId,
+            versionId.HasValue ? null : sourceVersionId, Redisplay: true, ProjectId: routeProjectId), token);
 
-        return VersionResult(result.Status, id, "Draft saved.", routeProjectId);
+        if (draft.Status != AgentSelectionStatus.Found)
+        {
+            return SelectionFailure(draft.Status);
+        }
+
+        ViewData["AgentId"] = id;
+        ViewData["VersionId"] = versionId;
+        ViewData["VersionProjectId"] = routeProjectId;
+        SetDraftSource(draft.Source);
+        return await ShowProfileWithDraftAsync(draft.Agent!, form, token);
     }
 
     private async Task<IActionResult> ShowProfileWithDraftAsync(
@@ -679,6 +755,7 @@ public sealed class AgentsController(
         DraftForm form,
         CancellationToken token)
     {
+        ViewData["AvailableModels"] = await sender.Send(new ListAvailableModelsQuery(), token);
         ViewData["SelectedProfileTab"] = "Versions";
         ViewData["OpenDraftForm"] = form;
 

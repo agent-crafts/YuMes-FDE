@@ -52,7 +52,8 @@ public partial class InitAgents : Migration
                 status = table.Column<int>(type: "integer", nullable: false),
                 instructions = table.Column<string>(type: "character varying(12000)", maxLength: 12000, nullable: false),
                 model = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
-                temperature = table.Column<decimal>(type: "numeric(3,2)", precision: 3, scale: 2, nullable: false),
+                temperature = table.Column<decimal>(type: "numeric(3,2)", precision: 3, scale: 2, nullable: true),
+                reasoning_effort = table.Column<int>(type: "integer", nullable: true),
                 activated_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                 created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 created_by = table.Column<Guid>(type: "uuid", nullable: true),
@@ -66,6 +67,7 @@ public partial class InitAgents : Migration
                 table.CheckConstraint("ck_agent_versions_number", "version_number > 0");
                 table.CheckConstraint("ck_agent_versions_status", "status IN (0,1,2)");
                 table.CheckConstraint("ck_agent_versions_temperature", "temperature BETWEEN 0 AND 1");
+                table.CheckConstraint("ck_agent_versions_reasoning_effort", "reasoning_effort IN (0,1,2,3,4)");
                 table.ForeignKey(
                     name: "FK_agent_versions_agents_agent_id",
                     column: x => x.agent_id,

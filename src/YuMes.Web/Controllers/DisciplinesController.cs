@@ -86,7 +86,7 @@ public sealed class DisciplinesController(ISender sender) : Controller
     {
         DisciplineSaveResult.ConfirmationMismatch => "The name must match exactly.",
         DisciplineSaveResult.NotFound => "Discipline not found.",
-        DisciplineSaveResult.HasMembers => "Reassign active agents and team members before deleting this discipline.",
+        DisciplineSaveResult.HasMembers => "Reassign active agents before deleting this discipline.",
         _ => "The discipline changed. Reload and try again."
     };
 

@@ -57,15 +57,6 @@ public sealed class ComingSoonController : Controller
         "Identify steps that require human review.",
         "Review workflow definitions before making them available.");
 
-    [HttpGet]
-    [Authorize(Roles = "Owner")]
-    public IActionResult AuditLogs() => Preview(
-        "Audit Logs", "reports",
-        "Review an accountable record of significant workspace and project actions.",
-        "Filter events by actor, project, action and date.",
-        "Inspect the outcome and relevant resource for each event.",
-        "Review records within your authorized scope.");
-
     private ViewResult Preview(string title, string icon, string description, params string[] capabilities) =>
         View("Index", new ComingSoonPage(title, icon, description, capabilities));
 }

@@ -80,6 +80,43 @@
         refresh();
     }
 
+    function initializeModelSettings(group) {
+        if (group.dataset.modelInitialized) return;
+        group.dataset.modelInitialized = 'true';
+        const model = group.querySelector('[data-model-id]');
+        const effort = group.querySelector('[data-model-effort]');
+        const temperature = group.querySelector('[data-model-temperature]');
+        const advanced = group.querySelector('[data-model-advanced]');
+        const help = group.querySelector('[data-model-help]');
+        const refresh = () => {
+            const option = model.selectedOptions[0];
+            const efforts = option?.dataset.efforts ? JSON.parse(option.dataset.efforts) : [];
+            const support = Number(option?.dataset.temperature || 0);
+            const selected = effort.value === '' ? null : Number(effort.value);
+            const effortSupported = selected === null || efforts.includes(selected);
+            const temperatureSupported = support === 1 || (support === 2 && selected === 0);
+            for (const item of effort.options) {
+                item.disabled = item.value !== '' && !efforts.includes(Number(item.value)) && !item.selected;
+            }
+            effort.setCustomValidity(effortSupported ? '' : 'Choose a supported effort or provider default.');
+            temperature.disabled = !temperatureSupported;
+            advanced.hidden = !temperatureSupported;
+            help.textContent = !option?.dataset.efforts
+                ? 'Select an enabled model configured by the workspace administrator.'
+                : !effortSupported
+                    ? 'Choose a supported reasoning effort or provider default.'
+                    : support === 2 && !temperatureSupported
+                        ? 'Temperature is available only with None reasoning effort.'
+                        : 'Leave optional settings blank to use provider defaults.';
+        };
+        temperature.addEventListener('invalid', () => { temperature.closest('details').open = true; });
+        group.addEventListener('input', refresh);
+        group.addEventListener('change', refresh);
+        refresh();
+    }
+
+    document.querySelectorAll('[data-model-settings]').forEach(initializeModelSettings);
+
     const dialog = document.getElementById('agent-profile-dialog');
     if (!dialog || typeof dialog.showModal !== 'function') return;
 
@@ -162,6 +199,7 @@
     }
 
     function openProfile() {
+        dialog.querySelectorAll('[data-model-settings]').forEach(initializeModelSettings);
         dialog.querySelectorAll('[data-instruction-tabs]').forEach(initializeInstructionEditor);
         dialog.showModal();
         dialog.querySelector('.input-validation-error')?.focus();

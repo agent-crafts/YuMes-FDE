@@ -2,6 +2,6 @@
 <div class="studio-delete-message">
     <p>@Model.Effect</p>
     <dl class="studio-metadata studio-confirmation-details">
-        <div><dt>Name</dt><dd>@Model.Name</dd></div>
+        <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", Model.Name)</dd></div>
     </dl>
 </div>

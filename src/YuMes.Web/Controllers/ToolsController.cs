@@ -94,6 +94,12 @@ public sealed class ToolsController(ISender sender) : Controller
         if (result == ToolManagementResult.NotFound) return NotFound();
         if (result == ToolManagementResult.Invalid) return BadRequest();
         if (result == ToolManagementResult.Conflict) return Conflict("Tool changed concurrently. Reload and retry.");
+        if (result == ToolManagementResult.InUse)
+        {
+            TempData["ToolNotice"] = "This tool is assigned to agents and cannot be deleted. Disable it for each agent instead.";
+            TempData["ToolNoticeError"] = true;
+            return RedirectToAction(nameof(Profile), new { id, projectId });
+        }
         if (result == ToolManagementResult.ConfirmationMismatch)
         {
             TempData["ToolNotice"] = "The name must match the tool’s current display name exactly.";

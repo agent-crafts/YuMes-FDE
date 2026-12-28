@@ -5,4 +5,10 @@ namespace YuMes.Agentic.Core;
 /// <param name="Instructions">System instructions describing the agent's behavior.</param>
 /// <param name="Model">Model identifier; null uses the configured provider default.</param>
 /// <param name="Temperature">Optional sampling temperature; null leaves the provider default.</param>
-public sealed record AgentDefinition(string Name, string Instructions, string? Model = null, float? Temperature = null);
+/// <param name="ReasoningEffort">Optional reasoning effort; null leaves the provider default.</param>
+public sealed record AgentDefinition(
+    string Name,
+    string Instructions,
+    string? Model = null,
+    float? Temperature = null,
+    AgentReasoningEffort? ReasoningEffort = null);

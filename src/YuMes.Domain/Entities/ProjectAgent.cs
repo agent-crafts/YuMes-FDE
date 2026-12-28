@@ -33,14 +33,15 @@ public sealed class ProjectAgent : Base
             throw new ArgumentException("An active version of the assigned catalog agent is required.", nameof(source));
         }
 
-        var version = ProjectAgentVersion.Create(Id, source.Id, 1, source.Instructions, source.Model, source.Temperature);
+        var version = ProjectAgentVersion.Create(Id, source.Id, 1, source.Instructions, source.Model, source.Temperature, source.ReasoningEffort);
         versions.Add(version);
         version.Activate();
         MarkUpdated();
         return version;
     }
 
-    public ProjectAgentVersion AddDraft(string instructions, string model, decimal temperature)
+    public ProjectAgentVersion AddDraft(string instructions, string model, decimal? temperature,
+        ModelReasoningEffort? reasoningEffort = null)
     {
         if (versions.Count == 0)
         {
@@ -48,7 +49,7 @@ public sealed class ProjectAgent : Base
         }
 
         var number = checked(versions.Max(v => v.VersionNumber) + 1);
-        var version = ProjectAgentVersion.Create(Id, null, number, instructions, model, temperature);
+        var version = ProjectAgentVersion.Create(Id, null, number, instructions, model, temperature, reasoningEffort);
         versions.Add(version);
         MarkUpdated();
         return version;
@@ -58,14 +59,15 @@ public sealed class ProjectAgent : Base
         ProjectAgentVersion version,
         string instructions,
         string model,
-        decimal temperature)
+        decimal? temperature,
+        ModelReasoningEffort? reasoningEffort = null)
     {
         if (!versions.Contains(version))
         {
             throw new ArgumentException("Version does not belong to this project agent.", nameof(version));
         }
 
-        version.UpdateDraft(instructions, model, temperature);
+        version.UpdateDraft(instructions, model, temperature, reasoningEffort);
         MarkUpdated();
     }
 

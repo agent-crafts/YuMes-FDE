@@ -13,6 +13,7 @@ internal sealed class AgentVersionConfiguration : BaseEntityConfiguration<AgentV
         {
             table.HasCheckConstraint("ck_agent_versions_number", "version_number > 0");
             table.HasCheckConstraint("ck_agent_versions_temperature", "temperature BETWEEN 0 AND 1");
+            table.HasCheckConstraint("ck_agent_versions_reasoning_effort", "reasoning_effort IN (0,1,2,3,4)");
             table.HasCheckConstraint("ck_agent_versions_status", "status IN (0,1,2)");
             table.HasCheckConstraint("ck_agent_versions_activation", "(status = 0 AND activated_at_utc IS NULL) OR (status <> 0 AND activated_at_utc IS NOT NULL AND lower(btrim(model)) NOT IN ('', 'unconfigured'))");
         });
@@ -23,6 +24,7 @@ internal sealed class AgentVersionConfiguration : BaseEntityConfiguration<AgentV
         builder.Property(v => v.Instructions).HasColumnName("instructions").HasMaxLength(AgentVersion.InstructionsLimit).IsRequired();
         builder.Property(v => v.Model).HasColumnName("model").HasMaxLength(AgentVersion.ModelLimit).IsRequired();
         builder.Property(v => v.Temperature).HasColumnName("temperature").HasPrecision(3, 2);
+        builder.Property(v => v.ReasoningEffort).HasColumnName("reasoning_effort").HasConversion<int>();
         builder.Property(v => v.ActivatedAtUtc).HasColumnName("activated_at_utc");
         builder.HasIndex(v => new { v.AgentId, v.VersionNumber }).IsUnique().HasDatabaseName("ux_agent_versions_number");
         builder.HasIndex(v => v.AgentId).IsUnique().HasFilter("status = 1").HasDatabaseName("one_active_version_per_agent");

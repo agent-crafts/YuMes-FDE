@@ -7,7 +7,7 @@
     var projectId = ViewData["SelectedProjectId"] as Guid?;
     var canViewTools = User.IsInRole("Owner") || projectId.HasValue;
     var tabs = canViewTools
-        ? new[] { "Overview", "Tools", "Configurations", "Playground" }
+        ? new[] { "Overview", "Tools", "Agents", "Configurations", "Playground" }
         : new[] { "Overview", "Configurations", "Playground" };
     var selected = tabs.FirstOrDefault(tab => string.Equals(tab, (ViewData["SelectedTab"] as string ?? Context.Request.Query["tab"].ToString()), StringComparison.OrdinalIgnoreCase)) ?? "Overview";
 }
@@ -55,9 +55,9 @@
 
                 <partial name="_ModalHeading" model='new ModalModel("mcp-manage-title", $"{statusAction} {Model.Name}?", "trash")' />
                 <div data-mcp-confirmation-message class="studio-delete-message">
-                    <p data-mcp-confirmation-description>This integration will be removed from the workspace catalog and its tools will become unavailable in every project.</p>
+                    <p data-mcp-confirmation-description>Delete this integration. Its record is retained. Integrations with tools assigned to agents cannot be deleted.</p>
                     <dl class="studio-metadata studio-confirmation-details">
-                        <div><dt>Name</dt><dd>@Model.Name</dd></div>
+                        <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", Model.Name)</dd></div>
                         <div><dt>Host</dt><dd>@(new Uri(Model.Endpoint).Host)</dd></div>
                     </dl>
                 </div>
@@ -84,7 +84,7 @@
                 <div class="@(enable ? "studio-enable-message" : "studio-delete-message")">
                     <p>@(enable ? "Authorized agents can use this integration’s enabled tools in the selected project." : "Agents will lose access to this integration’s tools in the selected project. Other projects retain their settings.")</p>
                     <dl class="studio-metadata studio-confirmation-details">
-                        <div><dt>Name</dt><dd>@Model.Name</dd></div>
+                        <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", Model.Name)</dd></div>
                         <div><dt>Host</dt><dd>@(new Uri(Model.Endpoint).Host)</dd></div>
                     </dl>
                 </div>
@@ -105,7 +105,7 @@
     }
 
     <profile-layout>
-        @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Integration profile sections", tabs.Select(tab => new ProfileNavigationItem(tab == "Playground" ? "Connection Test" : tab, tab == "Overview" ? "overview" : tab == "Tools" ? "tools" : tab == "Configurations" ? "sliders-horizontal" : "flask-conical", Url.Action("Profile", new { id = Model.Id, projectId, tab = tab.ToLowerInvariant() })!, selected == tab, McpTab: tab.ToLowerInvariant())).ToArray()))
+        @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Integration profile sections", tabs.Select(tab => new ProfileNavigationItem(tab == "Playground" ? "Connection Test" : tab, tab == "Overview" ? "overview" : tab == "Tools" ? "tools" : tab == "Agents" ? "agents" : tab == "Configurations" ? "sliders-horizontal" : "flask-conical", Url.Action("Profile", new { id = Model.Id, projectId, tab = tab.ToLowerInvariant() })!, selected == tab, McpTab: tab.ToLowerInvariant())).ToArray()))
         <div>
             <div class="studio-profile-stack" data-mcp-profile-panel="overview" hidden="@(selected != "Overview")">
             <section class="panel studio-profile-panel" aria-labelledby="connection-heading">
@@ -120,7 +120,7 @@
             @if ((projectItem is not null && projectId.HasValue) || User.IsInRole("Owner"))
             {
                 <div class="mcp-management-grid">
-                    <section class="panel studio-profile-panel">
+                    <section class="panel studio-profile-panel studio-management-panel">
                         <h2>Integration availability</h2>
                         @if (projectItem is not null && projectId.HasValue)
                         {
@@ -136,9 +136,9 @@
                     </section>
                     @if (User.IsInRole("Owner"))
                     {
-                        <section class="panel studio-profile-panel">
+                        <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete integration</h2>
-                            <p>Remove this integration from the workspace catalog. Its tools will become unavailable in every project.</p>
+                            <p>Delete this integration. Its record is retained. Integrations with tools assigned to agents cannot be deleted.</p>
                             <div class="mcp-management-actions">
                                 <button type="button" class="btn studio-danger" data-mcp-manage-open aria-haspopup="dialog" aria-controls="mcp-manage-dialog">Delete integration</button>
                             </div>
@@ -151,6 +151,53 @@
             {
                 <div class="studio-profile-stack" data-mcp-profile-panel="tools" hidden="@(selected != "Tools")">
                     <partial name="~/Views/McpServers/_ToolsPanel.cshtml" model="Model" />
+                </div>
+            }
+            @if (canViewTools)
+            {
+                var assignedAgents = ViewData["IntegrationAssignedAgents"] as IReadOnlyList<YuMes.Application.McpServers.Queries.IntegrationAssignedAgent> ?? [];
+                <div class="studio-profile-stack" data-mcp-profile-panel="agents" hidden="@(selected != "Agents")">
+                    <section class="panel studio-profile-panel studio-roster" aria-labelledby="integration-agents-heading">
+                        <div class="studio-profile-panel-heading">
+                            <div class="studio-profile-heading-copy">
+                                <h2 id="integration-agents-heading">Agents</h2>
+                                <p class="studio-profile-description">@(projectId.HasValue
+                                    ? "Assigned agents registered in this project."
+                                    : "Agents assigned to this integration’s tools.")</p>
+                            </div>
+                        </div>
+                        @if (assignedAgents.Count == 0)
+                        {
+                            <div class="panel studio-empty">
+                                <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
+                                <h2>No agents assigned</h2>
+                                <p>No agents are assigned to this integration’s tools.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <ul class="studio-card-grid" role="list" aria-label="Assigned agents list">
+                                @foreach (var agent in assignedAgents)
+                                {
+                                    <li class="panel studio-agent-card mcp-server-card">
+                                        <div class="studio-person">
+                                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
+                                            <div class="mcp-server-identity">
+                                                <h3><a asp-controller="Agents" asp-action="@(projectId is null ? "Profile" : "ProjectProfile")" asp-route-id="@agent.Id" asp-route-projectId="@projectId">@agent.Name</a></h3>
+                                                <p class="studio-card-role">@agent.DisciplineName</p>
+                                            </div>
+                                        </div>
+                                        <div class="studio-card-footer">
+                                            <div class="mcp-card-badges">
+                                                <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
+                                                <span class="studio-model-badge">@(agent.ActiveVersionNumber is int version ? $"Version: {version}" : "Version: None")</span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </section>
                 </div>
             }
             <div class="studio-profile-stack" data-mcp-profile-panel="configurations" hidden="@(selected != "Configurations")">

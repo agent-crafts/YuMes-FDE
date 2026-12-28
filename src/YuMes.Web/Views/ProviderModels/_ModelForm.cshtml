@@ -1,0 +1,52 @@
+@model YuMes.Web.ViewModels.ProviderModels.ProviderModelForm
+@using YuMes.Domain.Enums
+    <form class="studio-form provider-model-form" asp-action="Save" method="post">
+        <partial name="_ModalHeading" model='new ModalModel("model-dialog-title", Model.Id.HasValue ? "Edit model" : "Add model", Model.Id.HasValue ? "edit" : "plus")' />
+        <p class="studio-help">Changes apply to future draft saves. Existing agent versions retain their settings.</p>
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="Provider" type="hidden" />
+        <input asp-for="ReturnToProfile" type="hidden" />
+        <div asp-validation-summary="ModelOnly" role="alert"></div>
+        <div class="studio-fields">
+            <div class="studio-field">
+                <label>Provider</label>
+                <div class="model-provider-value">@Model.Provider</div>
+            </div>
+            <div class="studio-field">
+                <label asp-for="ModelId"></label>
+                <input asp-for="ModelId" readonly="@Model.Id.HasValue" />
+                <span asp-validation-for="ModelId"></span>
+            </div>
+            <div class="studio-field">
+                <label asp-for="DisplayName"></label>
+                <input asp-for="DisplayName" />
+                <span asp-validation-for="DisplayName"></span>
+            </div>
+            <div class="studio-field">
+                <label asp-for="TemperatureSupport">Temperature support</label>
+                <select asp-for="TemperatureSupport">
+                    <option value="0">Unsupported</option>
+                    <option value="1">Supported</option>
+                    <option value="2">Only with None reasoning effort</option>
+                </select>
+                <span asp-validation-for="TemperatureSupport"></span>
+            </div>
+        </div>
+        <fieldset class="studio-fieldset model-effort-fieldset">
+            <legend>Supported reasoning efforts</legend>
+            <p class="studio-help">Leave unchecked for models without configurable reasoning effort.</p>
+            <div class="model-effort-options">
+                @foreach (var effort in Enum.GetValues<ModelReasoningEffort>())
+                {
+                    <label class="model-effort-option">
+                        <input type="checkbox" name="Efforts" value="@((int)effort)" checked="@Model.Efforts.Contains(effort)" />
+                        <span>@(effort == ModelReasoningEffort.ExtraHigh ? "Extra high" : effort.ToString())</span>
+                    </label>
+                }
+            </div>
+        </fieldset>
+        <modal-footer>
+            <a class="btn" asp-action="Index" data-close-model-dialog>Cancel</a>
+            <partial name="_ActionButton" model='(ActionButtonModel.Save() with { Label = "Save model" })' />
+        </modal-footer>
+    </form>

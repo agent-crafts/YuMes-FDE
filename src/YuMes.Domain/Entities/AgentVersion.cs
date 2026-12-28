@@ -10,7 +10,7 @@ public sealed class AgentVersion : Base
     public const string UnconfiguredModel = "unconfigured";
 
     // EF binds this constructor when materializing existing versions, including migrated drafts.
-    private AgentVersion(Guid agentId, int versionNumber, string instructions, string model, decimal temperature, AgentVersionStatus status)
+    private AgentVersion(Guid agentId, int versionNumber, string instructions, string model, decimal? temperature, AgentVersionStatus status)
     {
         AgentId = agentId;
         VersionNumber = versionNumber;
@@ -20,9 +20,10 @@ public sealed class AgentVersion : Base
         Status = status;
     }
 
-    internal static AgentVersion Create(Guid agentId, int versionNumber, string instructions, string model, decimal temperature) =>
+    internal static AgentVersion Create(Guid agentId, int versionNumber, string instructions, string model, decimal? temperature, ModelReasoningEffort? reasoningEffort = null) =>
         new(agentId, versionNumber, Agent.ValidateText(instructions, InstructionsLimit, nameof(instructions)),
-            ValidateModel(model), ValidateTemperature(temperature), AgentVersionStatus.Draft);
+            ValidateModel(model), ValidateTemperature(temperature), AgentVersionStatus.Draft)
+        { ReasoningEffort = ValidateReasoningEffort(reasoningEffort) };
 
     public Guid AgentId { get; private set; }
     public Agent Agent { get; private set; } = null!;
@@ -30,21 +31,25 @@ public sealed class AgentVersion : Base
     public AgentVersionStatus Status { get; private set; }
     public string Instructions { get; private set; }
     public string Model { get; private set; }
-    public decimal Temperature { get; private set; }
+    public decimal? Temperature { get; private set; }
+    public ModelReasoningEffort? ReasoningEffort { get; private set; }
     public DateTimeOffset? ActivatedAtUtc { get; private set; }
     public bool HasConfiguredModel =>
         !string.IsNullOrWhiteSpace(Model) &&
         !string.Equals(Model, UnconfiguredModel, StringComparison.OrdinalIgnoreCase);
 
-    internal void UpdateDraft(string instructions, string model, decimal temperature)
+    internal void UpdateDraft(
+        string instructions, string model, decimal? temperature, ModelReasoningEffort? reasoningEffort = null)
     {
         if (Status != AgentVersionStatus.Draft) throw new InvalidOperationException("Only drafts can be edited.");
         var newInstructions = Agent.ValidateText(instructions, InstructionsLimit, nameof(instructions));
         var newModel = ValidateModel(model);
         var newTemperature = ValidateTemperature(temperature);
+        var newEffort = ValidateReasoningEffort(reasoningEffort);
         Instructions = newInstructions;
         Model = newModel;
         Temperature = newTemperature;
+        ReasoningEffort = newEffort;
         MarkUpdated();
     }
 
@@ -74,6 +79,17 @@ public sealed class AgentVersion : Base
             : throw new ArgumentException("Enter a model identifier.", nameof(model));
     }
 
-    private static decimal ValidateTemperature(decimal value) => value is >= 0 and <= 1 && decimal.Round(value, 2) == value
-        ? value : throw new ArgumentOutOfRangeException(nameof(value), "Use 0 to 1 with at most two decimal places.");
+    internal static ModelReasoningEffort? ValidateReasoningEffort(ModelReasoningEffort? value) =>
+        value is null || Enum.IsDefined(value.Value)
+            ? value : throw new ArgumentOutOfRangeException(nameof(value));
+
+    private static decimal? ValidateTemperature(decimal? value)
+    {
+        if (value is null || value is >= 0 and <= 1 && decimal.Round(value.Value, 2) == value)
+        {
+            return value;
+        }
+
+        throw new ArgumentOutOfRangeException(nameof(value), "Use 0 to 1 with at most two decimal places.");
+    }
 }

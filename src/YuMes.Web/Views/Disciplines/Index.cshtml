@@ -7,7 +7,7 @@
                 <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "shapes")</span>
                 <div>
                     <h1 id="disciplines-heading" class="m-0 text-[18px] tracking-tight">Disciplines</h1>
-                    <p class="studio-roster-description">Manage your engineering disciplines.</p>
+                    <p class="studio-roster-description">Manage disciplines and review the agents assigned to each discipline.</p>
                 </div>
             </div>
             <button class="btn primary studio-add-agent studio-icon-button" aria-label="Add discipline" title="Add discipline" type="button" data-discipline-dialog="discipline-create" aria-haspopup="dialog" aria-controls="discipline-create">@await Html.PartialAsync("_SidebarIcon", "plus")</button>
@@ -22,17 +22,17 @@
     {
         <div class="panel studio-empty mcp-server-empty">
             <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "shapes")</span>
-            <h2>No disciplines yet</h2>
+            <h2>No disciplines registered</h2>
             <p>Add a discipline to organize your engineering team.</p>
             <button class="btn primary" type="button" data-discipline-dialog="discipline-create" aria-haspopup="dialog" aria-controls="discipline-create">@await Html.PartialAsync("_SidebarIcon", "shapes") Add discipline</button>
         </div>
     }
     else
     {
-        <section class="studio-roster" aria-labelledby="discipline-roster-heading">
+        <section class="studio-roster" aria-labelledby="disciplines-heading">
             <div class="studio-group-heading">
-                <h2 id="discipline-roster-heading">Workspace Disciplines</h2>
-                <div class="studio-roster-controls"><span>@Model.Count disciplines</span></div>
+                <h2>Manage Disciplines</h2>
+                <div class="studio-roster-controls"><span>@Model.Count @(Model.Count == 1 ? "discipline" : "disciplines")</span></div>
             </div>
             <ul class="studio-card-grid" role="list">
                 @foreach (var discipline in Model)
@@ -40,16 +40,18 @@
                     <li class="panel studio-agent-card">
                         <div class="studio-person">
                             <span class="studio-icon">@await Html.PartialAsync("_SidebarIcon", "shapes")</span>
-                            <div>
+                            <div class="discipline-card-copy">
                                 <h3><a asp-action="Profile" asp-route-id="@discipline.Id">@discipline.Name</a></h3>
                                 @if (!string.IsNullOrWhiteSpace(discipline.Description))
                                 {
-                                    <p style="overflow-wrap: anywhere;">@discipline.Description</p>
+                                    <p title="@discipline.Description">@discipline.Description</p>
                                 }
                             </div>
                         </div>
                         <div class="studio-card-footer">
-                            <a class="studio-model-badge studio-link" asp-action="Profile" asp-route-id="@discipline.Id" asp-route-tab="agents" title="View agents in @discipline.Name">Agents: @discipline.AgentCount</a>
+                            <div class="mcp-card-badges">
+                                <span class="studio-model-badge">Agents: @discipline.AgentCount</span>
+                            </div>
                         </div>
                     </li>
                 }
