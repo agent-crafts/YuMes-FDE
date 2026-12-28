@@ -22,7 +22,9 @@ internal sealed class ModelConfigurationRepository(YuMesDbContext context)
     public async Task<IReadOnlyDictionary<string, int>> CountAgentsUsingModelsAsync(CancellationToken token)
     {
         var catalogCounts = await context.Agents.AsNoTracking()
-            .SelectMany(agent => agent.Versions.Select(version => new { version.Model, AgentId = agent.Id }))
+            .SelectMany(agent => agent.Versions
+                .Where(version => version.Status == AgentVersionStatus.Active)
+                .Select(version => new { version.Model, AgentId = agent.Id }))
             .Distinct()
             .GroupBy(item => item.Model)
             .Select(group => new { ModelId = group.Key, Count = group.Count() })
@@ -33,6 +35,7 @@ internal sealed class ModelConfigurationRepository(YuMesDbContext context)
             join agent in context.Agents.AsNoTracking() on assignment.AgentId equals agent.Id
             join project in context.Projects.AsNoTracking() on assignment.ProjectId equals project.Id
             from version in assignment.Versions
+            where version.Status == AgentVersionStatus.Active
             select new { version.Model, AssignmentId = assignment.Id })
             .Distinct()
             .GroupBy(item => item.Model)
@@ -53,7 +56,8 @@ internal sealed class ModelConfigurationRepository(YuMesDbContext context)
     public async Task<IReadOnlyList<ModelConfigurationAgentSummary>> ListAgentsUsingModelAsync(
         string modelId, CancellationToken token) =>
         await context.Agents.AsNoTracking()
-            .Where(agent => agent.Versions.Any(version => version.Model == modelId))
+            .Where(agent => agent.Versions.Any(version =>
+                version.Model == modelId && version.Status == AgentVersionStatus.Active))
             .OrderBy(agent => agent.Name)
             .ThenBy(agent => agent.Id)
             .Select(agent => new ModelConfigurationAgentSummary(
@@ -71,7 +75,8 @@ internal sealed class ModelConfigurationRepository(YuMesDbContext context)
         await (from assignment in context.ProjectAgents.AsNoTracking()
                join agent in context.Agents.AsNoTracking() on assignment.AgentId equals agent.Id
                join project in context.Projects.AsNoTracking() on assignment.ProjectId equals project.Id
-               where assignment.Versions.Any(version => version.Model == modelId)
+               where assignment.Versions.Any(version =>
+                   version.Model == modelId && version.Status == AgentVersionStatus.Active)
                orderby project.Name, agent.Name, assignment.Id
                select new ModelConfigurationProjectAgentSummary(
                    agent.Id,

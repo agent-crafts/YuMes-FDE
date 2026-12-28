@@ -99,7 +99,7 @@
                     <div class="studio-profile-panel-heading">
                         <div class="studio-profile-heading-copy">
                             <h2 id="model-agents-heading">Agents</h2>
-                            <p class="studio-profile-description">Catalog and project agents with versions that use this model.</p>
+                            <p class="studio-profile-description">Agents assigned to this model.</p>
                         </div>
                         <p class="studio-card-role">@agentCount assigned</p>
                     </div>
@@ -107,12 +107,12 @@
                     {
                         <div class="panel studio-empty">
                             <strong>No agents assigned</strong>
-                            <p>Agents appear here when one of their versions references this model.</p>
+                            <p>Agents appear here when their active version uses this model.</p>
                         </div>
                     }
                     else
                     {
-                        <ul class="studio-card-grid" role="list" aria-label="Agents using this model">
+                        <ul class="studio-card-grid" role="list" aria-label="Agents assigned to this model">
                             @foreach (var agent in Model.Agents)
                             {
                                 <li class="panel studio-agent-card mcp-server-card">
