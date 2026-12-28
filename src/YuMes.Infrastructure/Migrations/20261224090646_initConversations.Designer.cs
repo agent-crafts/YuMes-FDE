@@ -463,6 +463,77 @@ namespace YuMes.Infrastructure.Migrations
                     b.ToTable("mcp_tools", (string)null);
                 });
 
+            modelBuilder.Entity("YuMes.Domain.Entities.ModelConfiguration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("display_name");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_enabled");
+
+                    b.Property<string>("ModelId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("model_id");
+
+                    b.Property<int>("Provider")
+                        .HasColumnType("integer")
+                        .HasColumnName("provider");
+
+                    b.Property<int>("SupportedEfforts")
+                        .HasColumnType("integer")
+                        .HasColumnName("supported_efforts");
+
+                    b.Property<int>("TemperatureSupport")
+                        .HasColumnType("integer")
+                        .HasColumnName("temperature_support");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_model_configurations");
+
+                    b.HasIndex("Provider", "ModelId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_model_configurations_provider_model");
+
+                    b.ToTable("model_configurations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_model_configurations_efforts", "supported_efforts BETWEEN 0 AND 31");
+
+                            t.HasCheckConstraint("ck_model_configurations_none", "temperature_support <> 2 OR (supported_efforts & 1) = 1");
+
+                            t.HasCheckConstraint("ck_model_configurations_provider", "provider IN (0)");
+
+                            t.HasCheckConstraint("ck_model_configurations_temperature", "temperature_support IN (0,1,2)");
+                        });
+                });
+
+
             modelBuilder.Entity("YuMes.Domain.Entities.Project", b =>
                 {
                     b.Property<Guid>("Id")
