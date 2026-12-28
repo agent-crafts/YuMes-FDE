@@ -436,6 +436,7 @@ public sealed class McpServersController(
     private void ApplyProfile(IntegrationProfile profile)
     {
         ViewData["ToolSyncAvailability"] = profile.SyncAvailability;
+        ViewData["IntegrationAssignedAgents"] = profile.AssignedAgents;
         if (profile.Project is not null)
         {
             ViewData["SelectedProjectIntegration"] = profile.Integration;
