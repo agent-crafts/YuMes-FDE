@@ -18,7 +18,7 @@ public sealed class DeleteModelConfigurationTests
             new DeleteModelConfigurationCommand(fixture.Model.Id, fixture.Model.ModelId), default);
 
         Assert.Equal(ModelConfigurationDeleteResult.Deleted, result);
-        Assert.True(fixture.ModelRemoved);
+        Assert.False(fixture.Model.IsActive);
         Assert.True(fixture.ReferenceCheckPerformed);
     }
 
@@ -31,7 +31,7 @@ public sealed class DeleteModelConfigurationTests
             new DeleteModelConfigurationCommand(fixture.Model.Id, fixture.Model.ModelId), default);
 
         Assert.Equal(ModelConfigurationDeleteResult.InUse, result);
-        Assert.False(fixture.ModelRemoved);
+        Assert.True(fixture.Model.IsActive);
         Assert.True(fixture.ReferenceCheckPerformed);
     }
 
@@ -44,7 +44,7 @@ public sealed class DeleteModelConfigurationTests
             new DeleteModelConfigurationCommand(fixture.Model.Id, "different-model"), default);
 
         Assert.Equal(ModelConfigurationDeleteResult.ConfirmationMismatch, result);
-        Assert.False(fixture.ModelRemoved);
+        Assert.True(fixture.Model.IsActive);
         Assert.False(fixture.ReferenceCheckPerformed);
     }
 
@@ -57,7 +57,7 @@ public sealed class DeleteModelConfigurationTests
             new DeleteModelConfigurationCommand(fixture.Model.Id, fixture.Model.ModelId), default);
 
         Assert.Equal(ModelConfigurationDeleteResult.NotFound, result);
-        Assert.False(fixture.ModelRemoved);
+        Assert.True(fixture.Model.IsActive);
         Assert.False(fixture.ReferenceCheckPerformed);
     }
 
@@ -66,7 +66,6 @@ public sealed class DeleteModelConfigurationTests
         public ModelConfiguration Model { get; } = ModelConfiguration.Create(
             ModelProvider.OpenAI, "model-id", "Model name", [], ModelTemperatureSupport.Always, true);
 
-        public bool ModelRemoved { get; private set; }
         public bool ReferenceCheckPerformed { get; private set; }
         public DeleteModelConfigurationHandler Handler { get; }
 
@@ -85,8 +84,6 @@ public sealed class DeleteModelConfigurationTests
                     Task.FromResult<ModelConfiguration?>(Equals(args![0], Model.Id) ? Model : null),
                 nameof(IModelConfigurationRepository.IsReferencedAsync) =>
                     ReferenceCheck(isReferenced),
-                nameof(IModelConfigurationRepository.Remove) =>
-                    RemoveModel(),
                 _ => throw new NotSupportedException(method.Name)
             });
 
@@ -100,11 +97,6 @@ public sealed class DeleteModelConfigurationTests
             return Task.FromResult(isReferenced);
         }
 
-        private object? RemoveModel()
-        {
-            ModelRemoved = true;
-            return null;
-        }
     }
 
     private sealed record TestApplicationContext(Guid? UserId) : IApplicationContext;

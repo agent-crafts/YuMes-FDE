@@ -85,7 +85,7 @@
 
                     <section class="panel studio-profile-panel" aria-labelledby="delete-model-heading">
                         <h2 id="delete-model-heading">Delete model</h2>
-                        <p>Remove this model configuration. Models referenced by agent versions cannot be deleted.</p>
+                        <p>Delete this model configuration. Its record is retained. Models referenced by agent versions cannot be deleted.</p>
                         <div class="mcp-management-actions">
                             <button type="button" class="btn studio-danger" data-model-delete-open
                                     aria-haspopup="dialog" aria-controls="model-delete-dialog">Delete model</button>
@@ -195,7 +195,7 @@
         <form class="studio-form" asp-action="Delete" asp-route-id="@Model.Model.Id" method="post" data-agent-save>
             <partial name="_ModalHeading" model='new ModalModel("model-delete-title", "Delete model?", "trash")' />
             @await Html.PartialAsync("_DeleteConfirmationDetails",
-                ("Removes this configuration. Models used by agent versions cannot be deleted.", Model.Model.ModelId))
+                ("Deletes this configuration while retaining its record. Models used by agent versions cannot be deleted.", Model.Model.ModelId))
             @await Html.PartialAsync("_DeleteNameConfirmation",
                 ("model-confirmation-name", Model.Model.ModelId, "model identifier"))
             <modal-footer>

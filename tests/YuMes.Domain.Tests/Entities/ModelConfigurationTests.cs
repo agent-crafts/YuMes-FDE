@@ -22,6 +22,24 @@ public sealed class ModelConfigurationTests
     }
 
     [Fact]
+    public void Soft_delete_is_idempotent_and_prevents_updates()
+    {
+        var model = ModelConfiguration.Create(
+            ModelProvider.OpenAI, "model", "Model", [], ModelTemperatureSupport.Always, true);
+
+        model.SoftDelete();
+        var updatedAt = model.UpdatedAtUtc;
+        model.SoftDelete();
+
+        Assert.False(model.IsActive);
+        Assert.NotNull(updatedAt);
+        Assert.Equal(updatedAt, model.UpdatedAtUtc);
+        Assert.Throws<InvalidOperationException>(() => model.SetEnabled(false));
+        Assert.Throws<InvalidOperationException>(() =>
+            model.Update("Updated", [], ModelTemperatureSupport.Always, true));
+    }
+
+    [Fact]
     public void Temperature_with_none_requires_none_to_be_configured()
     {
         Assert.Throws<ArgumentException>(() => ModelConfiguration.Create(

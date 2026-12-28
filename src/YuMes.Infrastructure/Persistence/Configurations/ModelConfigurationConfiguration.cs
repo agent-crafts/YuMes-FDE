@@ -23,7 +23,9 @@ internal sealed class ModelConfigurationConfiguration : BaseEntityConfiguration<
         builder.Property(model => model.SupportedEfforts).HasColumnName("supported_efforts");
         builder.Property(model => model.TemperatureSupport).HasColumnName("temperature_support").HasConversion<int>();
         builder.Property(model => model.IsEnabled).HasColumnName("is_enabled");
+        builder.Property(model => model.IsActive).HasColumnName("is_active").IsConcurrencyToken();
+        builder.HasQueryFilter(model => model.IsActive);
         builder.HasIndex(model => new { model.Provider, model.ModelId }).IsUnique()
-            .HasDatabaseName("ux_model_configurations_provider_model");
+            .HasDatabaseName("ux_model_configurations_provider_model").HasFilter("is_active");
     }
 }

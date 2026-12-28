@@ -380,6 +380,11 @@ namespace YuMes.Infrastructure.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("display_name");
 
+                    b.Property<bool>("IsActive")
+                        .IsConcurrencyToken()
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("is_enabled");
@@ -416,7 +421,8 @@ namespace YuMes.Infrastructure.Migrations
 
                     b.HasIndex("Provider", "ModelId")
                         .IsUnique()
-                        .HasDatabaseName("ux_model_configurations_provider_model");
+                        .HasDatabaseName("ux_model_configurations_provider_model")
+                        .HasFilter("is_active");
 
                     b.ToTable("model_configurations", null, t =>
                         {

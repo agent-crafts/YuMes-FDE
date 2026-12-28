@@ -19,6 +19,7 @@ public partial class addModelConfigurations : Migration
                 provider = table.Column<int>(type: "integer", nullable: false),
                 supported_efforts = table.Column<int>(type: "integer", nullable: false),
                 temperature_support = table.Column<int>(type: "integer", nullable: false),
+                is_active = table.Column<bool>(type: "boolean", nullable: false),
                 is_enabled = table.Column<bool>(type: "boolean", nullable: false),
                 created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 updated_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
@@ -38,7 +39,8 @@ public partial class addModelConfigurations : Migration
             name: "ux_model_configurations_provider_model",
             table: "model_configurations",
             columns: new[] { "provider", "model_id" },
-            unique: true);
+            unique: true,
+            filter: "is_active");
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)

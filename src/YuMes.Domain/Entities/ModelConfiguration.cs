@@ -24,6 +24,7 @@ public sealed class ModelConfiguration : Base
     public int SupportedEfforts { get; private set; }
     public ModelTemperatureSupport TemperatureSupport { get; private set; }
     public bool IsEnabled { get; private set; }
+    public bool IsActive { get; private set; } = true;
 
     public static ModelConfiguration Create(
         ModelProvider provider, string modelId, string displayName,
@@ -48,6 +49,7 @@ public sealed class ModelConfiguration : Base
     public void Update(string displayName, IReadOnlyCollection<ModelReasoningEffort> efforts,
         ModelTemperatureSupport temperatureSupport, bool isEnabled)
     {
+        EnsureActive();
         var settings = ValidateSettings(displayName, efforts, temperatureSupport);
         DisplayName = settings.Name;
         SupportedEfforts = settings.Efforts;
@@ -58,12 +60,24 @@ public sealed class ModelConfiguration : Base
 
     public void SetEnabled(bool isEnabled)
     {
+        EnsureActive();
         if (IsEnabled == isEnabled)
         {
             return;
         }
 
         IsEnabled = isEnabled;
+        MarkUpdated();
+    }
+
+    public void SoftDelete()
+    {
+        if (!IsActive)
+        {
+            return;
+        }
+
+        IsActive = false;
         MarkUpdated();
     }
 
@@ -89,6 +103,14 @@ public sealed class ModelConfiguration : Base
         Enum.GetValues<ModelReasoningEffort>()
             .Where(effort => (SupportedEfforts & (1 << (int)effort)) != 0)
             .ToArray();
+
+    private void EnsureActive()
+    {
+        if (!IsActive)
+        {
+            throw new InvalidOperationException("An inactive model cannot be updated.");
+        }
+    }
 
     private static (string Name, int Efforts) ValidateSettings(
         string displayName, IReadOnlyCollection<ModelReasoningEffort> efforts,

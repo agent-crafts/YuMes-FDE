@@ -44,7 +44,7 @@ public sealed class DeleteModelConfigurationHandler(
                 return ModelConfigurationDeleteResult.InUse;
             }
 
-            models.Remove(model);
+            model.SoftDelete();
             return ModelConfigurationDeleteResult.Deleted;
         }, ModelConfigurationDeleteResult.Deleted, _ => ModelConfigurationDeleteResult.Conflict, token);
 }
