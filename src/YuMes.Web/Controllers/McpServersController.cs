@@ -46,16 +46,17 @@ public sealed class McpServersController(
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
     [HttpPost("register"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(string name, string endpoint,
-        McpAuthenticationType authenticationType, string icon, CancellationToken token)
+        McpAuthenticationType authenticationType, string icon, CancellationToken token, string? configurationFields = null)
     {
         ViewData["Name"] = name;
         ViewData["Endpoint"] = endpoint;
         ViewData["AuthenticationType"] = authenticationType;
         ViewData["Icon"] = icon;
+        ViewData["ConfigurationFields"] = configurationFields;
 
         if (ModelState.IsValid)
         {
-            var id = await sender.Send(new RegisterMcpServerCommand(name, endpoint, authenticationType, icon), token);
+            var id = await sender.Send(new RegisterMcpServerCommand(name, endpoint, authenticationType, icon, configurationFields ?? "{}"), token);
             if (id is { } serverId)
             {
                 SetToolNotice(true, "Integration added.");
@@ -63,7 +64,7 @@ public sealed class McpServersController(
             }
         }
 
-        ViewData["Error"] = "Unable to add integration. Check the name, HTTPS endpoint on port 443, authentication type and choose a brand icon. The endpoint may already be registered.";
+        ViewData["Error"] = "Unable to add integration. Check the name, HTTPS endpoint, authentication type, brand icon and at least one valid project configuration field. The endpoint may already be registered.";
         return PartialView("~/Views/McpServers/Forms/_McpRegistrationForm.cshtml");
     }
 
@@ -170,10 +171,10 @@ public sealed class McpServersController(
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
     [HttpPost("{id:guid}/edit"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(Guid id, string name, string endpoint,
-        McpAuthenticationType authenticationType, string icon, CancellationToken token)
+        McpAuthenticationType authenticationType, string icon, CancellationToken token, string? configurationFields = null)
     {
         var result = ModelState.IsValid
-            ? await sender.Send(new UpdateMcpServerCommand(id, name, endpoint, authenticationType, icon), token)
+            ? await sender.Send(new UpdateMcpServerCommand(id, name, endpoint, authenticationType, icon, configurationFields), token)
             : UpdateMcpServerResult.InvalidSettings;
 
         if (result == UpdateMcpServerResult.Success)
@@ -186,13 +187,13 @@ public sealed class McpServersController(
         if (profile is null)
             return NotFound();
 
-        ViewData["EditFields"] = new McpIntegrationFieldsModel("edit-mcp", name, endpoint, authenticationType, icon);
+        ViewData["EditFields"] = new McpIntegrationFieldsModel("edit-mcp", name, endpoint, authenticationType, icon, configurationFields ?? "{}");
         ViewData["EditError"] = result switch
         {
             UpdateMcpServerResult.EndpointInUse => "Remove imported tools before changing the endpoint.",
             UpdateMcpServerResult.DuplicateEndpoint => "This endpoint is already registered.",
             UpdateMcpServerResult.PersistenceConflict => "Integration changed concurrently. Review the settings and try again.",
-            _ => "Check the name, HTTPS endpoint on port 443, authentication type and brand icon."
+            _ => "Check the name, endpoint, authentication, icon and configuration fields."
         };
         ApplyProfile(profile);
         return View(nameof(Profile), profile.Server);
@@ -396,10 +397,21 @@ public sealed class McpServersController(
     {
         var result = await sender.Send(new SetProjectMcpServerStatusCommand(projectId, id, enabled, confirmationName, ModelState.IsValid), token);
         if (result == IntegrationManagementResult.NotFound) return NotFound();
-        if (result == IntegrationManagementResult.Invalid) return BadRequest();
+        if (result == IntegrationManagementResult.CredentialsRequired)
+        {
+            SetToolNotice(false, "Add valid project credentials before enabling this integration.");
+            return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
+        }
+        if (result == IntegrationManagementResult.ConfigurationRequired)
+        {
+            SetToolNotice(false, "Complete the required project configuration fields before enabling this integration.");
+            return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
+        }
         if (result != IntegrationManagementResult.Saved)
         {
-            SetToolNotice(false, "Unable to update integration availability.");
+            SetToolNotice(false, result == IntegrationManagementResult.Invalid
+                ? "The integration name must match exactly."
+                : "Unable to update integration availability.");
             return RedirectToAction(nameof(Profile), new { id, projectId });
         }
         SetToolNotice(true, enabled ? "Integration enabled." : "Integration disabled.");
@@ -415,7 +427,7 @@ public sealed class McpServersController(
         if (result == IntegrationManagementResult.Invalid) return BadRequest();
         if (result == IntegrationManagementResult.InUse)
         {
-            SetToolNotice(false, "This integration has tools assigned to agents and cannot be deleted. Disable it in the project instead.");
+            SetToolNotice(false, "Agents use this integration’s tools, so it cannot be deleted.");
             return RedirectToAction(nameof(Profile), new { id });
         }
         if (result != IntegrationManagementResult.Saved)
@@ -447,6 +459,7 @@ public sealed class McpServersController(
     {
         ViewData["ToolSyncAvailability"] = profile.SyncAvailability;
         ViewData["IntegrationAssignedAgents"] = profile.AssignedAgents;
+        ViewData["IntegrationHasReferencedTools"] = profile.HasReferencedTools;
         if (profile.Project is not null)
         {
             ViewData["SelectedProjectIntegration"] = profile.Integration;

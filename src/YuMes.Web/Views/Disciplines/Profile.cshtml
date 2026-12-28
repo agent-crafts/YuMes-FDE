@@ -5,6 +5,7 @@
     ViewData["Title"] = Model.Name;
     ViewData["BrowserTitle"] = $"{Model.Name} · Discipline";
     ViewData["ShowDisciplinesBreadcrumb"] = true;
+    var hasAssignments = Model.Agents.Count > 0 || Model.HasTeamMembers;
     var form = ViewData["DisciplineForm"] as DisciplineForm ?? new DisciplineForm { Name = Model.Name, Description = Model.Description };
     var selected = ViewData["DisciplineForm"] is null && string.Equals(Context.Request.Query["tab"].ToString(), "agents", StringComparison.OrdinalIgnoreCase)
         ? "agents" : "overview";
@@ -45,9 +46,17 @@
                 </section>
                 <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="discipline-management-heading">
                     <h2 id="discipline-management-heading">Delete discipline</h2>
-                    <p>Remove this discipline from the directory. Reassign its active agents and team members first.</p>
+                    <p>@(hasAssignments ? "Reassign agents before deleting this discipline." : "Remove this discipline from the directory. Its record is retained.")</p>
                     <div class="mcp-management-actions">
-                        <button type="button" class="btn studio-danger" data-discipline-dialog="discipline-delete" aria-haspopup="dialog" aria-controls="discipline-delete">Delete discipline</button>
+                        <span title="@(hasAssignments ? "Reassign agents before deleting this discipline." : null)">
+                            <button type="button" class="btn studio-danger"
+                                    data-discipline-dialog="discipline-delete"
+                                    aria-haspopup="dialog"
+                                    aria-controls="discipline-delete"
+                                    disabled="@hasAssignments">
+                                Delete discipline
+                            </button>
+                        </span>
                     </div>
                 </section>
             </div>
@@ -65,7 +74,7 @@
                         <div class="panel studio-empty">
                             <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
                             <h2>No agents assigned</h2>
-                            <p>Discipline assignments are managed in Agent Studio.</p>
+                            <p>Agents associated with this discipline.</p>
                         </div>
                     }
                     else

@@ -14,7 +14,7 @@ internal sealed class ProjectMcpServerConfiguration : BaseEntityConfiguration<Pr
         builder.Property(x => x.ProjectId).HasColumnName("project_id");
         builder.Property(x => x.McpServerId).HasColumnName("mcp_server_id");
         builder.Property(x => x.IsEnabled).HasColumnName("is_enabled");
-        builder.Property(x => x.Settings).HasColumnName("settings").HasMaxLength(ProjectMcpServer.SettingsLimit).IsRequired();
+        builder.Property(x => x.ConfigurationValues).HasColumnName("configuration_values").HasMaxLength(ProjectMcpServer.ConfigurationValuesLimit).IsRequired();
         builder.Property(x => x.ProtectedCredential).HasColumnName("protected_credential");
         builder.Property(x => x.ExpiresAtUtc).HasColumnName("expires_at_utc");
         builder.HasIndex(x => new { x.ProjectId, x.McpServerId }).IsUnique().HasDatabaseName("ux_project_mcp_servers_project_server");

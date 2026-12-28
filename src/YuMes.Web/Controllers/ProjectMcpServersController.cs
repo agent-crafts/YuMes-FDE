@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -29,9 +30,19 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
     }
 
     [HttpPost("{serverId:guid}")]
-    public async Task<IActionResult> Save(Guid projectId, Guid serverId, bool enabled, string? settings, CancellationToken token)
+    public async Task<IActionResult> Save(Guid projectId, Guid serverId, bool enabled, string? configurationValues, CancellationToken token)
     {
-        var result = await sender.Send(new SaveProjectMcpServerCommand(projectId, serverId, enabled, settings, ModelState.IsValid), token);
+        var result = await sender.Send(new SaveProjectMcpServerCommand(projectId, serverId, enabled, configurationValues, ModelState.IsValid), token);
+        return ConfigurationResponse(projectId, serverId, result);
+    }
+
+    [HttpPost("{serverId:guid}/fields")]
+    public async Task<IActionResult> SaveFields(
+        Guid projectId, Guid serverId, Dictionary<string, string> values, CancellationToken token)
+    {
+        var result = await sender.Send(new SaveProjectMcpServerCommand(
+            projectId, serverId, false, JsonSerializer.Serialize(values), ModelState.IsValid,
+            PreserveAvailability: true), token);
         return ConfigurationResponse(projectId, serverId, result);
     }
 

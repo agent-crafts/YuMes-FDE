@@ -14,7 +14,7 @@ internal sealed class ProjectMcpServerRepository(YuMesDbContext context, IDbCont
             on server.Id equals config.McpServerId into configs
         from config in configs.DefaultIfEmpty()
         select new ProjectMcpServerItem(server.Id, server.Name, server.Icon,
-            config != null && config.IsEnabled, config == null ? "{}" : config.Settings,
+            config != null && config.IsEnabled, config == null ? "{}" : config.ConfigurationValues,
             server.AuthenticationType, config != null && config.ProtectedCredential != null,
             config == null ? null : config.ExpiresAtUtc)
         {
@@ -31,8 +31,15 @@ internal sealed class ProjectMcpServerRepository(YuMesDbContext context, IDbCont
     public Task<ProjectMcpServerItem?> GetAsync(Guid projectId, Guid serverId, CancellationToken token) =>
         Items(projectId, serverId).SingleOrDefaultAsync(token);
 
-    public Task<ProjectMcpServer?> GetTrackedAsync(Guid projectId, Guid serverId, CancellationToken token) =>
-        context.ProjectMcpServers.SingleOrDefaultAsync(x => x.ProjectId == projectId && x.McpServerId == serverId, token);
+    public Task<ProjectMcpServer?> GetTrackedAsync(Guid projectId, Guid serverId, CancellationToken token)
+    {
+        var local = context.ProjectMcpServers.Local.FirstOrDefault(
+            item => item.ProjectId == projectId && item.McpServerId == serverId);
+        return local is not null
+            ? Task.FromResult<ProjectMcpServer?>(local)
+            : context.ProjectMcpServers.SingleOrDefaultAsync(
+                item => item.ProjectId == projectId && item.McpServerId == serverId, token);
+    }
 
     public async Task<ProjectMcpServerCredential?> GetCredentialAsync(Guid projectId, Guid serverId, CancellationToken token)
     {
@@ -52,11 +59,11 @@ internal sealed class ProjectMcpServerRepository(YuMesDbContext context, IDbCont
         foreach (var config in configs)
         {
             config.RemoveCredential();
-            config.Update(false, config.Settings);
+            config.Update(false, config.ConfigurationValues);
         }
     }
 
-    public async Task<bool> SetAsync(Guid projectId, Guid serverId, bool enabled, string settings, CancellationToken token)
+    public async Task<bool> SetAsync(Guid projectId, Guid serverId, bool enabled, string configurationValues, CancellationToken token)
     {
         if (!await context.Projects.AnyAsync(x => x.Id == projectId, token) ||
             !await context.McpServers.AnyAsync(x => x.Id == serverId, token))
@@ -64,8 +71,8 @@ internal sealed class ProjectMcpServerRepository(YuMesDbContext context, IDbCont
 
         var config = await context.ProjectMcpServers.SingleOrDefaultAsync(
             x => x.ProjectId == projectId && x.McpServerId == serverId, token);
-        if (config is null) context.ProjectMcpServers.Add(ProjectMcpServer.Create(projectId, serverId, enabled, settings));
-        else config.Update(enabled, settings);
+        if (config is null) context.ProjectMcpServers.Add(ProjectMcpServer.Create(projectId, serverId, enabled, configurationValues));
+        else config.Update(enabled, configurationValues);
         return true;
     }
 }

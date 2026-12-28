@@ -9,7 +9,7 @@ using YuMes.Domain.Repositories;
 namespace YuMes.Application.McpServers.Commands;
 
 public sealed record UpdateMcpServerCommand(Guid ServerId, string Name, string Endpoint,
-    McpAuthenticationType AuthenticationType, string Icon) : ICommand<UpdateMcpServerResult>;
+    McpAuthenticationType AuthenticationType, string Icon, string? ConfigurationFields = null) : ICommand<UpdateMcpServerResult>;
 
 public enum UpdateMcpServerResult { Success, ServerNotFound, InvalidSettings, DuplicateEndpoint, EndpointInUse, PersistenceConflict }
 
@@ -54,6 +54,10 @@ public sealed class UpdateMcpServerHandler(IMcpServerRepository servers, IMcpToo
                 server.AuthenticationType != command.AuthenticationType;
             try
             {
+                if (command.ConfigurationFields is not null)
+                {
+                    server.SetConfigurationFields(command.ConfigurationFields);
+                }
                 server.UpdateSettings(command.Name, normalizedEndpoint, command.AuthenticationType, command.Icon);
             }
             catch (ArgumentException)

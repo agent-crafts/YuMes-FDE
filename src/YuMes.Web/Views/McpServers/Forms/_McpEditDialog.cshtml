@@ -1,7 +1,7 @@
 @model YuMes.Domain.Entities.McpServer
 @{
     var fields = ViewData["EditFields"] as YuMes.Web.ViewModels.Integrations.McpIntegrationFieldsModel
-        ?? new YuMes.Web.ViewModels.Integrations.McpIntegrationFieldsModel("edit-mcp", Model.Name, Model.Endpoint, Model.AuthenticationType, Model.Icon);
+        ?? new YuMes.Web.ViewModels.Integrations.McpIntegrationFieldsModel("edit-mcp", Model.Name, Model.Endpoint, Model.AuthenticationType, Model.Icon, Model.ConfigurationFields);
     var error = ViewData["EditError"] as string;
 }
 <shared-modal id="mcp-edit-dialog" aria-labelledby="mcp-edit-title" data-mcp-edit-error="@(error is not null ? "true" : null)">
@@ -9,7 +9,6 @@
         <partial name="_ModalHeading" model='new ModalModel("mcp-edit-title", "Edit integration", "edit")' />
         @if (error is not null) { <p class="studio-error-message" role="alert">@error</p> }
         <partial name="~/Views/McpServers/Forms/_McpIntegrationFields.cshtml" model="fields" />
-        <p class="studio-profile-description">Changing the endpoint or authentication type removes saved credentials and disables project connections. Remove imported tools before changing the endpoint.</p>
         <div class="studio-footer">
             <button type="button" class="btn" data-mcp-dialog-close>Cancel</button>
             <partial name="_ActionButton" model="YuMes.Web.ViewModels.Shared.ActionButtonModel.Save()" />

@@ -22,7 +22,7 @@ internal sealed class DisciplineRepository(YuMesDbContext context) : GenericRepo
                     .Select(a => new DisciplineAgentSummary(a.Id, a.Name,
                         a.Versions.Where(v => v.Status == AgentVersionStatus.Active).Select(v => (int?)v.VersionNumber).FirstOrDefault(),
                         a.Versions.Where(v => v.Status == AgentVersionStatus.Active).Select(v => v.Model).FirstOrDefault()))
-                    .ToList()))
+                    .ToList(), context.TeamMembers.Any(m => m.DisciplineId == d.Id)))
             .SingleOrDefaultAsync(token);
 
     public Task<DisciplineSaveResult> CreateAsync(Discipline discipline, CancellationToken token)

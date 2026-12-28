@@ -2,22 +2,22 @@ using System.Text.Json;
 
 namespace YuMes.Domain.Entities;
 
-/// <summary>Non-secret integration settings and activation for one project.</summary>
+/// <summary>Non-secret integration configuration values and activation for one project.</summary>
 public sealed class ProjectMcpServer : Base
 {
-    public const int SettingsLimit = 8000;
+    public const int ConfigurationValuesLimit = 8000;
 
-    private ProjectMcpServer(Guid projectId, Guid mcpServerId, bool isEnabled, string settings)
+    private ProjectMcpServer(Guid projectId, Guid mcpServerId, bool isEnabled, string configurationValues)
     {
         ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException("Project is required.");
         McpServerId = mcpServerId != Guid.Empty ? mcpServerId : throw new ArgumentException("Integration is required.");
-        Update(isEnabled, settings);
+        Update(isEnabled, configurationValues);
     }
 
     public Guid ProjectId { get; private set; }
     public Guid McpServerId { get; private set; }
     public bool IsEnabled { get; private set; }
-    public string Settings { get; private set; } = "{}";
+    public string ConfigurationValues { get; private set; } = "{}";
     public string? ProtectedCredential { get; private set; }
     public DateTimeOffset? ExpiresAtUtc { get; private set; }
 
@@ -38,27 +38,27 @@ public sealed class ProjectMcpServer : Base
         MarkUpdated();
     }
 
-    public static ProjectMcpServer Create(Guid projectId, Guid mcpServerId, bool isEnabled, string settings) =>
-        new(projectId, mcpServerId, isEnabled, settings);
+    public static ProjectMcpServer Create(Guid projectId, Guid mcpServerId, bool isEnabled, string configurationValues) =>
+        new(projectId, mcpServerId, isEnabled, configurationValues);
 
-    public void Update(bool isEnabled, string settings)
+    public void Update(bool isEnabled, string configurationValues)
     {
-        if (string.IsNullOrWhiteSpace(settings) || settings.Length > SettingsLimit)
-            throw new ArgumentException("Provide a valid settings object.", nameof(settings));
+        if (string.IsNullOrWhiteSpace(configurationValues) || configurationValues.Length > ConfigurationValuesLimit)
+            throw new ArgumentException("Provide a valid configuration values object.", nameof(configurationValues));
         try
         {
-            using var document = JsonDocument.Parse(settings, new JsonDocumentOptions { MaxDepth = 4 });
+            using var document = JsonDocument.Parse(configurationValues, new JsonDocumentOptions { MaxDepth = 4 });
             if (document.RootElement.ValueKind != JsonValueKind.Object ||
                 document.RootElement.EnumerateObject().Any(p => p.Value.ValueKind != JsonValueKind.String ||
                     string.IsNullOrWhiteSpace(p.Name)) ||
                 document.RootElement.EnumerateObject().Select(p => p.Name).Distinct(StringComparer.Ordinal).Count() !=
                 document.RootElement.EnumerateObject().Count())
-                throw new ArgumentException("Settings must contain unique names and string values.", nameof(settings));
+                throw new ArgumentException("Configuration values must contain unique names and string values.", nameof(configurationValues));
         }
-        catch (JsonException ex) { throw new ArgumentException("Invalid settings JSON.", nameof(settings), ex); }
+        catch (JsonException ex) { throw new ArgumentException("Invalid configuration values JSON.", nameof(configurationValues), ex); }
 
         IsEnabled = isEnabled;
-        Settings = settings.Trim();
+        ConfigurationValues = configurationValues.Trim();
         MarkUpdated();
     }
 }

@@ -33,10 +33,24 @@ public sealed class SaveProjectMcpCredentialHandler(ProjectManagementAccess acce
         var saved = command.IsValid && credential is not null && await work.ExecuteAsync(async ct =>
         {
             var server = await servers.GetByIdAsync(command.ServerId, ct);
-            var config = await projects.GetTrackedAsync(command.ProjectId, command.ServerId, ct);
-            if (server is null || config is null || !server.IsActive ||
+            if (server is null || !server.IsActive ||
                 !McpCredentialValidation.IsValid(server.AuthenticationType, credential, expiration))
                 return false;
+
+            var config = await projects.GetTrackedAsync(command.ProjectId, command.ServerId, ct);
+            if (config is null)
+            {
+                if (!await projects.SetAsync(command.ProjectId, command.ServerId, false, item.ConfigurationValues, ct))
+                {
+                    return false;
+                }
+
+                config = await projects.GetTrackedAsync(command.ProjectId, command.ServerId, ct);
+                if (config is null)
+                {
+                    return false;
+                }
+            }
             var endpoint = new Uri(server.Endpoint);
             var protectedCredential = McpCredentialProtection.Protect(protector, command.ProjectId, command.ServerId,
                 endpoint.AbsoluteUri, server.AuthenticationType, credential);
@@ -44,6 +58,6 @@ public sealed class SaveProjectMcpCredentialHandler(ProjectManagementAccess acce
             return true;
         }, true, _ => false, token);
         return new(saved, saved ? (item.HasCredential ? "Credential updated." : "Credential saved.") :
-            "Unable to update credentials. Save the project configuration first and check the authentication settings.");
+            "Unable to update credentials. Check the authentication settings and expiration date.");
     }
 }

@@ -14,7 +14,7 @@
     <div class="studio-profile-panel-heading">
         <div class="studio-profile-heading-copy">
             <h2>Tools</h2>
-            <p class="studio-profile-description">Registered integration tools. Manage availability independently in each agent's Tools tab.</p>
+            <p class="studio-profile-description">View registered tools. Manage availability in each agent’s Tools tab.</p>
         </div>
         @if (owner)
         {
@@ -63,20 +63,12 @@
         }
     </div>
 
-    @if (project is not null && integration?.IsEnabled != true)
-    {
-        <p>Enable the integration for this project before enabling its tools for agents.</p>
-    }
-    @if (owner && !canSync)
+  @*   @if (owner && !canSync)
     {
         <p id="mcp-sync-reason" class="studio-profile-description">
             @(catalogMode ? "Enable this integration before syncing tools." : sync?.Reason ?? "Tool sync is unavailable.")
-            @if (!catalogMode && sync?.NeedsCredentialConfiguration == true)
-            {
-                <a asp-controller="McpServers" asp-action="Profile" asp-route-id="@Model.Id" asp-route-projectId="@projectId" asp-route-tab="configurations">Configure credentials</a>
-            }
         </p>
-    }
+    } *@
     <p data-mcp-tools-error role="alert" hidden></p>
     @if (ViewData["ImportNotice"] is string importNotice)
     {

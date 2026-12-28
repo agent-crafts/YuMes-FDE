@@ -1,10 +1,15 @@
 @model YuMes.Domain.Entities.McpServer
 @{
     ViewData["Title"] = Model.Name;
+    ViewData["BrowserTitle"] = $"{Model.Name} · Integration";
     ViewData["ShowIntegrationsBreadcrumb"] = true;
     var statusAction = "Delete";
     var projectItem = ViewData["SelectedProjectIntegration"] as YuMes.Domain.Repositories.ProjectMcpServerItem;
     var projectId = ViewData["SelectedProjectId"] as Guid?;
+    var configurationReady = projectItem is not null && YuMes.Domain.Services.McpConfigurationFields.ValidValues(Model.ConfigurationFields, projectItem.ConfigurationValues);
+    var credentialsReady = Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ||
+        (projectItem is { HasCredential: true } && !(projectItem.ExpiresAtUtc <= DateTimeOffset.UtcNow));
+    var hasReferencedTools = ViewData["IntegrationHasReferencedTools"] is true;
     var canViewTools = User.IsInRole("Owner") || projectId.HasValue;
     var tabs = canViewTools
         ? new[] { "Overview", "Tools", "Agents", "Configurations", "Playground" }
@@ -47,7 +52,10 @@
             }
         </profile-header>
     </div>
-    @if (User.IsInRole("Owner")) { <partial name="~/Views/McpServers/Forms/_McpEditDialog.cshtml" model="Model" /> }
+    @if (User.IsInRole("Owner"))
+    {
+        <partial name="~/Views/McpServers/Forms/_McpEditDialog.cshtml" model="Model" />
+    }
     @if (User.IsInRole("Owner"))
     {
         <shared-modal id="mcp-manage-dialog" aria-labelledby="mcp-manage-title">
@@ -82,7 +90,7 @@
                 <input type="hidden" name="enabled" value="@enable.ToString().ToLowerInvariant()" />
                 <partial name="_ModalHeading" model='new ModalModel("project-status-title", $"{(enable ? "Enable" : "Disable")} {Model.Name}?", "check")' />
                 <div class="@(enable ? "studio-enable-message" : "studio-delete-message")">
-                    <p>@(enable ? "Authorized agents can use this integration’s enabled tools in the selected project." : "Agents will lose access to this integration’s tools in the selected project. Other projects retain their settings.")</p>
+                    <p>@(enable ? "Authorized agents can use this integration’s enabled tools in the selected project." : "Agents will lose access to this integration’s tools in the selected project. Other projects retain their configuration.")</p>
                     <dl class="studio-metadata studio-confirmation-details">
                         <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", Model.Name)</dd></div>
                         <div><dt>Host</dt><dd>@(new Uri(Model.Endpoint).Host)</dd></div>
@@ -108,44 +116,55 @@
         @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Integration profile sections", tabs.Select(tab => new ProfileNavigationItem(tab == "Playground" ? "Connection Test" : tab, tab == "Overview" ? "overview" : tab == "Tools" ? "tools" : tab == "Agents" ? "agents" : tab == "Configurations" ? "sliders-horizontal" : "flask-conical", Url.Action("Profile", new { id = Model.Id, projectId, tab = tab.ToLowerInvariant() })!, selected == tab, McpTab: tab.ToLowerInvariant())).ToArray()))
         <div>
             <div class="studio-profile-stack" data-mcp-profile-panel="overview" hidden="@(selected != "Overview")">
-            <section class="panel studio-profile-panel" aria-labelledby="connection-heading">
-                <h2 id="connection-heading">Integration information</h2>
-                <p class="studio-profile-description">View the integration's connection details, transport protocol, and authentication method. These settings are shared across the workspace.</p>
-                <dl class="studio-metadata">
-                    <div><dt>Endpoint</dt><dd style="overflow-wrap:anywhere">@Model.Endpoint</dd></div>
-                    <div><dt>Transport</dt><dd>Streamable HTTP</dd></div>
-                    <div><dt>Authentication</dt><dd>@(Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ? "Anonymous" : Model.AuthenticationType.ToString())</dd></div>
-                </dl>
-            </section>
-            @if ((projectItem is not null && projectId.HasValue) || User.IsInRole("Owner"))
-            {
-                <div class="mcp-management-grid">
-                    <section class="panel studio-profile-panel studio-management-panel">
-                        <h2>Integration availability</h2>
-                        @if (projectItem is not null && projectId.HasValue)
-                        {
-                            <p>@(projectItem.IsEnabled ? "This integration is enabled for the selected project. Disable it to prevent agents from using its tools in this project." : "This integration is disabled in the selected project. Enable it to make its tools available to authorized agents.")</p>
-                            <div class="mcp-management-actions">
-                                <button class="btn @(projectItem.IsEnabled ? "outline-danger" : "outline-primary")" type="button" data-integration-dialog="project-status-dialog" aria-haspopup="dialog" aria-controls="project-status-dialog">@(projectItem.IsEnabled ? "Disable Integration" : "Enable Integration")</button>
-                            </div>
-                        }
-                        else
-                        {
-                            <p>Integration availability is managed per project. Open the project's Integrations tab to enable or disable this integration.</p>
-                        }
-                    </section>
-                    @if (User.IsInRole("Owner"))
-                    {
+                <section class="panel studio-profile-panel" aria-labelledby="connection-heading">
+                    <h2 id="connection-heading">Integration information</h2>
+                    <p class="studio-profile-description">Manage shared connection details, transport, and authentication.</p>
+                    <dl class="studio-metadata">
+                        <div><dt>Endpoint</dt><dd style="overflow-wrap:anywhere">@Model.Endpoint</dd></div>
+                        <div><dt>Transport</dt><dd>Streamable HTTP</dd></div>
+                        <div><dt>Authentication</dt><dd>@(Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ? "Anonymous" : Model.AuthenticationType.ToString())</dd></div>
+                    </dl>
+                </section>
+                @if ((projectItem is not null && projectId.HasValue) || User.IsInRole("Owner"))
+                {
+                    <div class="mcp-management-grid">
                         <section class="panel studio-profile-panel studio-management-panel">
-                            <h2>Delete integration</h2>
-                            <p>Delete this integration. Its record is retained. Integrations with tools assigned to agents cannot be deleted.</p>
-                            <div class="mcp-management-actions">
-                                <button type="button" class="btn studio-danger" data-mcp-manage-open aria-haspopup="dialog" aria-controls="mcp-manage-dialog">Delete integration</button>
-                            </div>
+                            <h2>Integration availability</h2>
+                            @if (projectItem is not null && projectId.HasValue)
+                            {
+                                <p>@(projectItem.IsEnabled ? "Disable this integration to revoke agent access to its tools in this project." : "Configure project configuration and credentials to enable this integration.")</p>
+                                <div class="mcp-management-actions">
+                                    <span title="@(!projectItem.IsEnabled ? "Configure project configuration and credentials to enable this integration." : null)">
+                                        <button class="btn @(projectItem.IsEnabled ? "outline-danger" : "outline-primary")" type="button"
+                                                data-integration-dialog="project-status-dialog" aria-haspopup="dialog" aria-controls="project-status-dialog"
+                                                disabled="@(!projectItem.IsEnabled && (!configurationReady || !credentialsReady))">
+                                            @(projectItem.IsEnabled ? "Disable Integration" : "Enable Integration")
+                                        </button>
+                                    </span>
+                                </div>
+                            }
+                            else
+                            {
+                                <p>Integration availability is managed per project. Open the project's Integrations tab to enable or disable this integration.</p>
+                            }
                         </section>
-                    }
-                </div>
-            }
+                        @if (User.IsInRole("Owner"))
+                        {
+                            <section class="panel studio-profile-panel studio-management-panel">
+                                <h2>Delete integration</h2>
+                                <p>@(hasReferencedTools ? "Agents use this integration’s tools, so it cannot be deleted." : "Delete this integration. Its record is retained.")</p>
+                                <div class="mcp-management-actions">
+                                    <span title="@(hasReferencedTools ? "Agents use this integration’s tools, so it cannot be deleted." : null)">
+                                        <button type="button" class="btn studio-danger" data-mcp-manage-open aria-haspopup="dialog"
+                                                aria-controls="mcp-manage-dialog" disabled="@hasReferencedTools">
+                                            Delete integration
+                                        </button>
+                                    </span>
+                                </div>
+                            </section>
+                        }
+                    </div>
+                }
             </div>
             @if (canViewTools)
             {
@@ -161,9 +180,9 @@
                         <div class="studio-profile-panel-heading">
                             <div class="studio-profile-heading-copy">
                                 <h2 id="integration-agents-heading">Agents</h2>
-                                <p class="studio-profile-description">@(projectId.HasValue
-                                    ? "Assigned agents registered in this project."
-                                    : "Agents assigned to this integration’s tools.")</p>
+                                <p class="studio-profile-description-">
+                                    @(projectId.HasValue ? "Assigned agents registered in this project." : "Agents assigned to this integration’s tools.")
+                                </p>
                             </div>
                         </div>
                         @if (assignedAgents.Count == 0)
@@ -201,18 +220,95 @@
                 </div>
             }
             <div class="studio-profile-stack" data-mcp-profile-panel="configurations" hidden="@(selected != "Configurations")">
-            <section class="panel studio-profile-panel" aria-labelledby="configuration-connection-heading">
-                <h2 id="configuration-connection-heading">Integration information</h2>
-                <p class="studio-profile-description">View the integration's connection details, transport protocol, and authentication method. These settings are shared across the workspace.</p>
-                <dl class="studio-metadata">
-                    <div><dt>Endpoint</dt><dd style="overflow-wrap:anywhere">@Model.Endpoint</dd></div>
-                    <div><dt>Transport</dt><dd>Streamable HTTP</dd></div>
-                    <div><dt>Authentication</dt><dd>@(Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ? "Anonymous" : Model.AuthenticationType.ToString())</dd></div>
-                </dl>
-            </section>
+                <section class="panel studio-profile-panel" aria-labelledby="configuration-connection-heading">
+                    <h2 id="configuration-connection-heading">Integration information</h2>
+                    <p class="studio-profile-description">View shared connection, transport, and authentication details.</p>
+                    <dl class="studio-metadata">
+                        <div><dt>Endpoint</dt><dd style="overflow-wrap:anywhere">@Model.Endpoint</dd></div>
+                        <div><dt>Transport</dt><dd>Streamable HTTP</dd></div>
+                        <div><dt>Authentication</dt><dd>@(Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ? "Anonymous" : Model.AuthenticationType.ToString())</dd></div>
+                    </dl>
+                </section>
+                @{
+                    var hasFields = YuMes.Domain.Services.McpConfigurationFields.TryParse(Model.ConfigurationFields, out var fields);
+                    var values = YuMes.Domain.Services.McpConfigurationFields.ReadValues(projectItem?.ConfigurationValues);
+                }
+                @if (hasFields && fields.Count > 0)
+                {
+                    <section class="panel studio-profile-panel mcp-project-configuration" aria-labelledby="project-fields-heading">
+                        <h2 id="project-fields-heading">Project configuration</h2>
+                        <p class="studio-profile-description">Configure and manage the non-secret values required by this integration for the selected project.</p>
+                        @if (!projectId.HasValue || projectItem is null)
+                        {
+                            <p>Select a project you manage to configure these fields.</p>
+                        }
+                        else
+                        {
+                            var configured = fields.All(field =>
+                                values.TryGetValue(field.Key, out var value) && !string.IsNullOrWhiteSpace(value));
+                            @if (configured)
+                            {
+                                <div data-mcp-configuration-summary>
+                                    <div class="studio-fields">
+                                        @foreach (var field in fields)
+                                        {
+                                            <div class="studio-field">
+                                                <label for="project-configuration-display-@field.Key">@field.Value</label>
+                                                <input id="project-configuration-display-@field.Key" type="text"
+                                                       value="@values.GetValueOrDefault(field.Key)" disabled />
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="studio-footer">
+                                        <button class="btn primary" type="button" data-mcp-configuration-update
+                                                aria-controls="project-configuration-form">
+                                            Update configuration
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                            <form id="project-configuration-form" class="studio-form" data-mcp-configuration-form hidden="@configured"
+                                  asp-controller="ProjectMcpServers" asp-action="SaveFields"
+                                  asp-route-projectId="@projectId" asp-route-serverId="@Model.Id" method="post">
+                                <div class="studio-fields">
+                                    @foreach (var field in fields)
+                                    {
+                                        <div class="studio-field">
+                                            <label for="project-field-@field.Key">@field.Value</label>
+                                            <input id="project-field-@field.Key" name="values[@field.Key]" required maxlength="500"
+                                                   value="@values.GetValueOrDefault(field.Key)" />
+                                        </div>
+                                    }
+                                </div>
+                                <div class="studio-footer">
+                                    <button class="btn primary" type="submit" aria-haspopup="dialog" aria-controls="project-configuration-dialog">
+                                        @(configured ? "Update configuration" : "Save configuration")
+                                    </button>
+                                    @if (configured)
+                                    {
+                                        <button class="btn" type="button" data-mcp-configuration-cancel>Cancel</button>
+                                    }
+                                </div>
+                            </form>
+                            <shared-modal id="project-configuration-dialog" aria-labelledby="project-configuration-title">
+                                <div class="studio-form">
+                                    <partial name="_ModalHeading" model='new ModalModel("project-configuration-title", configured ? "Update configuration?" : "Save configuration?", configured ? "edit" : "check")' />
+                                    <div class="studio-enable-message">
+                                        <p>@(configured ? "Replace the configuration values for this project?" : "Save the configuration values for this project?")</p>
+                                    </div>
+                                    <div class="studio-footer">
+                                        <button class="btn" type="button" data-integration-dialog-close autofocus>Cancel</button>
+                                        <partial name="_ActionButton" model='(ActionButtonModel.Confirm(configured ? "Confirm update" : "Confirm save", configured ? "Updating…" : "Saving…") with { Type = "button" })' />
+
+                                    </div>
+                                </div>
+                            </shared-modal>
+                        }
+                    </section>
+                }
                 <section class="panel studio-profile-panel mcp-project-credentials" aria-labelledby="credential-heading">
                     <h2 id="credential-heading">Project credentials</h2>
-                    <p class="studio-profile-description">Configure and manage authentication credentials for this integration within the selected project. Credentials are stored securely and isolated from other projects.</p>
+                    <p class="studio-profile-description">Manage secure, project-specific authentication credentials.</p>
                     @if (Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None)
                     {
                         <p>This integration uses anonymous authentication. No credentials are required.</p>
@@ -221,62 +317,94 @@
                     {
                         <p>Select a project to manage its credentials.</p>
                     }
-                    else if (!projectItem.IsEnabled)
-                    {
-                        <p>Enable this integration for the selected project to manage its credentials.</p>
-                    }
                     else
                     {
-                        <div data-mcp-credential-summary>
-                        @if (projectItem.HasCredential)
-                        {
-                            <div id="project-credential-test-output" aria-live="polite"></div>
-                        }
-                        <dl class="studio-metadata mcp-credential-summary">
-                            <div><dt>Type</dt><dd>@(projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.BearerToken ? "Bearer token" : projectItem.AuthenticationType.ToString())</dd></div>
-                            <div><dt>Credential</dt><dd>@(projectItem.HasCredential ? projectItem.ExpiresAtUtc <= DateTimeOffset.UtcNow ? "Expired" : "Configured" : "Not configured")</dd></div>
-                            <div><dt>Expiration (UTC)</dt><dd>@await Html.PartialAsync("_McpCredentialExpirationBadge", projectItem, new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["ShowExpirationDate"] = true })</dd></div>
-                        </dl>
-                        @if (projectItem.HasCredential)
-                        {
-                            <div class="studio-footer">
-                                <form asp-controller="ProjectMcpServers" asp-action="Test" asp-route-projectId="@projectId" asp-route-serverId="@projectItem.ServerId" method="post" data-mcp-submit data-mcp-inline="test" data-mcp-button-loading="Testing…" data-mcp-test-target="project-credential-test-output">
-                                    <partial name="_ActionButton" model='YuMes.Web.ViewModels.Shared.ActionButtonModel.Test("")' />
-                                </form>
-                                <button class="btn primary" type="button" data-mcp-credential-update aria-controls="project-credential-form">Update credential</button>
-                                <button class="btn studio-danger" type="button" data-integration-dialog="project-remove-credential-dialog" aria-haspopup="dialog" aria-controls="project-remove-credential-dialog">Remove credential</button>
+                        <div data-mcp-credential-summary hidden="@(!projectItem.HasCredential)">
+                            @if (projectItem.HasCredential)
+                            {
+                                <div id="project-credential-test-output" aria-live="polite"></div>
+                            }
+                            <div class="studio-fields">
+                                @if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.BearerToken)
+                                {
+                                    <div class="studio-field">
+                                        <label for="project-credential-display-token">Bearer token</label>
+                                        <input id="project-credential-display-token" type="password" disabled placeholder="Configured" />
+                                    </div>
+                                }
+                                else if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.Basic)
+                                {
+                                    <div class="studio-field">
+                                        <label for="project-credential-display-user">Username</label>
+                                        <input id="project-credential-display-user" type="text" disabled placeholder="Configured" />
+                                    </div>
+                                    <div class="studio-field">
+                                        <label for="project-credential-display-password">Password</label>
+                                        <input id="project-credential-display-password" type="password" disabled placeholder="Configured" />
+                                    </div>
+                                }
+                                else if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.ApiKey)
+                                {
+                                    <div class="studio-field">
+                                        <label for="project-credential-display-header">Header name</label>
+                                        <input id="project-credential-display-header" type="text" disabled placeholder="Configured" />
+                                    </div>
+                                    <div class="studio-field">
+                                        <label for="project-credential-display-key">API key</label>
+                                        <input id="project-credential-display-key" type="password" disabled placeholder="Configured" />
+                                    </div>
+                                }
+                                <div class="studio-field">
+                                    <label for="project-credential-display-expiry">Expiration date (UTC, optional)</label>
+                                    <input id="project-credential-display-expiry" type="date" disabled
+                                           value="@(projectItem.ExpiresAtUtc?.ToString("yyyy-MM-dd"))" />
+                                </div>
                             </div>
-                            <shared-modal id="project-remove-credential-dialog" aria-labelledby="project-remove-credential-title" aria-describedby="project-remove-credential-description">
-                                <form class="studio-form" asp-controller="ProjectMcpServers" asp-action="Credential" asp-route-projectId="@projectId" asp-route-serverId="@projectItem.ServerId" method="post" data-confirmation-save data-loading-label="Removing credential">
-                                    <input type="hidden" name="remove" value="true" />
-                                    <partial name="_ModalHeading" model='new ModalModel("project-remove-credential-title", "Remove credential?", "trash")' />
-                                    <div class="studio-delete-message" id="project-remove-credential-description">
-                                        <p>Remove the stored credential for @Model.Name from this project. Authenticated connections will require a new credential. This does not revoke the credential at its provider.</p>
-                                    </div>
-                                    <div class="studio-footer">
-                                        <button class="btn" type="button" data-integration-dialog-close autofocus>Cancel</button>
-                                        <partial name="_ActionButton" model='(ActionButtonModel.Delete("Confirm removal") with { LoadingLabel = "Removing…" })' />
-                                    </div>
-                                </form>
-                            </shared-modal>
-                        }
+                            @if (projectItem.HasCredential)
+                            {
+                                <div class="studio-footer">
+                                    @if (projectItem.IsEnabled)
+                                    {
+                                        <form asp-controller="ProjectMcpServers" asp-action="Test" asp-route-projectId="@projectId" asp-route-serverId="@projectItem.ServerId" method="post" data-mcp-submit data-mcp-inline="test" data-mcp-button-loading="Testing…" data-mcp-test-target="project-credential-test-output">
+                                            <partial name="_ActionButton" model='YuMes.Web.ViewModels.Shared.ActionButtonModel.Test("")' />
+                                        </form>
+                                    }
+                                    <button class="btn primary" type="button" data-mcp-credential-update aria-controls="project-credential-form">Update credential</button>
+                                    <button class="btn studio-danger" type="button" data-integration-dialog="project-remove-credential-dialog" aria-haspopup="dialog" aria-controls="project-remove-credential-dialog">Remove credential</button>
+                                </div>
+                                <shared-modal id="project-remove-credential-dialog" aria-labelledby="project-remove-credential-title" aria-describedby="project-remove-credential-description">
+                                    <form class="studio-form" asp-controller="ProjectMcpServers" asp-action="Credential" asp-route-projectId="@projectId" asp-route-serverId="@projectItem.ServerId" method="post" data-confirmation-save data-loading-label="Removing credential">
+                                        <input type="hidden" name="remove" value="true" />
+                                        <partial name="_ModalHeading" model='new ModalModel("project-remove-credential-title", "Remove credential?", "trash")' />
+                                        <div class="studio-delete-message" id="project-remove-credential-description">
+                                            <p>Remove the stored credential for @Model.Name from this project. Authenticated connections will require a new credential. This does not revoke the credential at its provider.</p>
+                                        </div>
+                                        <div class="studio-footer">
+                                            <button class="btn" type="button" data-integration-dialog-close autofocus>Cancel</button>
+                                            <partial name="_ActionButton" model='(ActionButtonModel.Delete("Confirm removal") with { LoadingLabel = "Removing…" })' />
+                                        </div>
+                                    </form>
+                                </shared-modal>
+                            }
                         </div>
                         <form id="project-credential-form" data-mcp-credential-form hidden="@projectItem.HasCredential" class="studio-form mcp-project-credential-form" asp-controller="ProjectMcpServers" asp-action="Credential" asp-route-projectId="@projectId" asp-route-serverId="@projectItem.ServerId" method="post">
-                            @if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.BearerToken)
-                            {
-                                <div class="studio-field"><label for="project-token">Bearer token</label><input id="project-token" name="bearerToken" type="password" autocomplete="new-password" maxlength="8192" required /></div>
-                            }
-                            else if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.Basic)
-                            {
-                                <div class="studio-field"><label for="project-user">Username</label><input id="project-user" name="username" autocomplete="username" maxlength="1024" required /></div>
-                                <div class="studio-field"><label for="project-password">Password</label><input id="project-password" name="password" type="password" autocomplete="new-password" maxlength="8192" required /></div>
-                            }
-                            else if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.ApiKey)
-                            {
-                                <div class="studio-field"><label for="project-header">Header name</label><input id="project-header" name="apiKeyHeader" maxlength="128" /></div>
-                                <div class="studio-field"><label for="project-key">API key</label><input id="project-key" name="apiKey" type="password" autocomplete="new-password" maxlength="8192" /></div>
-                            }
-                            <div class="studio-field"><label for="project-expiry">Expiration date (UTC, optional)</label><input id="project-expiry" type="date" name="expirationDate" value="@(projectItem.ExpiresAtUtc?.ToString("yyyy-MM-dd"))" /></div>
+                            <div class="studio-fields">
+                                @if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.BearerToken)
+                                {
+                                    <div class="studio-field"><label for="project-token">Bearer token</label><input id="project-token" name="bearerToken" type="password" autocomplete="new-password" maxlength="8192" required /></div>
+                                }
+                                else if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.Basic)
+                                {
+                                    <div class="studio-field"><label for="project-user">Username</label><input id="project-user" name="username" autocomplete="username" maxlength="1024" required /></div>
+                                    <div class="studio-field"><label for="project-password">Password</label><input id="project-password" name="password" type="password" autocomplete="new-password" maxlength="8192" required /></div>
+                                }
+                                else if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.ApiKey)
+                                {
+                                    <div class="studio-field"><label for="project-header">Header name</label><input id="project-header" name="apiKeyHeader" maxlength="128" /></div>
+                                    <div class="studio-field"><label for="project-key">API key</label><input id="project-key" name="apiKey" type="password" autocomplete="new-password" maxlength="8192" /></div>
+                                }
+                                <div class="studio-field"><label for="project-expiry">Expiration date (UTC, optional)</label><input id="project-expiry" type="date" name="expirationDate" value="@(projectItem.ExpiresAtUtc?.ToString("yyyy-MM-dd"))" /></div>
+                            </div>
                             <div class="studio-footer">
                                 <button class="btn primary" type="submit" aria-haspopup="dialog" aria-controls="project-save-credential-dialog">@(projectItem.HasCredential ? "Update credential" : "Save credential")</button>
                                 @if (projectItem.HasCredential)
@@ -303,36 +431,50 @@
             <div class="studio-profile-stack" data-mcp-profile-panel="playground" hidden="@(selected != "Playground")">
                 <section class="panel studio-profile-panel">
                     <h2>Test integration connection</h2>
-                    <p class="studio-profile-description">Connect to the configured endpoint and check whether it returns tools. Enter credentials below if the endpoint requires authentication. Test credentials are not saved.</p>
+                    <p class="studio-profile-description">Test the connection and discover available tools. Credentials entered for testing are not saved.</p>
                     <div data-mcp-test-output aria-live="polite">
-                    @if (TempData["McpNotice"] is string notice)
-                    {
-                        var success = TempData["McpNoticeSuccess"] is true;
-                        <div class="mcp-test-result @(success ? "mcp-test-success" : "mcp-test-failure")" role="@(success ? "status" : "alert")">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="9" />
-                                @if (success) { <path d="m8 12 3 3 5-6" /> }
-                                else { <path d="m9 9 6 6m0-6-6 6" /> }
-                            </svg>
-                            <div><strong>@(success ? "Connection succeeded" : "Connection failed")</strong><p>@notice</p></div>
-                        </div>
-                    }
+                        @if (TempData["McpNotice"] is string notice)
+                        {
+                            var success = TempData["McpNoticeSuccess"] is true;
+                            <div class="mcp-test-result @(success ? "mcp-test-success" : "mcp-test-failure")" role="@(success ? "status" : "alert")">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9" />
+                                    @if (success)
+                                    {
+                                        <path d="m8 12 3 3 5-6" />
+                                    }
+                                    else
+                                    {
+                                        <path d="m9 9 6 6m0-6-6 6" />
+                                    }
+                                </svg>
+                                <div><strong>@(success ? "Connection succeeded" : "Connection failed")</strong><p>@notice</p></div>
+                            </div>
+                        }
                     </div>
                     @if (User.IsInRole("Owner") || projectId.HasValue && projectItem is not null)
                     {
-                    <form data-mcp-inline="test" class="studio-form mcp-test-action" asp-action="Test" asp-route-id="@Model.Id" asp-route-projectId="@projectId" method="post" data-mcp-submit data-mcp-button-loading="Testing…">
-                        <dl class="studio-metadata"><div><dt>Endpoint</dt><dd style="overflow-wrap:anywhere">@Model.Endpoint</dd></div><div><dt>Authentication type</dt><dd>@Model.AuthenticationType</dd></div></dl>
-                    @if (Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.BearerToken)
-                    { <div class="studio-field"><label for="test-token">Bearer token</label><input id="test-token" name="bearerToken" type="password" required maxlength="8192" autocomplete="new-password" /></div> }
-                    else if (Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.Basic)
-                    { <div class="studio-field"><label for="test-user">Username</label><input id="test-user" name="username" required maxlength="1024" autocomplete="off" /></div><div class="studio-field"><label for="test-password">Password or token</label><input id="test-password" name="password" type="password" required maxlength="8192" autocomplete="new-password" /></div> }
-                    else if (Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.ApiKey)
-                    { <div class="studio-field"><label for="test-header">Header name</label><input id="test-header" name="apiKeyHeader" required maxlength="128" placeholder="X-API-Key" /></div><div class="studio-field"><label for="test-key">API key</label><input id="test-key" name="apiKey" type="password" required maxlength="8192" autocomplete="new-password" /></div> }
-                    <input type="hidden" name="temporary" value="true" />
-                        <div class="studio-card-actions" style="justify-content: flex-end">
-                            <partial name="_ActionButton" model="YuMes.Web.ViewModels.Shared.ActionButtonModel.Test()" />
-                        </div>
-                    </form>
+                        <form data-mcp-inline="test" class="studio-form mcp-test-action" asp-action="Test" asp-route-id="@Model.Id" asp-route-projectId="@projectId" method="post" data-mcp-submit data-mcp-button-loading="Testing…">
+                            <dl class="studio-metadata"><div><dt>Endpoint</dt><dd style="overflow-wrap:anywhere">@Model.Endpoint</dd></div><div><dt>Authentication type</dt><dd>@Model.AuthenticationType</dd></div></dl>
+                            @if (Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.BearerToken)
+                            {
+                                <div class="studio-field"><label for="test-token">Bearer token</label><input id="test-token" name="bearerToken" type="password" required maxlength="8192" autocomplete="new-password" /></div>
+                            }
+                            else if (Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.Basic)
+                            {
+
+                                <div class="studio-field"><label for="test-user">Username</label><input id="test-user" name="username" required maxlength="1024" autocomplete="off" /></div><div class="studio-field"><label for="test-password">Password or token</label><input id="test-password" name="password" type="password" required maxlength="8192" autocomplete="new-password" /></div>
+                            }
+                            else if (Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.ApiKey)
+                            {
+
+                                <div class="studio-field"><label for="test-header">Header name</label><input id="test-header" name="apiKeyHeader" required maxlength="128" placeholder="X-API-Key" /></div><div class="studio-field"><label for="test-key">API key</label><input id="test-key" name="apiKey" type="password" required maxlength="8192" autocomplete="new-password" /></div>
+                            }
+                            <input type="hidden" name="temporary" value="true" />
+                            <div class="studio-card-actions" style="justify-content: flex-end">
+                                <partial name="_ActionButton" model="YuMes.Web.ViewModels.Shared.ActionButtonModel.Test()" />
+                            </div>
+                        </form>
                     }
                     else
                     {
@@ -343,4 +485,6 @@
         </div>
     </profile-layout>
 </section>
-@section Scripts { <script defer src="~/js/tool-schema.js" asp-append-version="true"></script> <script defer src="~/js/delete-name-confirmation.js" asp-append-version="true"></script> <script defer src="~/js/mcp-catalog.js" asp-append-version="true"></script> }
+@section Scripts {
+    <script defer src="~/js/tool-schema.js" asp-append-version="true"></script> <script defer src="~/js/delete-name-confirmation.js" asp-append-version="true"></script> <script defer src="~/js/mcp-catalog.js" asp-append-version="true"></script>
+}

@@ -1353,3 +1353,48 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     clip-path: inset(50%);
     white-space: nowrap;
 }
+
+.mcp-configuration-editor {
+    min-width: 0;
+    border: 1px solid var(--border, #bdcabc);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.mcp-configuration-editor legend {
+    padding: 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.mcp-configuration-rows {
+    display: grid;
+    gap: 8px;
+    max-height: min(240px, 28dvh);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 3px;
+    margin: 0 -3px 8px;
+}
+
+.mcp-configuration-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.mcp-configuration-row-header {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+}
+
+.mcp-configuration-row label {
+    min-width: 0;
+    margin: 0;
+}
+
+.mcp-configuration-row input {
+    display: block;
+    margin-top: 4px;
+}
