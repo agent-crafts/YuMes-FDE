@@ -9,20 +9,20 @@ using YuMes.Domain.Services;
 
 namespace YuMes.Application.Agents.Commands;
 
-public sealed record RunCatalogAgentDraftCommand(
+public sealed record RunCatalogAgentVersionCommand(
     Guid AgentId,
     Guid VersionId,
     string? Prompt,
     IReadOnlyList<AgentConversationTurn> History,
     Guid? ConversationVersion) : ICommand<PlaygroundResult>;
 
-public sealed class RunCatalogAgentDraftHandler(
+public sealed class RunCatalogAgentVersionHandler(
     IApplicationContext application,
     IUserRepository users,
     IAgentRepository agents,
-    IAgentRunner runtime) : ICommandHandler<RunCatalogAgentDraftCommand, PlaygroundResult>
+    IAgentRunner runtime) : ICommandHandler<RunCatalogAgentVersionCommand, PlaygroundResult>
 {
-    public async ValueTask<PlaygroundResult> Handle(RunCatalogAgentDraftCommand command, CancellationToken token)
+    public async ValueTask<PlaygroundResult> Handle(RunCatalogAgentVersionCommand command, CancellationToken token)
     {
         if (!await CatalogAgentAccess.IsOwnerAsync(application, users, token))
         {
@@ -49,7 +49,7 @@ public sealed class RunCatalogAgentDraftHandler(
         }
 
         var version = agent.Versions.SingleOrDefault(item =>
-            item.Id == command.VersionId && item.Status == AgentVersionStatus.Draft);
+            item.Id == command.VersionId);
         if (!agent.IsActive || version is null || !version.HasConfiguredModel ||
             string.IsNullOrWhiteSpace(version.Instructions))
         {

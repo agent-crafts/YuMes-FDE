@@ -8,7 +8,7 @@ using YuMes.Domain.Services;
 
 namespace YuMes.Application.Tests.Agents;
 
-public sealed class RunCatalogAgentDraftTests
+public sealed class RunCatalogAgentVersionTests
 {
     [Fact]
     public async Task Owner_tests_the_selected_draft_without_a_project_or_tools()
@@ -21,7 +21,7 @@ public sealed class RunCatalogAgentDraftTests
         var handler = CreateHandler(User.CreateOwner("owner", "owner@example.com"), agent, runtime);
 
         var result = await handler.Handle(
-            new RunCatalogAgentDraftCommand(agent.Id, draft.Id, "Hello", [], null), CancellationToken.None);
+            new RunCatalogAgentVersionCommand(agent.Id, draft.Id, "Hello", [], null), CancellationToken.None);
 
         Assert.Equal(PlaygroundResultStatus.Completed, result.Status);
         Assert.Equal(draft.Id, result.ActiveVersionId);
@@ -52,7 +52,7 @@ public sealed class RunCatalogAgentDraftTests
         var handler = CreateHandler(user, agent, runtime);
 
         var result = await handler.Handle(
-            new RunCatalogAgentDraftCommand(agent.Id, draft.Id, "Hello", [], null), CancellationToken.None);
+            new RunCatalogAgentVersionCommand(agent.Id, draft.Id, "Hello", [], null), CancellationToken.None);
 
         Assert.Equal(PlaygroundResultStatus.Unavailable, result.Status);
         Assert.Null(runtime.Request);
@@ -61,16 +61,41 @@ public sealed class RunCatalogAgentDraftTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Published_or_unrelated_version_cannot_be_tested_as_a_draft(bool unrelated)
+    public async Task Owner_tests_active_or_archived_version_without_changing_status(bool archived)
     {
         var agent = Agent.Create("Analyst", null, Guid.NewGuid());
-        var version = agent.AddDraft("Instructions", "model", 0.2m);
+        var version = agent.AddDraft("Original instructions", "original-model", 0.2m);
         agent.Activate(version);
+        if (archived)
+        {
+            var next = agent.AddDraft("New instructions", "new-model", 0.4m);
+            agent.Activate(next);
+        }
+
+        var runtime = new RecordingRuntime();
+        var handler = CreateHandler(User.CreateOwner("owner", "owner@example.com"), agent, runtime);
+        var result = await handler.Handle(new RunCatalogAgentVersionCommand(
+            agent.Id, version.Id, "Hello", [], null), CancellationToken.None);
+
+        Assert.Equal(PlaygroundResultStatus.Completed, result.Status);
+        Assert.Equal(version.Id, result.ActiveVersionId);
+        var request = Assert.IsType<AgentRunRequest>(runtime.Request);
+        Assert.StartsWith("Original instructions", request.Agent.Instructions);
+        Assert.Equal("original-model", request.Agent.Model);
+        Assert.Null(request.Tools);
+        Assert.Null(request.Context);
+        Assert.Equal(archived ? AgentVersionStatus.Archived : AgentVersionStatus.Active, version.Status);
+    }
+
+    [Fact]
+    public async Task Unrelated_version_cannot_be_tested()
+    {
+        var agent = Agent.Create("Analyst", null, Guid.NewGuid());
         var runtime = new RecordingRuntime();
         var handler = CreateHandler(User.CreateOwner("owner", "owner@example.com"), agent, runtime);
 
-        var result = await handler.Handle(new RunCatalogAgentDraftCommand(
-            agent.Id, unrelated ? Guid.NewGuid() : version.Id, "Hello", [], null), CancellationToken.None);
+        var result = await handler.Handle(new RunCatalogAgentVersionCommand(
+            agent.Id, Guid.NewGuid(), "Hello", [], null), CancellationToken.None);
 
         Assert.Equal(PlaygroundResultStatus.Unavailable, result.Status);
         Assert.Null(runtime.Request);
@@ -84,7 +109,7 @@ public sealed class RunCatalogAgentDraftTests
         var runtime = new RecordingRuntime();
         var handler = CreateHandler(User.CreateOwner("owner", "owner@example.com"), agent, runtime);
 
-        var result = await handler.Handle(new RunCatalogAgentDraftCommand(
+        var result = await handler.Handle(new RunCatalogAgentVersionCommand(
             agent.Id, draft.Id, "Next", [new AgentConversationTurn("Hello", "Hi")], Guid.NewGuid()),
             CancellationToken.None);
 
@@ -92,7 +117,7 @@ public sealed class RunCatalogAgentDraftTests
         Assert.Null(runtime.Request);
     }
 
-    private static RunCatalogAgentDraftHandler CreateHandler(User user, Agent agent, RecordingRuntime runtime)
+    private static RunCatalogAgentVersionHandler CreateHandler(User user, Agent agent, RecordingRuntime runtime)
     {
         var application = TestProxy<IApplicationContext>.Create((method, _) =>
             method.Name == "get_UserId" ? user.Id : throw new NotSupportedException(method.Name));

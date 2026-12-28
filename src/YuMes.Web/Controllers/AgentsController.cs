@@ -205,24 +205,24 @@ public sealed class AgentsController(
 
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
     [HttpGet("{id:guid}/versions/{versionId:guid}/playground")]
-    public async Task<IActionResult> CatalogDraftPlayground(Guid id, Guid versionId, CancellationToken token)
+    public async Task<IActionResult> CatalogVersionPlayground(Guid id, Guid versionId, CancellationToken token)
     {
         Response.Headers.CacheControl = "no-store";
-        var draft = await sender.Send(new GetAgentDraftQuery(id, versionId, null), token);
-        if (draft.Status != AgentSelectionStatus.Found || draft.Agent is null)
+        var agent = await sender.Send(new GetAgentVersionScopeQuery(id), token);
+        if (agent is null || !agent.Versions.Any(version => version.Id == versionId))
         {
-            return SelectionFailure(draft.Status);
+            return NotFound();
         }
 
         ViewData["PlaygroundVersionId"] = versionId;
-        ViewData["CatalogDraftPlayground"] = true;
+        ViewData["CatalogVersionPlayground"] = true;
         ViewData["TemporaryPlayground"] = true;
-        return PartialView("_AgentPlayground", draft.Agent);
+        return PartialView("_AgentPlayground", agent);
     }
 
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
-    [HttpPost("{id:guid}/playground/draft", Name = "RunCatalogDraftPreview")]
-    public async Task<IActionResult> RunCatalogDraftPreview(
+    [HttpPost("{id:guid}/playground/version", Name = "RunCatalogVersionPreview")]
+    public async Task<IActionResult> RunCatalogVersionPreview(
         Guid id,
         Guid selectedVersionId,
         string? prompt,
@@ -242,7 +242,7 @@ public sealed class AgentsController(
         try
         {
             var result = await sender.Send(
-                new RunCatalogAgentDraftCommand(id, selectedVersionId, prompt, history, conversationVersion),
+                new RunCatalogAgentVersionCommand(id, selectedVersionId, prompt, history, conversationVersion),
                 timeout.Token);
 
             return result.Status switch
@@ -254,8 +254,8 @@ public sealed class AgentsController(
                     activeVersionId = result.ActiveVersionId
                 }),
                 PlaygroundResultStatus.NotFound => NotFound(new { error = "Agent not found." }),
-                PlaygroundResultStatus.Unavailable => Conflict(new { error = "This draft is unavailable or lacks a configured model." }),
-                PlaygroundResultStatus.VersionChanged => Conflict(new { error = "The draft changed. Start a new chat." }),
+                PlaygroundResultStatus.Unavailable => Conflict(new { error = "This version is unavailable or lacks a configured model." }),
+                PlaygroundResultStatus.VersionChanged => Conflict(new { error = "The version changed. Start a new chat." }),
                 _ => BadRequest(new { error = "Invalid prompt or conversation history." })
             };
         }
