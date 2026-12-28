@@ -16,7 +16,7 @@ public sealed class SetModelAvailabilityTests
     {
         var fixture = new Fixture(isOwner: true, initialEnabled: !enabled);
 
-        var result = await fixture.Handler.Handle(new(fixture.Model.Id, enabled), default);
+        var result = await fixture.Handler.Handle(new(fixture.Model.Id, enabled, fixture.Model.ModelId), default);
 
         Assert.Equal(ModelConfigurationSaveResult.Saved, result);
         Assert.Equal(enabled, fixture.Model.IsEnabled);
@@ -27,9 +27,20 @@ public sealed class SetModelAvailabilityTests
     {
         var fixture = new Fixture(isOwner: false, initialEnabled: true);
 
-        var result = await fixture.Handler.Handle(new(fixture.Model.Id, false), default);
+        var result = await fixture.Handler.Handle(new(fixture.Model.Id, false, fixture.Model.ModelId), default);
 
         Assert.Equal(ModelConfigurationSaveResult.NotFound, result);
+        Assert.True(fixture.Model.IsEnabled);
+    }
+
+    [Fact]
+    public async Task Incorrect_confirmation_does_not_change_availability()
+    {
+        var fixture = new Fixture(isOwner: true, initialEnabled: true);
+
+        var result = await fixture.Handler.Handle(new(fixture.Model.Id, false, "incorrect"), default);
+
+        Assert.Equal(ModelConfigurationSaveResult.Invalid, result);
         Assert.True(fixture.Model.IsEnabled);
     }
 
@@ -38,7 +49,7 @@ public sealed class SetModelAvailabilityTests
     {
         var fixture = new Fixture(isOwner: true, initialEnabled: true);
 
-        var result = await fixture.Handler.Handle(new(Guid.NewGuid(), false), default);
+        var result = await fixture.Handler.Handle(new(Guid.NewGuid(), false, fixture.Model.ModelId), default);
 
         Assert.Equal(ModelConfigurationSaveResult.NotFound, result);
         Assert.True(fixture.Model.IsEnabled);

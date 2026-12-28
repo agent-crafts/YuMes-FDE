@@ -46,6 +46,27 @@
 
     if (document.querySelector('[data-model-dialog-reopen]')) dialog.showModal();
 
+    const availabilityDialog = document.getElementById('model-availability-dialog');
+    let availabilityTrigger;
+
+    document.addEventListener('click', event => {
+        const openButton = event.target.closest('[data-model-availability-open]');
+        if (openButton && availabilityDialog) {
+            availabilityTrigger = openButton;
+            availabilityDialog.showModal();
+            return;
+        }
+
+        if (event.target.closest('[data-close-model-availability]')) {
+            availabilityDialog?.close();
+        }
+    });
+
+    availabilityDialog?.addEventListener('close', () => {
+        availabilityTrigger?.focus();
+        availabilityTrigger = null;
+    });
+
     const deleteDialog = document.getElementById('model-delete-dialog');
     let deleteTrigger;
 

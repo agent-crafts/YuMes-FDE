@@ -111,22 +111,26 @@ public sealed class ModelConfigurationsController(ISender sender) : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> SetAvailability(Guid id, [FromForm] bool? isEnabled, CancellationToken token)
+    public async Task<IActionResult> SetAvailability(
+        Guid id, [FromForm] bool? isEnabled, [FromForm] string? confirmationName, CancellationToken token)
     {
         if (id == Guid.Empty || isEnabled is null || !ModelState.IsValid)
         {
             return BadRequest();
         }
 
-        var result = await sender.Send(new SetModelAvailabilityCommand(id, isEnabled.Value), token);
+        var result = await sender.Send(new SetModelAvailabilityCommand(id, isEnabled.Value, confirmationName), token);
         if (result == ModelConfigurationSaveResult.NotFound)
         {
             return NotFound();
         }
 
-        TempData["ModelNotice"] = result == ModelConfigurationSaveResult.Saved
-            ? "Model availability updated."
-            : "The configuration changed. Reload and try again.";
+        TempData["ModelNotice"] = result switch
+        {
+            ModelConfigurationSaveResult.Saved => "Model availability updated.",
+            ModelConfigurationSaveResult.Invalid => "The model identifier must match exactly.",
+            _ => "The configuration changed. Reload and try again."
+        };
         TempData["ModelNoticeError"] = result != ModelConfigurationSaveResult.Saved;
         return RedirectToAction(nameof(Profile), new { id });
     }

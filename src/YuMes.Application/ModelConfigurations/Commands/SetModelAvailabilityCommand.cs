@@ -6,7 +6,7 @@ using YuMes.Domain.Services;
 
 namespace YuMes.Application.ModelConfigurations.Commands;
 
-public sealed record SetModelAvailabilityCommand(Guid Id, bool IsEnabled) : ICommand<ModelConfigurationSaveResult>;
+public sealed record SetModelAvailabilityCommand(Guid Id, bool IsEnabled, string? ConfirmationName) : ICommand<ModelConfigurationSaveResult>;
 
 public sealed class SetModelAvailabilityHandler(
     IModelConfigurationRepository models, IUserRepository users, IApplicationContext context, IUnitOfWork work)
@@ -25,6 +25,11 @@ public sealed class SetModelAvailabilityHandler(
             if (model is null)
             {
                 return ModelConfigurationSaveResult.NotFound;
+            }
+
+            if (!string.Equals(model.ModelId, command.ConfirmationName, StringComparison.Ordinal))
+            {
+                return ModelConfigurationSaveResult.Invalid;
             }
 
             model.SetEnabled(command.IsEnabled);

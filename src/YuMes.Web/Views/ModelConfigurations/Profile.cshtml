@@ -74,10 +74,12 @@
                         <p>@(Model.Model.IsEnabled
                             ? "Available for new agent draft saves across the workspace."
                             : "Unavailable for new agent draft saves. Existing versions retain their settings.")</p>
-                        <form class="mcp-management-actions" asp-action="SetAvailability" asp-route-id="@Model.Model.Id" method="post">
-                            <input type="hidden" name="isEnabled" value="@(!Model.Model.IsEnabled)" />
-                            <button type="submit" class="btn">@(Model.Model.IsEnabled ? "Disable model" : "Enable model")</button>
-                        </form>
+                        <div class="mcp-management-actions">
+                            <button type="button" class="btn @(Model.Model.IsEnabled ? "outline-danger" : "outline-primary")"
+                                    data-model-availability-open aria-haspopup="dialog" aria-controls="model-availability-dialog">
+                                @(Model.Model.IsEnabled ? "Disable model" : "Enable model")
+                            </button>
+                        </div>
                     </section>
 
                     <section class="panel studio-profile-panel" aria-labelledby="delete-model-heading">
@@ -163,6 +165,31 @@
         <span hidden data-model-dialog-reopen></span>
     }
 
+    <shared-modal id="model-availability-dialog" aria-labelledby="model-availability-title">
+        @{
+            var operation = Model.Model.IsEnabled ? "Disable" : "Enable";
+        }
+        <form class="studio-form" asp-action="SetAvailability" asp-route-id="@Model.Model.Id" method="post">
+            <input type="hidden" name="isEnabled" value="@(!Model.Model.IsEnabled)" />
+            <partial name="_ModalHeading" model='new ModalModel("model-availability-title", $"{operation} model?", "check")' />
+            <div class="@(Model.Model.IsEnabled ? "studio-delete-message" : "studio-enable-message")">
+                <p>@(Model.Model.IsEnabled
+                    ? "This model will be unavailable for new agent draft saves across the workspace. Existing versions and their runs remain available."
+                    : "This model will be available for new agent draft saves across the workspace.")</p>
+                <dl class="studio-metadata studio-confirmation-details">
+                    <div><dt>Model</dt><dd>@Model.Model.DisplayName</dd></div>
+                    <div><dt>Model ID</dt><dd><code>@Model.Model.ModelId</code></dd></div>
+                </dl>
+            </div>
+            @await Html.PartialAsync("_DeleteNameConfirmation",
+                ("model-availability-name", Model.Model.ModelId, "model identifier"))
+            <modal-footer>
+                <button type="button" class="btn" data-close-model-availability>Cancel</button>
+                <partial name="_ActionButton" model='(ActionButtonModel.Confirm($"Confirm {operation.ToLowerInvariant()}") with { Variant = Model.Model.IsEnabled ? "studio-danger" : "primary" })' />
+            </modal-footer>
+        </form>
+    </shared-modal>
+
     <shared-modal id="model-delete-dialog" aria-labelledby="model-delete-title">
         <form class="studio-form" asp-action="Delete" asp-route-id="@Model.Model.Id" method="post" data-agent-save>
             <partial name="_ModalHeading" model='new ModalModel("model-delete-title", "Delete model?", "trash")' />
@@ -180,5 +207,6 @@
 
 @section Scripts {
     <script defer src="~/js/profile-tabs.js" asp-append-version="true"></script>
+    <script defer src="~/js/delete-name-confirmation.js" asp-append-version="true"></script>
     <script defer src="~/js/model-configurations.js" asp-append-version="true"></script>
 }
