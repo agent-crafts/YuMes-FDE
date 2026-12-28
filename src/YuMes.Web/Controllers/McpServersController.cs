@@ -380,8 +380,13 @@ public sealed class McpServersController(
         if (!ModelState.IsValid)
             return BadRequest();
 
-        var deleted = await sender.Send(new RemoveMcpServerToolCommand(id, toolId, confirmationName), token);
-        SetToolNotice(deleted, deleted ? "Tool deleted." : "Unable to delete tool. Check the exact name and try again.");
+        var result = await sender.Send(new RemoveMcpServerToolCommand(id, toolId, confirmationName), token);
+        SetToolNotice(result == ToolManagementResult.Saved, result switch
+        {
+            ToolManagementResult.Saved => "Tool deleted.",
+            ToolManagementResult.InUse => "This tool is assigned to agents and cannot be deleted. Disable it for each agent instead.",
+            _ => "Unable to delete tool. Check the exact name and try again."
+        });
 
         return RedirectToAction(nameof(Profile), new { id, projectId, tab = "tools" });
     }
@@ -408,6 +413,11 @@ public sealed class McpServersController(
         var result = await sender.Send(new DeleteMcpServerCommand(id, confirmationName), token);
         if (result == IntegrationManagementResult.NotFound) return NotFound();
         if (result == IntegrationManagementResult.Invalid) return BadRequest();
+        if (result == IntegrationManagementResult.InUse)
+        {
+            SetToolNotice(false, "This integration has tools assigned to agents and cannot be deleted. Disable it in the project instead.");
+            return RedirectToAction(nameof(Profile), new { id });
+        }
         if (result != IntegrationManagementResult.Saved)
         {
             SetToolNotice(false, "Unable to delete integration.");
@@ -437,6 +447,7 @@ public sealed class McpServersController(
     {
         ViewData["ToolSyncAvailability"] = profile.SyncAvailability;
         ViewData["IntegrationAssignedAgents"] = profile.AssignedAgents;
+        ViewData["ReferencedToolIds"] = profile.ReferencedToolIds;
         if (profile.Project is not null)
         {
             ViewData["SelectedProjectIntegration"] = profile.Integration;

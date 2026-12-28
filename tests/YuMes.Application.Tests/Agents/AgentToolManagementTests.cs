@@ -125,6 +125,19 @@ public sealed class AgentToolManagementTests
     }
 
     [Fact]
+    public async Task A_tool_assigned_to_an_agent_cannot_be_deleted()
+    {
+        var fixture = new Fixture(owner: true, manager: true);
+        fixture.Tool.GrantPermission(fixture.Agent.Id);
+
+        var result = await fixture.Delete.Handle(new(fixture.Tool.Id, fixture.Tool.DisplayName), default);
+
+        Assert.Equal(ToolManagementResult.InUse, result);
+        Assert.True(fixture.Tool.IsActive);
+        Assert.Equal(0, fixture.Work.Saves);
+    }
+
+    [Fact]
     public async Task Missing_project_agent_activation_is_disabled()
     {
         var fixture = new Fixture(owner: true, manager: true);
@@ -171,6 +184,9 @@ public sealed class AgentToolManagementTests
             var tools = TestProxy<IToolRepository>.Create((method, args) => method.Name switch
             {
                 nameof(IToolRepository.GetByIdAsync) => Task.FromResult<Tool?>(Equals(args![0], Tool.Id) ? Tool : null),
+                nameof(IToolRepository.GetReferencedIdsAsync) => Task.FromResult<IReadOnlySet<Guid>>(
+                    Tool.Permissions.Count > 0 || Availability.Any(item => item.ToolId == Tool.Id)
+                        ? new HashSet<Guid> { Tool.Id } : new HashSet<Guid>()),
                 nameof(IToolRepository.ListAsync) => Task.FromResult<IReadOnlyList<Tool>>([Tool]),
                 nameof(IToolRepository.ListTrackedByIdsAsync) =>
                     Task.FromResult<IReadOnlyList<Tool>>(((IReadOnlyCollection<Guid>)args![0]!).Contains(Tool.Id) ? [Tool] : []),

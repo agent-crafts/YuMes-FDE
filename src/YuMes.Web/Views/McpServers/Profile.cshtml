@@ -138,10 +138,17 @@
                     {
                         <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete integration</h2>
-                            <p>Remove this integration from the workspace catalog. Its tools will become unavailable in every project.</p>
-                            <div class="mcp-management-actions">
-                                <button type="button" class="btn studio-danger" data-mcp-manage-open aria-haspopup="dialog" aria-controls="mcp-manage-dialog">Delete integration</button>
-                            </div>
+                            @if (ViewData["ReferencedToolIds"] is IReadOnlySet<Guid> referenced && referenced.Count > 0)
+                            {
+                                <p>This integration has tools assigned to agents and cannot be deleted. Disable it in the project instead.</p>
+                            }
+                            else
+                            {
+                                <p>Remove this integration from the workspace catalog. Its tools will become unavailable in every project.</p>
+                                <div class="mcp-management-actions">
+                                    <button type="button" class="btn studio-danger" data-mcp-manage-open aria-haspopup="dialog" aria-controls="mcp-manage-dialog">Delete integration</button>
+                                </div>
+                            }
                         </section>
                     }
                 </div>
