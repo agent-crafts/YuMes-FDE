@@ -22,27 +22,36 @@ public sealed class ModelConfigurationsController(ISender sender) : Controller
     [HttpGet]
     public async Task<IActionResult> Edit(Guid? id, CancellationToken token)
     {
+        ModelConfigurationForm form;
         if (id is null)
         {
-            return View(new ModelConfigurationForm());
+            form = new();
+        }
+        else
+        {
+            var model = await sender.Send(new GetModelConfigurationQuery(id.Value), token);
+            if (model is null)
+            {
+                return NotFound();
+            }
+
+            form = new ModelConfigurationForm
+            {
+                Id = model.Id,
+                Provider = model.Provider,
+                ModelId = model.ModelId,
+                DisplayName = model.DisplayName,
+                Efforts = model.Efforts,
+                TemperatureSupport = model.TemperatureSupport,
+                IsEnabled = model.IsEnabled
+            };
         }
 
-        var model = await sender.Send(new GetModelConfigurationQuery(id.Value), token);
-        if (model is null)
-        {
-            return NotFound();
-        }
-
-        return View(new ModelConfigurationForm
-        {
-            Id = model.Id,
-            Provider = model.Provider,
-            ModelId = model.ModelId,
-            DisplayName = model.DisplayName,
-            Efforts = model.Efforts,
-            TemperatureSupport = model.TemperatureSupport,
-            IsEnabled = model.IsEnabled
-        });
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers.Vary = "X-YuMes-Model-Dialog";
+        return Request.Headers["X-YuMes-Model-Dialog"] == "1"
+            ? PartialView("_ModelForm", form)
+            : View(form);
     }
 
     [HttpPost]
@@ -50,7 +59,7 @@ public sealed class ModelConfigurationsController(ISender sender) : Controller
     {
         if (!ModelState.IsValid)
         {
-            return View("Edit", form);
+            return await ShowIndexWithFormAsync(form, token);
         }
 
         var result = await sender.Send(new SaveModelConfigurationCommand(
@@ -74,6 +83,18 @@ public sealed class ModelConfigurationsController(ISender sender) : Controller
             ModelConfigurationSaveResult.Invalid => "Check the model identifier and capabilities.",
             _ => "The configuration changed. Reload and try again."
         });
-        return View("Edit", form);
+        return await ShowIndexWithFormAsync(form, token);
+    }
+
+    private async Task<IActionResult> ShowIndexWithFormAsync(ModelConfigurationForm form, CancellationToken token)
+    {
+        var models = await sender.Send(new ListModelConfigurationsQuery(), token);
+        if (models is null)
+        {
+            return NotFound();
+        }
+
+        ViewData["OpenModelForm"] = form;
+        return View("Index", models);
     }
 }

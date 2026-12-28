@@ -1,58 +1,7 @@
 @model YuMes.Web.ViewModels.ModelConfigurations.ModelConfigurationForm
-@using YuMes.Domain.Enums
-@{
-    var title = Model.Id.HasValue ? "Edit model" : "Add model";
-    ViewData["Title"] = title;
-}
-<section class="agent-studio" aria-labelledby="model-heading">
+@{ ViewData["Title"] = Model.Id.HasValue ? "Edit model" : "Add model"; }
+<section class="agent-studio">
     <div class="panel studio-profile-panel">
-        <h1 id="model-heading">@title</h1>
-        <p class="studio-help">Changes apply to future draft saves. Existing agent versions retain their settings.</p>
-        <form class="studio-form" asp-action="Save" method="post">
-            <input asp-for="Id" type="hidden" />
-            <input asp-for="Provider" type="hidden" />
-            <div asp-validation-summary="ModelOnly" role="alert"></div>
-            <div class="studio-fields">
-                <div class="studio-field">
-                    <label>Provider</label>
-                    <p>@Model.Provider</p>
-                </div>
-                <div class="studio-field">
-                    <label asp-for="ModelId"></label>
-                    <input asp-for="ModelId" readonly="@Model.Id.HasValue" />
-                    <span asp-validation-for="ModelId"></span>
-                </div>
-                <div class="studio-field">
-                    <label asp-for="DisplayName"></label>
-                    <input asp-for="DisplayName" />
-                    <span asp-validation-for="DisplayName"></span>
-                </div>
-                <div class="studio-field">
-                    <label asp-for="TemperatureSupport">Temperature support</label>
-                    <select asp-for="TemperatureSupport">
-                        <option value="0">Unsupported</option>
-                        <option value="1">Supported</option>
-                        <option value="2">Only with None reasoning effort</option>
-                    </select>
-                    <span asp-validation-for="TemperatureSupport"></span>
-                </div>
-            </div>
-            <fieldset>
-                <legend>Supported reasoning efforts</legend>
-                <p class="studio-help">Leave unchecked for models without configurable reasoning effort.</p>
-                @foreach (var effort in Enum.GetValues<ModelReasoningEffort>())
-                {
-                    <label>
-                        <input type="checkbox" name="Efforts" value="@((int)effort)" checked="@Model.Efforts.Contains(effort)" />
-                        @(effort == ModelReasoningEffort.ExtraHigh ? "Extra high" : effort.ToString())
-                    </label>
-                }
-            </fieldset>
-            <label><input asp-for="IsEnabled" /> Enabled for new draft saves</label>
-            <div class="studio-version-actions">
-                <a class="btn" asp-action="Index">Cancel</a>
-                <button class="btn primary" type="submit">Save model</button>
-            </div>
-        </form>
+        <partial name="_ModelForm" model="Model" />
     </div>
 </section>

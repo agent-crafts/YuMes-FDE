@@ -10,7 +10,7 @@
                     <p class="studio-roster-description">Manage models available for new agent versions.</p>
                 </div>
             </div>
-            <a class="btn primary" asp-action="Edit">Add model</a>
+            <a class="btn primary" asp-action="Edit" data-model-dialog aria-haspopup="dialog" aria-controls="model-dialog">Add model</a>
         </div>
     </div>
     @if (TempData["ModelNotice"] is string notice)
@@ -22,7 +22,7 @@
         <div class="panel studio-empty">
             <h2>No models configured</h2>
             <p>Add a model to make it available in agent drafts.</p>
-            <a class="btn primary" asp-action="Edit">Add model</a>
+            <a class="btn primary" asp-action="Edit" data-model-dialog aria-haspopup="dialog" aria-controls="model-dialog">Add model</a>
         </div>
     }
     else
@@ -35,10 +35,24 @@
                     <p>@item.Provider · <code>@item.ModelId</code></p>
                     <div class="studio-card-footer">
                         <span class="studio-pill" data-status="@(item.IsEnabled ? "Active" : "Archived")">@(item.IsEnabled ? "Enabled" : "Disabled")</span>
-                        <a class="btn" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                        <a class="btn" asp-action="Edit" asp-route-id="@item.Id" data-model-dialog aria-haspopup="dialog" aria-controls="model-dialog">Edit</a>
                     </div>
                 </li>
             }
         </ul>
     }
+    <shared-modal id="model-dialog" aria-labelledby="model-dialog-title">
+        @if (ViewData["OpenModelForm"] is YuMes.Web.ViewModels.ModelConfigurations.ModelConfigurationForm form)
+        {
+            <partial name="_ModelForm" model="form" />
+        }
+    </shared-modal>
+    @if (ViewData["OpenModelForm"] is not null)
+    {
+        <span hidden data-model-dialog-reopen></span>
+    }
 </section>
+@section Scripts {
+    <script defer src="~/js/model-configurations.js" asp-append-version="true"></script>
+}
+
