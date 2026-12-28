@@ -249,14 +249,16 @@
                             <form id="project-configuration-form" class="studio-form" data-mcp-configuration-form hidden="@configured"
                                   asp-controller="ProjectMcpServers" asp-action="SaveFields"
                                   asp-route-projectId="@projectId" asp-route-serverId="@Model.Id" method="post">
-                                @foreach (var field in fields)
-                                {
-                                    <div class="studio-field">
-                                        <label for="project-field-@field.Key">@field.Value</label>
-                                        <input id="project-field-@field.Key" name="values[@field.Key]" required maxlength="500"
-                                               value="@values.GetValueOrDefault(field.Key)" />
-                                    </div>
-                                }
+                                <div class="studio-fields">
+                                    @foreach (var field in fields)
+                                    {
+                                        <div class="studio-field">
+                                            <label for="project-field-@field.Key">@field.Value</label>
+                                            <input id="project-field-@field.Key" name="values[@field.Key]" required maxlength="500"
+                                                   value="@values.GetValueOrDefault(field.Key)" />
+                                        </div>
+                                    }
+                                </div>
                                 <div class="studio-footer">
                                     <button class="btn primary" type="submit" aria-haspopup="dialog" aria-controls="project-configuration-dialog">
                                         @(configured ? "Update configuration" : "Save configuration")
@@ -376,21 +378,33 @@
                         }
                         </div>
                         <form id="project-credential-form" data-mcp-credential-form hidden="@projectItem.HasCredential" class="studio-form mcp-project-credential-form" asp-controller="ProjectMcpServers" asp-action="Credential" asp-route-projectId="@projectId" asp-route-serverId="@projectItem.ServerId" method="post">
-                            @if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.BearerToken)
-                            {
-                                <div class="studio-field"><label for="project-token">Bearer token</label><input id="project-token" name="bearerToken" type="password" autocomplete="new-password" maxlength="8192" required /></div>
-                            }
-                            else if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.Basic)
-                            {
-                                <div class="studio-field"><label for="project-user">Username</label><input id="project-user" name="username" autocomplete="username" maxlength="1024" required /></div>
-                                <div class="studio-field"><label for="project-password">Password</label><input id="project-password" name="password" type="password" autocomplete="new-password" maxlength="8192" required /></div>
-                            }
-                            else if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.ApiKey)
-                            {
-                                <div class="studio-field"><label for="project-header">Header name</label><input id="project-header" name="apiKeyHeader" maxlength="128" /></div>
-                                <div class="studio-field"><label for="project-key">API key</label><input id="project-key" name="apiKey" type="password" autocomplete="new-password" maxlength="8192" /></div>
-                            }
-                            <div class="studio-field"><label for="project-expiry">Expiration date (UTC, optional)</label><input id="project-expiry" type="date" name="expirationDate" value="@(projectItem.ExpiresAtUtc?.ToString("yyyy-MM-dd"))" /></div>
+                            <div class="studio-fields">
+                                <div class="studio-field">
+                                    <label for="project-credential-form-type">Type</label>
+                                    <input id="project-credential-form-type" type="text" disabled
+                                           value="@(projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.BearerToken ? "Bearer token" : projectItem.AuthenticationType.ToString())" />
+                                </div>
+                                @if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.BearerToken)
+                                {
+                                    <div class="studio-field"><label for="project-token">Bearer token</label><input id="project-token" name="bearerToken" type="password" autocomplete="new-password" maxlength="8192" required /></div>
+                                }
+                                else if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.Basic)
+                                {
+                                    <div class="studio-field"><label for="project-user">Username</label><input id="project-user" name="username" autocomplete="username" maxlength="1024" required /></div>
+                                    <div class="studio-field"><label for="project-password">Password</label><input id="project-password" name="password" type="password" autocomplete="new-password" maxlength="8192" required /></div>
+                                }
+                                else if (projectItem.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.ApiKey)
+                                {
+                                    <div class="studio-field"><label for="project-header">Header name</label><input id="project-header" name="apiKeyHeader" maxlength="128" /></div>
+                                    <div class="studio-field"><label for="project-key">API key</label><input id="project-key" name="apiKey" type="password" autocomplete="new-password" maxlength="8192" /></div>
+                                }
+                                <div class="studio-field"><label for="project-expiry">Expiration date (UTC, optional)</label><input id="project-expiry" type="date" name="expirationDate" value="@(projectItem.ExpiresAtUtc?.ToString("yyyy-MM-dd"))" /></div>
+                                <div class="studio-field">
+                                    <label for="project-credential-form-status">Credential status</label>
+                                    <input id="project-credential-form-status" type="text" disabled
+                                           value="@(projectItem.HasCredential ? projectItem.ExpiresAtUtc <= DateTimeOffset.UtcNow ? "Expired" : "Configured" : "Not configured")" />
+                                </div>
+                            </div>
                             <div class="studio-footer">
                                 <button class="btn primary" type="submit" aria-haspopup="dialog" aria-controls="project-save-credential-dialog">@(projectItem.HasCredential ? "Update credential" : "Save credential")</button>
                                 @if (projectItem.HasCredential)

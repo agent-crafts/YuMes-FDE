@@ -60,7 +60,7 @@
         updateConfiguration?.addEventListener('click', () => {
             configurationSummary.hidden = true;
             configurationForm.hidden = false;
-            configurationForm.querySelector('input:not([type="hidden"])')?.focus();
+            configurationForm.querySelector('input:not([type="hidden"]):not(:disabled)')?.focus();
         });
         cancelConfiguration?.addEventListener('click', () => {
             configurationForm.reset();
@@ -113,7 +113,7 @@
         updateCredential.addEventListener('click', () => {
             credentialSummary.hidden = true;
             credentialForm.hidden = false;
-            credentialForm.querySelector('input:not([type="hidden"])')?.focus();
+            credentialForm.querySelector('input:not([type="hidden"]):not(:disabled)')?.focus();
         });
         cancelCredential.addEventListener('click', () => {
             credentialForm.reset();
