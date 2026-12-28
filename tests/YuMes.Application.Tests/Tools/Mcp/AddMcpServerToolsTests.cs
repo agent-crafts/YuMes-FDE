@@ -22,7 +22,8 @@ public sealed class AddMcpServerToolsTests
         var servers = TestProxy<IMcpServerRepository>.Create((method, _) => method.Name switch
         {
             nameof(IMcpServerRepository.GetByIdAsync) => Task.FromResult<McpServer?>(server),
-            nameof(IMcpServerRepository.GetEndpointAsync) => Task.FromResult<string?>(server.Endpoint),
+            nameof(IMcpServerRepository.GetConnectionSettingsAsync) =>
+                Task.FromResult<McpServerConnectionSettings?>(new(server.Endpoint, server.AuthenticationType)),
             _ => throw new NotSupportedException(method.Name)
         });
         var remoteTools = TestProxy<IMcpToolRepository>.Create((method, _) => method.Name switch
