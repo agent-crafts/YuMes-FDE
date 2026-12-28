@@ -120,7 +120,7 @@
             @if ((projectItem is not null && projectId.HasValue) || User.IsInRole("Owner"))
             {
                 <div class="mcp-management-grid">
-                    <section class="panel studio-profile-panel">
+                    <section class="panel studio-profile-panel studio-management-panel">
                         <h2>Integration availability</h2>
                         @if (projectItem is not null && projectId.HasValue)
                         {
@@ -136,7 +136,7 @@
                     </section>
                     @if (User.IsInRole("Owner"))
                     {
-                        <section class="panel studio-profile-panel">
+                        <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete integration</h2>
                             <p>Remove this integration from the workspace catalog. Its tools will become unavailable in every project.</p>
                             <div class="mcp-management-actions">
