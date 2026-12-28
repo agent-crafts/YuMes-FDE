@@ -20,7 +20,7 @@
         @if (activeVersion is not null)
         {
             <div class="studio-current-version" data-status="Active">
-                <div class="studio-profile-panel-heading">
+                <div class="studio-version-heading">
                     <h3>Version @activeVersion.VersionNumber</h3>
                     <span class="studio-pill" data-status="Active">Active</span>
                     @if (!projectVersions && User.IsInRole("Owner"))
@@ -46,7 +46,7 @@
             @foreach (var version in historyVersions)
             {
                 <article class="panel studio-profile-panel studio-version-row" data-status="@version.Status">
-                    <div class="studio-profile-panel-heading">
+                    <div class="studio-version-heading">
                         <h3>Version @version.VersionNumber</h3>
                         <span class="studio-pill" data-status="@version.Status">@version.Status</span>
                         @if (!projectVersions && User.IsInRole("Owner"))

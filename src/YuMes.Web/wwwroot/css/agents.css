@@ -150,6 +150,13 @@ dialog:not(.studio-playground) .studio-fieldset legend { font-size: 13px; margin
 .studio-history { display: grid; gap: var(--studio-card-gap); margin-block-start: 0; }
 .studio-versions-card { margin-block-end: 0; }
 .studio-current-version { margin-block-start: 16px; padding-block-start: 14px; border-top: 1px solid var(--line); }
+.studio-version-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+}
 .studio-current-version h3, .studio-version-row h3 { margin: 0; }
 .studio-version-row { min-width: 0; }
 .studio-empty { padding-block-start: 12px; }
