@@ -24,6 +24,8 @@
     var isComingSoon = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ComingSoon", StringComparison.OrdinalIgnoreCase);
     var comingSoonAction = ViewContext.RouteData.Values["action"]?.ToString();
     var isAdministration = isUsers || isModels || isDisciplines;
+    var isAgentStudio = projectAgent is null && (isAgents || isTools || isIntegrations ||
+        (isComingSoon && (comingSoonAction == "Skills" || comingSoonAction == "Workflows")));
     var workspaceItems = new (string Label, string Icon, string Action)[]
     {
         ("Approvals", "approvals", "Approvals"),
@@ -169,6 +171,10 @@
                 @if (isAdministration)
                 {
                     <span>Administration</span><em aria-hidden="true">/</em>
+                }
+                else if (isAgentStudio)
+                {
+                    <span>AGENT STUDIO</span><em aria-hidden="true">/</em>
                 }
                 else
                 {
