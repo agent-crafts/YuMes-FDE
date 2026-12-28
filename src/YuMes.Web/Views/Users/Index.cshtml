@@ -7,7 +7,7 @@
 @using YuMes.Web.ViewModels.Teams
 @model YuMes.Application.Users.Queries.UserPage
 @{
-    ViewData["Title"] = "Members";
+    ViewData["Title"] = "Users";
     var grid = new GridViewModel(Url.Action("Index", "Users")!, "accounts-heading", Model.Search, "Search all columns",
         Model.Sort.ToString().ToLowerInvariant(), Model.Descending, Model.Results.Pagination,
         [new("Account", "account"), new("Email", "email"), new("Role", "role"), new("Status", "status"), new("Actions")],

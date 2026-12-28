@@ -16,12 +16,15 @@
     var isIntegrations = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "McpServers", StringComparison.OrdinalIgnoreCase);
     var isProjects = projectAgent is not null || string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Projects", StringComparison.OrdinalIgnoreCase)
         || string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ProjectMcpServers", StringComparison.OrdinalIgnoreCase);
+    var isUsers = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Users", StringComparison.OrdinalIgnoreCase);
     var isModels = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ModelConfigurations", StringComparison.OrdinalIgnoreCase);
     var isDisciplines = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Disciplines", StringComparison.OrdinalIgnoreCase);
     var isTeamDirectory = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "TeamDirectory", StringComparison.OrdinalIgnoreCase);
     const string navLink = "mb-[4px] flex flex-row flex-nowrap items-center whitespace-nowrap gap-[12px] rounded-[7px] font-medium hover:bg-[#23382b] aria-[current=page]:bg-[var(--lime)] aria-[current=page]:text-[#213629] motion-safe:transition-colors min-[721px]:gap-[9px]";
     var isComingSoon = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ComingSoon", StringComparison.OrdinalIgnoreCase);
     var comingSoonAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isAuditLogs = isComingSoon && string.Equals(comingSoonAction, "AuditLogs", StringComparison.OrdinalIgnoreCase);
+    var isAdministration = isUsers || isModels || isDisciplines || isAuditLogs;
     var workspaceItems = new (string Label, string Icon, string Action)[]
     {
         ("Approvals", "approvals", "Approvals"),
@@ -165,6 +168,10 @@
             <a class="mobile-brand brand" asp-controller="Home" asp-action="Index" aria-label="YuMes FDE home">@await Html.PartialAsync("_YuMesMark", 28)<span class="mobile-brand-copy"><span class="mobile-brand-name">YuMes<span class="os">FDE</span></span></span></a>
             <nav class="crumb" aria-label="Breadcrumb">
                 <span>Workspace</span><em aria-hidden="true">/</em>
+                @if (isAdministration)
+                {
+                    <span>Administration</span><em aria-hidden="true">/</em>
+                }
                 @if (ViewData["ShowToolsBreadcrumb"] is true)
                 {
                     <a asp-controller="Tools" asp-action="Index" asp-route-name="">Tools</a><em aria-hidden="true">/</em>
