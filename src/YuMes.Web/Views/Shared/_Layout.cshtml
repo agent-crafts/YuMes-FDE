@@ -23,8 +23,7 @@
     const string navLink = "mb-[4px] flex flex-row flex-nowrap items-center whitespace-nowrap gap-[12px] rounded-[7px] font-medium hover:bg-[#23382b] aria-[current=page]:bg-[var(--lime)] aria-[current=page]:text-[#213629] motion-safe:transition-colors min-[721px]:gap-[9px]";
     var isComingSoon = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ComingSoon", StringComparison.OrdinalIgnoreCase);
     var comingSoonAction = ViewContext.RouteData.Values["action"]?.ToString();
-    var isAuditLogs = isComingSoon && string.Equals(comingSoonAction, "AuditLogs", StringComparison.OrdinalIgnoreCase);
-    var isAdministration = isUsers || isModels || isDisciplines || isAuditLogs;
+    var isAdministration = isUsers || isModels || isDisciplines;
     var workspaceItems = new (string Label, string Icon, string Action)[]
     {
         ("Approvals", "approvals", "Approvals"),
@@ -148,7 +147,6 @@
                     <a asp-controller="Users" asp-action="Index" class="@navLink" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "users")<span>Users</span></a>
                     <a asp-controller="ModelConfigurations" asp-action="Index" class="@navLink" aria-current="@(isModels ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "server")<span>Models</span></a>
                     <a asp-controller="Disciplines" asp-action="Index" class="@navLink" aria-current="@(isDisciplines ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "shapes")<span>Disciplines</span></a>
-                    <a asp-controller="ComingSoon" asp-action="AuditLogs" class="@navLink" aria-current="@(isComingSoon && comingSoonAction == "AuditLogs" ? "page" : null)">@await Html.PartialAsync("_SidebarIcon", "reports")<span>Audit Logs</span></a>
                 </nav>
             </div>
         }
