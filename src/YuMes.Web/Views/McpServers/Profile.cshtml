@@ -8,6 +8,7 @@
     var configurationReady = projectItem is not null && YuMes.Domain.Services.McpConfigurationFields.ValidValues(Model.ConfigurationFields, projectItem.ConfigurationValues);
     var credentialsReady = Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ||
         (projectItem is { HasCredential: true } && !(projectItem.ExpiresAtUtc <= DateTimeOffset.UtcNow));
+    var hasReferencedTools = ViewData["IntegrationHasReferencedTools"] is true;
     var canViewTools = User.IsInRole("Owner") || projectId.HasValue;
     var tabs = canViewTools
         ? new[] { "Overview", "Tools", "Agents", "Configurations", "Playground" }
@@ -143,9 +144,10 @@
                     {
                         <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete integration</h2>
-                            <p>Delete this integration. Its record is retained. Integrations with tools assigned to agents cannot be deleted.</p>
+                            <p>@(hasReferencedTools ? "This integration has tools assigned to agents and cannot be deleted." : "Delete this integration. Its record is retained.")</p>
                             <div class="mcp-management-actions">
-                                <button type="button" class="btn studio-danger" data-mcp-manage-open aria-haspopup="dialog" aria-controls="mcp-manage-dialog">Delete integration</button>
+                                <button type="button" class="btn studio-danger" data-mcp-manage-open aria-haspopup="dialog"
+                                        aria-controls="mcp-manage-dialog" disabled="@hasReferencedTools">Delete integration</button>
                             </div>
                         </section>
                     }
