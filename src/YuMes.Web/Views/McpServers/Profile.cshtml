@@ -128,11 +128,6 @@
                         @if (projectItem is not null && projectId.HasValue)
                         {
                             <p>@(projectItem.IsEnabled ? "This integration is enabled for the selected project. Disable it to prevent agents from using its tools in this project." : "This integration is disabled in the selected project. Enable it to make its tools available to authorized agents.")</p>
-                            @if (!projectItem.IsEnabled && (!configurationReady || !credentialsReady))
-                            {
-                                <p>Complete project configuration and required credentials before enabling this integration.</p>
-                                <a class="btn" href="@Url.Action("Profile", new { id = Model.Id, projectId, tab = "configurations" })">Manage configurations</a>
-                            }
                             <div class="mcp-management-actions">
                                 <button class="btn @(projectItem.IsEnabled ? "outline-danger" : "outline-primary")" type="button"
                                         data-integration-dialog="project-status-dialog" aria-haspopup="dialog" aria-controls="project-status-dialog"
