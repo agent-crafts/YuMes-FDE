@@ -6,17 +6,17 @@ using YuMes.Infrastructure.Persistence;
 
 namespace YuMes.Infrastructure.Repositories;
 
-internal sealed class ModelConfigurationRepository(YuMesDbContext context)
-    : GenericRepository<ModelConfiguration>(context), IModelConfigurationRepository
+internal sealed class ProviderModelRepository(YuMesDbContext context)
+    : GenericRepository<ProviderModel>(context), IProviderModelRepository
 {
-    public async Task<IReadOnlyList<ModelConfiguration>> ListModelsAsync(bool enabledOnly, CancellationToken token) =>
-        await context.ModelConfigurations.AsNoTracking()
+    public async Task<IReadOnlyList<ProviderModel>> ListModelsAsync(bool enabledOnly, CancellationToken token) =>
+        await context.ProviderModels.AsNoTracking()
             .Where(model => !enabledOnly || model.IsEnabled)
             .OrderBy(model => model.DisplayName).ThenBy(model => model.ModelId)
             .ToListAsync(token);
 
-    public Task<ModelConfiguration?> FindAsync(ModelProvider provider, string modelId, CancellationToken token) =>
-        context.ModelConfigurations.AsNoTracking()
+    public Task<ProviderModel?> FindAsync(ModelProvider provider, string modelId, CancellationToken token) =>
+        context.ProviderModels.AsNoTracking()
             .SingleOrDefaultAsync(model => model.Provider == provider && model.ModelId == modelId, token);
 
     public async Task<IReadOnlyDictionary<string, int>> CountAgentsUsingModelsAsync(CancellationToken token)
@@ -53,14 +53,14 @@ internal sealed class ModelConfigurationRepository(YuMesDbContext context)
         await context.ProjectAgentVersions.IgnoreQueryFilters()
             .AnyAsync(version => version.Model == modelId, token);
 
-    public async Task<IReadOnlyList<ModelConfigurationAgentSummary>> ListAgentsUsingModelAsync(
+    public async Task<IReadOnlyList<ProviderModelAgentSummary>> ListAgentsUsingModelAsync(
         string modelId, CancellationToken token) =>
         await context.Agents.AsNoTracking()
             .Where(agent => agent.Versions.Any(version =>
                 version.Model == modelId && version.Status == AgentVersionStatus.Active))
             .OrderBy(agent => agent.Name)
             .ThenBy(agent => agent.Id)
-            .Select(agent => new ModelConfigurationAgentSummary(
+            .Select(agent => new ProviderModelAgentSummary(
                 agent.Id,
                 agent.Name,
                 agent.Versions.Count(version => version.Model == modelId),
@@ -70,7 +70,7 @@ internal sealed class ModelConfigurationRepository(YuMesDbContext context)
                     .FirstOrDefault()))
             .ToListAsync(token);
 
-    public async Task<IReadOnlyList<ModelConfigurationProjectAgentSummary>> ListProjectAgentsUsingModelAsync(
+    public async Task<IReadOnlyList<ProviderModelProjectAgentSummary>> ListProjectAgentsUsingModelAsync(
         string modelId, CancellationToken token) =>
         await (from assignment in context.ProjectAgents.AsNoTracking()
                join agent in context.Agents.AsNoTracking() on assignment.AgentId equals agent.Id
@@ -78,7 +78,7 @@ internal sealed class ModelConfigurationRepository(YuMesDbContext context)
                where assignment.Versions.Any(version =>
                    version.Model == modelId && version.Status == AgentVersionStatus.Active)
                orderby project.Name, agent.Name, assignment.Id
-               select new ModelConfigurationProjectAgentSummary(
+               select new ProviderModelProjectAgentSummary(
                    agent.Id,
                    project.Id,
                    agent.Name,

@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
 
-namespace YuMes.Web.ViewModels.ModelConfigurations;
+namespace YuMes.Web.ViewModels.ProviderModels;
 
-public sealed class ModelConfigurationForm : IValidatableObject
+public sealed class ProviderModelForm : IValidatableObject
 {
     public Guid? Id { get; set; }
     public ModelProvider Provider { get; set; } = ModelProvider.OpenAI;
@@ -13,7 +13,7 @@ public sealed class ModelConfigurationForm : IValidatableObject
     [Display(Name = "Model ID")]
     public string ModelId { get; set; } = "";
 
-    [Required, StringLength(ModelConfiguration.NameLimit)]
+    [Required, StringLength(ProviderModel.NameLimit)]
     [Display(Name = "Display name")]
     public string DisplayName { get; set; } = "";
 

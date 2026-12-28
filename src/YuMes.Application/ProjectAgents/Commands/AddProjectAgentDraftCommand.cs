@@ -1,4 +1,4 @@
-using YuMes.Application.ModelConfigurations;
+using YuMes.Application.ProviderModels;
 using YuMes.Domain.Enums;
 using Mediator;
 using YuMes.Application.ProjectAgents.Helpers;
@@ -20,7 +20,7 @@ public sealed class AddProjectAgentDraftHandler(
     IProjectAgentRepository assignments,
     IAgentRepository agents,
     ProjectManagementAccess access,
-    IModelConfigurationRepository models,
+    IProviderModelRepository models,
     IUnitOfWork work)
     : ICommandHandler<AddProjectAgentDraftCommand, AgentSaveResult>
 {
@@ -39,7 +39,7 @@ public sealed class AddProjectAgentDraftHandler(
                     return AgentSaveResult.NotFound;
                 }
 
-                if (!await ModelConfigurationAccess.SupportsAsync(
+                if (!await ProviderModelAccess.SupportsAsync(
                         models, command.Model, command.ReasoningEffort, command.Temperature, ct))
                 {
                     return AgentSaveResult.InvalidTransition;

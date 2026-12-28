@@ -1,13 +1,13 @@
-using YuMes.Application.ModelConfigurations.Commands;
+using YuMes.Application.ProviderModels.Commands;
 using YuMes.Application.Tests.Agents;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
 using YuMes.Domain.Services;
 
-namespace YuMes.Application.Tests.ModelConfigurations;
+namespace YuMes.Application.Tests.ProviderModels;
 
-public sealed class SetModelAvailabilityTests
+public sealed class SetProviderModelAvailabilityTests
 {
     [Theory]
     [InlineData(true)]
@@ -18,7 +18,7 @@ public sealed class SetModelAvailabilityTests
 
         var result = await fixture.Handler.Handle(new(fixture.Model.Id, enabled, fixture.Model.ModelId), default);
 
-        Assert.Equal(ModelConfigurationSaveResult.Saved, result);
+        Assert.Equal(ProviderModelSaveResult.Saved, result);
         Assert.Equal(enabled, fixture.Model.IsEnabled);
     }
 
@@ -29,7 +29,7 @@ public sealed class SetModelAvailabilityTests
 
         var result = await fixture.Handler.Handle(new(fixture.Model.Id, false, fixture.Model.ModelId), default);
 
-        Assert.Equal(ModelConfigurationSaveResult.NotFound, result);
+        Assert.Equal(ProviderModelSaveResult.NotFound, result);
         Assert.True(fixture.Model.IsEnabled);
     }
 
@@ -40,7 +40,7 @@ public sealed class SetModelAvailabilityTests
 
         var result = await fixture.Handler.Handle(new(fixture.Model.Id, false, "incorrect"), default);
 
-        Assert.Equal(ModelConfigurationSaveResult.Invalid, result);
+        Assert.Equal(ProviderModelSaveResult.Invalid, result);
         Assert.True(fixture.Model.IsEnabled);
     }
 
@@ -51,18 +51,18 @@ public sealed class SetModelAvailabilityTests
 
         var result = await fixture.Handler.Handle(new(Guid.NewGuid(), false, fixture.Model.ModelId), default);
 
-        Assert.Equal(ModelConfigurationSaveResult.NotFound, result);
+        Assert.Equal(ProviderModelSaveResult.NotFound, result);
         Assert.True(fixture.Model.IsEnabled);
     }
 
     private sealed class Fixture
     {
-        public ModelConfiguration Model { get; }
-        public SetModelAvailabilityHandler Handler { get; }
+        public ProviderModel Model { get; }
+        public SetProviderModelAvailabilityHandler Handler { get; }
 
         public Fixture(bool isOwner, bool initialEnabled)
         {
-            Model = ModelConfiguration.Create(
+            Model = ProviderModel.Create(
                 ModelProvider.OpenAI, "model-id", "Model name", [], ModelTemperatureSupport.Always, initialEnabled);
             var user = isOwner
                 ? User.CreateOwner("owner", "owner@example.com")
@@ -71,12 +71,12 @@ public sealed class SetModelAvailabilityTests
                 method.Name == nameof(IUserRepository.GetByIdAsync)
                     ? Task.FromResult<User?>(Equals(args![0], user.Id) ? user : null)
                     : throw new NotSupportedException(method.Name));
-            var models = TestProxy<IModelConfigurationRepository>.Create((method, args) =>
-                method.Name == nameof(IModelConfigurationRepository.GetByIdAsync)
-                    ? Task.FromResult<ModelConfiguration?>(Equals(args![0], Model.Id) ? Model : null)
+            var models = TestProxy<IProviderModelRepository>.Create((method, args) =>
+                method.Name == nameof(IProviderModelRepository.GetByIdAsync)
+                    ? Task.FromResult<ProviderModel?>(Equals(args![0], Model.Id) ? Model : null)
                     : throw new NotSupportedException(method.Name));
 
-            Handler = new SetModelAvailabilityHandler(
+            Handler = new SetProviderModelAvailabilityHandler(
                 models, users, new TestApplicationContext(user.Id), new InlineUnitOfWork());
         }
     }

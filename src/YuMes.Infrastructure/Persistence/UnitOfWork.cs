@@ -37,7 +37,7 @@ internal sealed class UnitOfWork(YuMesDbContext context) : IUnitOfWork
         {
             PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.ForeignKeyViolation => PersistenceFailure.Conflict,
             PostgresErrorCodes.UniqueViolation when pg.ConstraintName is "ux_project_mcp_servers_project_server" or "ux_project_agent_tools_agent_tool" or "ux_project_agents_project_agent" => PersistenceFailure.Conflict,
-            PostgresErrorCodes.UniqueViolation when pg.ConstraintName == "ux_model_configurations_provider_model" =>
+            PostgresErrorCodes.UniqueViolation when pg.ConstraintName == "ux_provider_models_provider_model" =>
                 PersistenceFailure.Conflict,
             PostgresErrorCodes.UniqueViolation when pg.ConstraintName == "ux_agents_live_name" => PersistenceFailure.DuplicateAgentName,
             PostgresErrorCodes.UniqueViolation when pg.ConstraintName == "ux_project_members_project_user" => PersistenceFailure.DuplicateProjectMembership,

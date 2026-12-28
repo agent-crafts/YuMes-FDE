@@ -1,4 +1,4 @@
-@model IReadOnlyList<YuMes.Application.ModelConfigurations.Queries.ModelConfigurationDetails>
+@model IReadOnlyList<YuMes.Application.ProviderModels.Queries.ProviderModelDetails>
 @{ ViewData["Title"] = "Models"; }
 <section class="agent-studio" aria-labelledby="models-heading">
     <div class="panel studio-roster-header">
@@ -58,7 +58,7 @@
         </section>
     }
     <shared-modal id="model-dialog" aria-labelledby="model-dialog-title">
-        @if (ViewData["OpenModelForm"] is YuMes.Web.ViewModels.ModelConfigurations.ModelConfigurationForm form)
+        @if (ViewData["OpenModelForm"] is YuMes.Web.ViewModels.ProviderModels.ProviderModelForm form)
         {
             <partial name="_ModelForm" model="form" />
         }
@@ -69,6 +69,6 @@
     }
 </section>
 @section Scripts {
-    <script defer src="~/js/model-configurations.js" asp-append-version="true"></script>
+    <script defer src="~/js/provider-models.js" asp-append-version="true"></script>
 }
 

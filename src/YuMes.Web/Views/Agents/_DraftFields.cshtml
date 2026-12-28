@@ -1,10 +1,10 @@
 @model YuMes.Web.ViewModels.Agents.DraftForm
 @using YuMes.Domain.Entities
 @using System.Text.Json
-@using YuMes.Application.ModelConfigurations.Queries
+@using YuMes.Application.ProviderModels.Queries
 @using YuMes.Domain.Enums
 @{
-    var models = ViewData["AvailableModels"] as IReadOnlyList<ModelConfigurationDetails> ?? [];
+    var models = ViewData["AvailableModels"] as IReadOnlyList<ProviderModelDetails> ?? [];
     var selectedModel = models.FirstOrDefault(model => model.ModelId == Model.Model);
     var temperatureSupported = selectedModel?.TemperatureSupport == ModelTemperatureSupport.Always ||
         (selectedModel?.TemperatureSupport == ModelTemperatureSupport.WhenReasoningNone &&

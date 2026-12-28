@@ -21,7 +21,7 @@ public sealed class YuMesDbContext(
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<ConversationMessage> ConversationMessages => Set<ConversationMessage>();
 
-    public DbSet<ModelConfiguration> ModelConfigurations => Set<ModelConfiguration>();
+    public DbSet<ProviderModel> ProviderModels => Set<ProviderModel>();
     public DbSet<Discipline> Disciplines => Set<Discipline>();
     public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
 
@@ -84,7 +84,7 @@ public sealed class YuMesDbContext(
         modelBuilder.ApplyConfiguration(new ToolPermissionConfiguration());
         modelBuilder.ApplyConfiguration(new AgentVersionConfiguration());
         modelBuilder.ApplyConfiguration(new DisciplineConfiguration());
-        modelBuilder.ApplyConfiguration(new ModelConfigurationConfiguration());
+        modelBuilder.ApplyConfiguration(new ProviderModelConfiguration());
         modelBuilder.ApplyConfiguration(new TeamMemberConfiguration());
         modelBuilder.ApplyConfiguration(new ProjectConfiguration());
         modelBuilder.ApplyConfiguration(new ProjectMemberConfiguration());

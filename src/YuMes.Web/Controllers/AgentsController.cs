@@ -1,4 +1,4 @@
-using YuMes.Application.ModelConfigurations.Queries;
+using YuMes.Application.ProviderModels.Queries;
 using YuMes.Application.ProjectAgents.Queries;
 using YuMes.Application.ProjectAgents.Commands;
 using Mediator;
