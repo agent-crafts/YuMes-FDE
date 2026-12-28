@@ -23,8 +23,10 @@
                 <div>
                     <h1 id="model-heading">@Model.Model.DisplayName</h1>
                     <div class="studio-profile-labels">
-                        <span>@Model.Model.Provider</span>
-                        <code>@Model.Model.ModelId</code>
+                        <span>Model</span>
+                        <span class="studio-pill" data-status="@(Model.Model.IsEnabled ? "Active" : "Disabled")">
+                            @(Model.Model.IsEnabled ? "Enabled" : "Disabled")
+                        </span>
                     </div>
                 </div>
             </div>
