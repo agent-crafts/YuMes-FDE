@@ -899,7 +899,17 @@ dialog:not(.studio-playground) .studio-fieldset legend { font-size: 13px; margin
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--studio-card-gap);
 }
-.mcp-management-actions { display: flex; margin-block-start: 12px; }
+.studio-management-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+.studio-management-panel > .mcp-management-actions {
+    display: flex;
+    justify-content: flex-start;
+    margin-block-start: auto;
+    padding-block-start: 12px;
+}
 @media (max-width: 720px) {
     .mcp-management-grid { grid-template-columns: minmax(0, 1fr); }
 }
