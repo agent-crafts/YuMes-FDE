@@ -397,6 +397,11 @@ public sealed class McpServersController(
     {
         var result = await sender.Send(new SetProjectMcpServerStatusCommand(projectId, id, enabled, confirmationName, ModelState.IsValid), token);
         if (result == IntegrationManagementResult.NotFound) return NotFound();
+        if (result == IntegrationManagementResult.CredentialsRequired)
+        {
+            SetToolNotice(false, "Add valid project credentials before enabling this integration.");
+            return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
+        }
         if (result == IntegrationManagementResult.ConfigurationRequired)
         {
             SetToolNotice(false, "Complete the required project configuration fields before enabling this integration.");

@@ -31,8 +31,15 @@ internal sealed class ProjectMcpServerRepository(YuMesDbContext context, IDbCont
     public Task<ProjectMcpServerItem?> GetAsync(Guid projectId, Guid serverId, CancellationToken token) =>
         Items(projectId, serverId).SingleOrDefaultAsync(token);
 
-    public Task<ProjectMcpServer?> GetTrackedAsync(Guid projectId, Guid serverId, CancellationToken token) =>
-        context.ProjectMcpServers.SingleOrDefaultAsync(x => x.ProjectId == projectId && x.McpServerId == serverId, token);
+    public Task<ProjectMcpServer?> GetTrackedAsync(Guid projectId, Guid serverId, CancellationToken token)
+    {
+        var local = context.ProjectMcpServers.Local.FirstOrDefault(
+            item => item.ProjectId == projectId && item.McpServerId == serverId);
+        return local is not null
+            ? Task.FromResult<ProjectMcpServer?>(local)
+            : context.ProjectMcpServers.SingleOrDefaultAsync(
+                item => item.ProjectId == projectId && item.McpServerId == serverId, token);
+    }
 
     public async Task<ProjectMcpServerCredential?> GetCredentialAsync(Guid projectId, Guid serverId, CancellationToken token)
     {

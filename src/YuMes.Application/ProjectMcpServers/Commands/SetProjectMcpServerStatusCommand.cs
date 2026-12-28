@@ -2,7 +2,7 @@ using Mediator;
 using YuMes.Application.McpServers.Commands;
 using YuMes.Application.Projects.Helpers;
 using YuMes.Domain.Extensions;
-using YuMes.Domain.Services;
+using YuMes.Application.ProjectMcpServers.Models;
 using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.ProjectMcpServers.Commands;
@@ -29,8 +29,9 @@ public sealed class SetProjectMcpServerStatusHandler(ProjectManagementAccess acc
                 {
                     var server = await servers.GetByIdAsync(command.ServerId, ct);
                     if (server is null) return IntegrationManagementResult.NotFound;
-                    if (!McpConfigurationFields.ValidValues(server.ConfigurationFields, item.ConfigurationValues))
-                        return IntegrationManagementResult.ConfigurationRequired;
+                    var requirement = ProjectMcpActivationRequirements.Evaluate(server, item);
+                    if (requirement != IntegrationManagementResult.Saved)
+                        return requirement;
                 }
                 return await integrations.SetAsync(command.ProjectId, command.ServerId, command.Enabled, item.ConfigurationValues, ct)
                     ? IntegrationManagementResult.Saved : IntegrationManagementResult.Failed;

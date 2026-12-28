@@ -1,5 +1,6 @@
 using Mediator;
 using YuMes.Application.ProjectMcpServers.Models;
+using YuMes.Application.McpServers.Commands;
 using YuMes.Application.Projects.Helpers;
 using YuMes.Domain.Extensions;
 using YuMes.Domain.Services;
@@ -24,6 +25,16 @@ public sealed class SaveProjectMcpServerHandler(ProjectManagementAccess access, 
         if (server is null) return ProjectMcpOperationResult.Missing();
         if (!McpConfigurationFields.ValidValues(server.ConfigurationFields, command.ConfigurationValues))
             return new ProjectMcpOperationResult(false, "Complete the required integration configuration fields.");
+        if (!command.PreserveAvailability && command.Enabled)
+        {
+            var requirement = ProjectMcpActivationRequirements.Evaluate(
+                server, integration with { ConfigurationValues = command.ConfigurationValues ?? "" });
+            if (requirement != IntegrationManagementResult.Saved)
+            {
+                return new ProjectMcpOperationResult(false, "Complete project configuration and credentials before enabling.");
+            }
+        }
+
         var saved = new ProjectMcpOperationResult(true, "Integration configuration saved.");
         try
         {

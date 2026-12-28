@@ -5,6 +5,9 @@
     var statusAction = "Delete";
     var projectItem = ViewData["SelectedProjectIntegration"] as YuMes.Domain.Repositories.ProjectMcpServerItem;
     var projectId = ViewData["SelectedProjectId"] as Guid?;
+    var configurationReady = projectItem is not null && YuMes.Domain.Services.McpConfigurationFields.ValidValues(Model.ConfigurationFields, projectItem.ConfigurationValues);
+    var credentialsReady = Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ||
+        (projectItem is { HasCredential: true } && !(projectItem.ExpiresAtUtc <= DateTimeOffset.UtcNow));
     var canViewTools = User.IsInRole("Owner") || projectId.HasValue;
     var tabs = canViewTools
         ? new[] { "Overview", "Tools", "Agents", "Configurations", "Playground" }
@@ -125,8 +128,15 @@
                         @if (projectItem is not null && projectId.HasValue)
                         {
                             <p>@(projectItem.IsEnabled ? "This integration is enabled for the selected project. Disable it to prevent agents from using its tools in this project." : "This integration is disabled in the selected project. Enable it to make its tools available to authorized agents.")</p>
+                            @if (!projectItem.IsEnabled && (!configurationReady || !credentialsReady))
+                            {
+                                <p>Complete project configuration and required credentials before enabling this integration.</p>
+                                <a class="btn" href="@Url.Action("Profile", new { id = Model.Id, projectId, tab = "configurations" })">Manage configurations</a>
+                            }
                             <div class="mcp-management-actions">
-                                <button class="btn @(projectItem.IsEnabled ? "outline-danger" : "outline-primary")" type="button" data-integration-dialog="project-status-dialog" aria-haspopup="dialog" aria-controls="project-status-dialog">@(projectItem.IsEnabled ? "Disable Integration" : "Enable Integration")</button>
+                                <button class="btn @(projectItem.IsEnabled ? "outline-danger" : "outline-primary")" type="button"
+                                        data-integration-dialog="project-status-dialog" aria-haspopup="dialog" aria-controls="project-status-dialog"
+                                        disabled="@(!projectItem.IsEnabled && (!configurationReady || !credentialsReady))">@(projectItem.IsEnabled ? "Disable Integration" : "Enable Integration")</button>
                             </div>
                         }
                         else
@@ -296,10 +306,6 @@
                     {
                         <p>Select a project to manage its credentials.</p>
                     }
-                    else if (!projectItem.IsEnabled)
-                    {
-                        <p>Enable this integration for the selected project to manage its credentials.</p>
-                    }
                     else
                     {
                         <div data-mcp-credential-summary hidden="@(!projectItem.HasCredential)">
@@ -346,9 +352,12 @@
                         @if (projectItem.HasCredential)
                         {
                             <div class="studio-footer">
-                                <form asp-controller="ProjectMcpServers" asp-action="Test" asp-route-projectId="@projectId" asp-route-serverId="@projectItem.ServerId" method="post" data-mcp-submit data-mcp-inline="test" data-mcp-button-loading="Testing…" data-mcp-test-target="project-credential-test-output">
+                                @if (projectItem.IsEnabled)
+                                {
+                                    <form asp-controller="ProjectMcpServers" asp-action="Test" asp-route-projectId="@projectId" asp-route-serverId="@projectItem.ServerId" method="post" data-mcp-submit data-mcp-inline="test" data-mcp-button-loading="Testing…" data-mcp-test-target="project-credential-test-output">
                                     <partial name="_ActionButton" model='YuMes.Web.ViewModels.Shared.ActionButtonModel.Test("")' />
                                 </form>
+                                }
                                 <button class="btn primary" type="button" data-mcp-credential-update aria-controls="project-credential-form">Update credential</button>
                                 <button class="btn studio-danger" type="button" data-integration-dialog="project-remove-credential-dialog" aria-haspopup="dialog" aria-controls="project-remove-credential-dialog">Remove credential</button>
                             </div>
