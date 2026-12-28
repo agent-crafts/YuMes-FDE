@@ -10,36 +10,49 @@
                     <p class="studio-roster-description">Manage models available for new agent versions.</p>
                 </div>
             </div>
-            <a class="btn primary" asp-action="Edit" data-model-dialog aria-haspopup="dialog" aria-controls="model-dialog">Add model</a>
+            <a class="btn primary studio-add-agent studio-icon-button" asp-action="Edit" data-model-dialog aria-label="Add model" title="Add model" aria-haspopup="dialog" aria-controls="model-dialog">@await Html.PartialAsync("_SidebarIcon", "plus")</a>
         </div>
     </div>
     @if (TempData["ModelNotice"] is string notice)
     {
-        <partial name="_Toast" model="(notice, false)" />
+        var error = TempData["ModelNoticeError"] is true;
+        <partial name="_Toast" model="(notice, error)" />
     }
     @if (Model.Count == 0)
     {
-        <div class="panel studio-empty">
+        <div class="panel studio-empty mcp-server-empty">
+            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "server")</span>
             <h2>No models configured</h2>
             <p>Add a model to make it available in agent drafts.</p>
-            <a class="btn primary" asp-action="Edit" data-model-dialog aria-haspopup="dialog" aria-controls="model-dialog">Add model</a>
+            <a class="btn primary" asp-action="Edit" data-model-dialog aria-haspopup="dialog" aria-controls="model-dialog">@await Html.PartialAsync("_SidebarIcon", "server") Add model</a>
         </div>
     }
     else
     {
-        <ul class="studio-card-grid" role="list">
-            @foreach (var item in Model)
-            {
-                <li class="panel studio-agent-card">
-                    <h2>@item.DisplayName</h2>
-                    <p>@item.Provider · <code>@item.ModelId</code></p>
-                    <div class="studio-card-footer">
+        <section class="studio-roster" aria-labelledby="model-roster-heading">
+            <div class="studio-group-heading">
+                <h2 id="model-roster-heading">Workspace Models</h2>
+                <div class="studio-roster-controls"><span>@Model.Count models</span></div>
+            </div>
+            <ul class="studio-card-grid" role="list">
+                @foreach (var item in Model)
+                {
+                    <li class="panel studio-agent-card">
+                        <div class="studio-person">
+                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "server")</span>
+                            <div>
+                                <h3><a asp-action="Profile" asp-route-id="@item.Id">@item.DisplayName</a></h3>
+                                <p class="studio-card-role">@item.Provider</p>
+                            </div>
+                        </div>
                         <span class="studio-pill" data-status="@(item.IsEnabled ? "Active" : "Archived")">@(item.IsEnabled ? "Enabled" : "Disabled")</span>
-                        <a class="btn" asp-action="Edit" asp-route-id="@item.Id" data-model-dialog aria-haspopup="dialog" aria-controls="model-dialog">Edit</a>
-                    </div>
-                </li>
-            }
-        </ul>
+                        <div class="studio-card-footer">
+                            <span class="studio-model-badge">Model: <code>@item.ModelId</code></span>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
     }
     <shared-modal id="model-dialog" aria-labelledby="model-dialog-title">
         @if (ViewData["OpenModelForm"] is YuMes.Web.ViewModels.ModelConfigurations.ModelConfigurationForm form)

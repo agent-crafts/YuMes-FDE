@@ -1,15 +1,16 @@
 @model YuMes.Web.ViewModels.ModelConfigurations.ModelConfigurationForm
 @using YuMes.Domain.Enums
-    <form class="studio-form" asp-action="Save" method="post">
-        <partial name="_ModalHeading" model='new ModalModel("model-dialog-title", Model.Id.HasValue ? "Edit model" : "Add model", "server")' />
+    <form class="studio-form model-configuration-form" asp-action="Save" method="post">
+        <partial name="_ModalHeading" model='new ModalModel("model-dialog-title", Model.Id.HasValue ? "Edit model" : "Add model", Model.Id.HasValue ? "edit" : "plus")' />
         <p class="studio-help">Changes apply to future draft saves. Existing agent versions retain their settings.</p>
         <input asp-for="Id" type="hidden" />
         <input asp-for="Provider" type="hidden" />
+        <input asp-for="ReturnToProfile" type="hidden" />
         <div asp-validation-summary="ModelOnly" role="alert"></div>
         <div class="studio-fields">
             <div class="studio-field">
                 <label>Provider</label>
-                <p>@Model.Provider</p>
+                <div class="model-provider-value">@Model.Provider</div>
             </div>
             <div class="studio-field">
                 <label asp-for="ModelId"></label>
@@ -31,18 +32,20 @@
                 <span asp-validation-for="TemperatureSupport"></span>
             </div>
         </div>
-        <fieldset>
+        <fieldset class="studio-fieldset model-effort-fieldset">
             <legend>Supported reasoning efforts</legend>
             <p class="studio-help">Leave unchecked for models without configurable reasoning effort.</p>
-            @foreach (var effort in Enum.GetValues<ModelReasoningEffort>())
-            {
-                <label>
-                    <input type="checkbox" name="Efforts" value="@((int)effort)" checked="@Model.Efforts.Contains(effort)" />
-                    @(effort == ModelReasoningEffort.ExtraHigh ? "Extra high" : effort.ToString())
-                </label>
-            }
+            <div class="model-effort-options">
+                @foreach (var effort in Enum.GetValues<ModelReasoningEffort>())
+                {
+                    <label class="model-effort-option">
+                        <input type="checkbox" name="Efforts" value="@((int)effort)" checked="@Model.Efforts.Contains(effort)" />
+                        <span>@(effort == ModelReasoningEffort.ExtraHigh ? "Extra high" : effort.ToString())</span>
+                    </label>
+                }
+            </div>
         </fieldset>
-        <label><input asp-for="IsEnabled" /> Enabled for new draft saves</label>
+        <label class="model-enabled-option"><input asp-for="IsEnabled" /><span>Enabled for new draft saves</span></label>
         <modal-footer>
             <a class="btn" asp-action="Index" data-close-model-dialog>Cancel</a>
             <partial name="_ActionButton" model='(ActionButtonModel.Save() with { Label = "Save model" })' />

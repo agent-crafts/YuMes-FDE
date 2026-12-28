@@ -138,6 +138,53 @@ dialog:not(.studio-playground) .studio-fieldset legend { font-size: 13px; margin
 .studio-field .input-validation-error { border-color: #a43229; }
 .studio-form :is(.field-validation-error, .validation-summary-errors) { color: #94362e; }
 .studio-form :is(.field-validation-valid, .validation-summary-valid) { display: none; }
+#model-dialog .model-provider-value {
+    display: flex;
+    align-items: center;
+    min-height: var(--modal-control-height);
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #f6f8f4;
+    color: var(--muted);
+    font-size: 13px;
+}
+#model-dialog .model-effort-fieldset { margin-block-start: 12px; }
+#model-dialog .model-effort-fieldset .studio-help { margin-block: 0 8px; }
+#model-dialog .model-effort-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 6px;
+}
+#model-dialog :is(.model-effort-option, .model-enabled-option) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+}
+#model-dialog .model-effort-option {
+    min-height: var(--modal-control-height);
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fff;
+    cursor: pointer;
+}
+#model-dialog .model-effort-option:has(input:checked) {
+    border-color: #648c7b;
+    background: #edf5ef;
+}
+#model-dialog .model-effort-option:focus-within { outline: 2px solid #dfab36; outline-offset: 2px; }
+#model-dialog :is(.model-effort-option, .model-enabled-option) input[type="checkbox"] {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #174b39;
+}
+#model-dialog .model-enabled-option { margin-block-start: 12px; cursor: pointer; }
 .studio-footer { justify-content: flex-end; margin-block-start: 24px; padding-block-start: 16px; border-top: 1px solid var(--line); }
 .studio-delete-message { padding: 14px 16px; border: 1px solid #efcbc6; border-radius: 8px; background: #fdf1ef; color: #813027; }
 .studio-delete-message p { margin: 6px 0 0; }

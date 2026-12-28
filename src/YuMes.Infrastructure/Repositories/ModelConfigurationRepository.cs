@@ -17,4 +17,43 @@ internal sealed class ModelConfigurationRepository(YuMesDbContext context)
 
     public Task<ModelConfiguration?> FindAsync(ModelProvider provider, string modelId, CancellationToken token) =>
         context.ModelConfigurations.SingleOrDefaultAsync(model => model.Provider == provider && model.ModelId == modelId, token);
+
+    public async Task<bool> IsReferencedAsync(string modelId, CancellationToken token) =>
+        await context.AgentVersions.AnyAsync(version => version.Model == modelId, token) ||
+        await context.ProjectAgentVersions.AnyAsync(version => version.Model == modelId, token);
+
+    public async Task<IReadOnlyList<ModelConfigurationAgentSummary>> ListAgentsUsingModelAsync(
+        string modelId, CancellationToken token) =>
+        await context.Agents.AsNoTracking()
+            .Where(agent => agent.Versions.Any(version => version.Model == modelId))
+            .OrderBy(agent => agent.Name)
+            .ThenBy(agent => agent.Id)
+            .Select(agent => new ModelConfigurationAgentSummary(
+                agent.Id,
+                agent.Name,
+                agent.Versions.Count(version => version.Model == modelId),
+                agent.Versions
+                    .Where(version => version.Model == modelId && version.Status == AgentVersionStatus.Active)
+                    .Select(version => (int?)version.VersionNumber)
+                    .FirstOrDefault()))
+            .ToListAsync(token);
+
+    public async Task<IReadOnlyList<ModelConfigurationProjectAgentSummary>> ListProjectAgentsUsingModelAsync(
+        string modelId, CancellationToken token) =>
+        await (from assignment in context.ProjectAgents.AsNoTracking()
+               join agent in context.Agents.AsNoTracking() on assignment.AgentId equals agent.Id
+               join project in context.Projects.AsNoTracking() on assignment.ProjectId equals project.Id
+               where assignment.Versions.Any(version => version.Model == modelId)
+               orderby project.Name, agent.Name, assignment.Id
+               select new ModelConfigurationProjectAgentSummary(
+                   agent.Id,
+                   project.Id,
+                   agent.Name,
+                   project.Name,
+                   assignment.Versions.Count(version => version.Model == modelId),
+                   assignment.Versions
+                       .Where(version => version.Model == modelId && version.Status == AgentVersionStatus.Active)
+                       .Select(version => (int?)version.VersionNumber)
+                       .FirstOrDefault()))
+            .ToListAsync(token);
 }

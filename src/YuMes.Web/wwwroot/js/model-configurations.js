@@ -45,4 +45,27 @@
     });
 
     if (document.querySelector('[data-model-dialog-reopen]')) dialog.showModal();
+
+    const deleteDialog = document.getElementById('model-delete-dialog');
+    let deleteTrigger;
+
+    document.addEventListener('click', event => {
+        const openButton = event.target.closest('[data-model-delete-open]');
+        if (openButton && deleteDialog) {
+            deleteTrigger = openButton;
+            deleteDialog.showModal();
+            return;
+        }
+
+        const closeButton = event.target.closest('[data-close-model-delete]');
+        if (closeButton && deleteDialog) {
+            event.preventDefault();
+            deleteDialog.close();
+        }
+    });
+
+    deleteDialog?.addEventListener('close', () => {
+        deleteTrigger?.focus();
+        deleteTrigger = null;
+    });
 })();

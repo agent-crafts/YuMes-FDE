@@ -20,6 +20,7 @@ public sealed class ModelConfigurationForm : IValidatableObject
     public ModelReasoningEffort[] Efforts { get; set; } = [];
     public ModelTemperatureSupport TemperatureSupport { get; set; }
     public bool IsEnabled { get; set; } = true;
+    public bool ReturnToProfile { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

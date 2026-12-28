@@ -1,0 +1,172 @@
+@model YuMes.Application.ModelConfigurations.Queries.ModelConfigurationProfile
+@using YuMes.Domain.Enums
+@{
+    ViewData["Title"] = Model.Model.DisplayName;
+    ViewData["ShowModelConfigurationsBreadcrumb"] = true;
+    var selected = ViewData["OpenModelForm"] is null
+        && string.Equals(Context.Request.Query["tab"].ToString(), "agents", StringComparison.OrdinalIgnoreCase)
+            ? "agents" : "overview";
+    var agentCount = Model.Agents.Count + Model.ProjectAgents.Count;
+}
+<section class="agent-studio studio-profile" aria-labelledby="model-heading">
+    @if (TempData["ModelNotice"] is string notice)
+    {
+        var error = TempData["ModelNoticeError"] is true;
+        <partial name="_Toast" model="(notice, error)" />
+    }
+
+    <div class="panel">
+        <profile-header>
+            <div class="studio-profile-identity">
+                <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "server")</span>
+                <div>
+                    <h1 id="model-heading">@Model.Model.DisplayName</h1>
+                    <div class="studio-profile-labels">
+                        <span>@Model.Model.Provider</span>
+                        <code>@Model.Model.ModelId</code>
+                    </div>
+                </div>
+            </div>
+            <div class="studio-row-actions">
+                <a class="btn studio-icon-button" asp-action="Edit" asp-route-id="@Model.Model.Id"
+                   asp-route-returnToProfile="true" data-model-dialog aria-label="Edit model"
+                   title="Edit model" aria-haspopup="dialog" aria-controls="model-dialog">
+                    @await Html.PartialAsync("_SidebarIcon", "edit")
+                </a>
+            </div>
+        </profile-header>
+    </div>
+
+    <profile-layout data-profile-tabs>
+        @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Model profile sections", new[]
+        {
+            new ProfileNavigationItem("Overview", "overview", Url.Action("Profile", new { id = Model.Model.Id, tab = "overview" })!, selected == "overview"),
+            new ProfileNavigationItem("Agents", "agents", Url.Action("Profile", new { id = Model.Model.Id, tab = "agents" })!, selected == "agents")
+        }))
+        <div class="studio-profile-stack">
+            <div class="studio-profile-stack" data-profile-panel="overview" hidden="@(selected != "overview")">
+                <section class="panel studio-profile-panel" aria-labelledby="model-information-heading">
+                    <h2 id="model-information-heading">Model information</h2>
+                    <dl class="studio-metadata">
+                        <div><dt>Provider</dt><dd>@Model.Model.Provider</dd></div>
+                        <div><dt>Model ID</dt><dd><code>@Model.Model.ModelId</code></dd></div>
+                        <div><dt>Temperature support</dt><dd>@Model.Model.TemperatureSupport</dd></div>
+                        <div><dt>Status</dt><dd>@(Model.Model.IsEnabled ? "Enabled" : "Disabled")</dd></div>
+                    </dl>
+                    <h3>Supported reasoning efforts</h3>
+                    @if (Model.Model.Efforts.Length == 0)
+                    {
+                        <p>No configurable reasoning effort.</p>
+                    }
+                    else
+                    {
+                        <div class="mcp-card-badges">
+                            @foreach (var effort in Model.Model.Efforts)
+                            {
+                                <span class="studio-model-badge">@(effort == ModelReasoningEffort.ExtraHigh ? "Extra high" : effort.ToString())</span>
+                            }
+                        </div>
+                    }
+                </section>
+
+                <section class="panel studio-profile-panel" aria-labelledby="delete-model-heading">
+                    <h2 id="delete-model-heading">Delete model</h2>
+                    <p>Remove this model configuration from the workspace. Models referenced by agent versions cannot be deleted.</p>
+                    <div class="mcp-management-actions">
+                        <button type="button" class="btn studio-danger" data-model-delete-open
+                                aria-haspopup="dialog" aria-controls="model-delete-dialog">Delete model</button>
+                    </div>
+                </section>
+            </div>
+
+            <div data-profile-panel="agents" hidden="@(selected != "agents")">
+                <section class="panel studio-profile-panel studio-roster" aria-labelledby="model-agents-heading">
+                    <div class="studio-profile-panel-heading">
+                        <div class="studio-profile-heading-copy">
+                            <h2 id="model-agents-heading">Agents</h2>
+                            <p class="studio-profile-description">Agents with versions that use this model across the workspace and projects.</p>
+                        </div>
+                        <p class="studio-card-role">@agentCount assigned</p>
+                    </div>
+                    @if (agentCount == 0)
+                    {
+                        <div class="panel studio-empty">
+                            <strong>No agents assigned</strong>
+                            <p>Agents appear here when one of their versions references this model.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <ul class="studio-card-grid" role="list" aria-label="Agents using this model">
+                            @foreach (var agent in Model.Agents)
+                            {
+                                <li class="panel studio-agent-card mcp-server-card">
+                                    <div class="studio-person">
+                                        <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
+                                        <div class="mcp-server-identity">
+                                            <h3><a asp-controller="Agents" asp-action="Profile" asp-route-id="@agent.Id">@agent.Name</a></h3>
+                                        </div>
+                                    </div>
+                                    <div class="studio-card-footer">
+                                        <div class="mcp-card-badges">
+                                            <span class="studio-model-badge">Workspace agent</span>
+                                            <span class="studio-model-badge">@(agent.ActiveVersionNumber is int version ? $"Active version {version}" : $"Used in {agent.VersionCount} versions")</span>
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                            @foreach (var agent in Model.ProjectAgents)
+                            {
+                                <li class="panel studio-agent-card mcp-server-card">
+                                    <div class="studio-person">
+                                        <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
+                                        <div class="mcp-server-identity">
+                                            <h3><a asp-controller="Agents" asp-action="ProjectProfile"
+                                                   asp-route-id="@agent.AgentId" asp-route-projectId="@agent.ProjectId">@agent.AgentName</a></h3>
+                                        </div>
+                                    </div>
+                                    <div class="studio-card-footer">
+                                        <div class="mcp-card-badges">
+                                            <span class="studio-model-badge">Project: @agent.ProjectName</span>
+                                            <span class="studio-model-badge">@(agent.ActiveVersionNumber is int version ? $"Active version {version}" : $"Used in {agent.VersionCount} versions")</span>
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </section>
+            </div>
+        </div>
+    </profile-layout>
+
+    <shared-modal id="model-dialog" aria-labelledby="model-dialog-title">
+        @if (ViewData["OpenModelForm"] is YuMes.Web.ViewModels.ModelConfigurations.ModelConfigurationForm form)
+        {
+            <partial name="_ModelForm" model="form" />
+        }
+    </shared-modal>
+    @if (ViewData["OpenModelForm"] is not null)
+    {
+        <span hidden data-model-dialog-reopen></span>
+    }
+
+    <shared-modal id="model-delete-dialog" aria-labelledby="model-delete-title">
+        <form class="studio-form" asp-action="Delete" asp-route-id="@Model.Model.Id" method="post" data-agent-save>
+            <partial name="_ModalHeading" model='new ModalModel("model-delete-title", "Delete model?", "trash")' />
+            @await Html.PartialAsync("_DeleteConfirmationDetails",
+                ("Removes this configuration from the workspace. Models used by agent versions cannot be deleted.", Model.Model.ModelId))
+            @await Html.PartialAsync("_DeleteNameConfirmation",
+                ("model-confirmation-name", Model.Model.ModelId, "model identifier"))
+            <modal-footer>
+                <button type="button" class="btn" data-close-model-delete>Cancel</button>
+                <partial name="_ActionButton" model='ActionButtonModel.Delete("Delete model")' />
+            </modal-footer>
+        </form>
+    </shared-modal>
+</section>
+
+@section Scripts {
+    <script defer src="~/js/profile-tabs.js" asp-append-version="true"></script>
+    <script defer src="~/js/model-configurations.js" asp-append-version="true"></script>
+}

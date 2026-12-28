@@ -20,12 +20,19 @@ public sealed class ModelConfigurationsController(ISender sender) : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Edit(Guid? id, CancellationToken token)
+    public async Task<IActionResult> Profile(Guid id, CancellationToken token)
+    {
+        var profile = await sender.Send(new GetModelConfigurationProfileQuery(id), token);
+        return profile is null ? NotFound() : View(profile);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(Guid? id, bool returnToProfile, CancellationToken token)
     {
         ModelConfigurationForm form;
         if (id is null)
         {
-            form = new();
+            form = new() { ReturnToProfile = returnToProfile };
         }
         else
         {
@@ -43,7 +50,8 @@ public sealed class ModelConfigurationsController(ISender sender) : Controller
                 DisplayName = model.DisplayName,
                 Efforts = model.Efforts,
                 TemperatureSupport = model.TemperatureSupport,
-                IsEnabled = model.IsEnabled
+                IsEnabled = model.IsEnabled,
+                ReturnToProfile = returnToProfile
             };
         }
 
@@ -59,6 +67,11 @@ public sealed class ModelConfigurationsController(ISender sender) : Controller
     {
         if (!ModelState.IsValid)
         {
+            if (form.ReturnToProfile && form.Id is not null)
+            {
+                return await ShowProfileWithFormAsync(form, token);
+            }
+
             return await ShowIndexWithFormAsync(form, token);
         }
 
@@ -69,6 +82,12 @@ public sealed class ModelConfigurationsController(ISender sender) : Controller
         if (result == ModelConfigurationSaveResult.Saved)
         {
             TempData["ModelNotice"] = "Model configuration saved.";
+            TempData["ModelNoticeError"] = false;
+            if (form.ReturnToProfile && form.Id is Guid modelId)
+            {
+                return RedirectToAction(nameof(Profile), new { id = modelId });
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -83,7 +102,61 @@ public sealed class ModelConfigurationsController(ISender sender) : Controller
             ModelConfigurationSaveResult.Invalid => "Check the model identifier and capabilities.",
             _ => "The configuration changed. Reload and try again."
         });
+        if (form.ReturnToProfile && form.Id is not null)
+        {
+            return await ShowProfileWithFormAsync(form, token);
+        }
+
         return await ShowIndexWithFormAsync(form, token);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Delete(Guid id, [FromForm] string? confirmationName, CancellationToken token)
+    {
+        if (id == Guid.Empty)
+        {
+            return BadRequest();
+        }
+
+        var result = await sender.Send(new DeleteModelConfigurationCommand(id, confirmationName), token);
+        if (result == ModelConfigurationDeleteResult.Deleted)
+        {
+            TempData["ModelNotice"] = "Model configuration deleted.";
+            TempData["ModelNoticeError"] = false;
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (result == ModelConfigurationDeleteResult.NotFound)
+        {
+            return NotFound();
+        }
+
+        TempData["ModelNotice"] = result switch
+        {
+            ModelConfigurationDeleteResult.InUse =>
+                "This model is used by agent versions and cannot be deleted. Disable it instead.",
+            ModelConfigurationDeleteResult.ConfirmationMismatch => "The model identifier must match exactly.",
+            _ => "The configuration changed. Reload and try again."
+        };
+        TempData["ModelNoticeError"] = true;
+        return RedirectToAction(nameof(Profile), new { id });
+    }
+
+    private async Task<IActionResult> ShowProfileWithFormAsync(ModelConfigurationForm form, CancellationToken token)
+    {
+        if (form.Id is not Guid id)
+        {
+            return NotFound();
+        }
+
+        var profile = await sender.Send(new GetModelConfigurationProfileQuery(id), token);
+        if (profile is null)
+        {
+            return NotFound();
+        }
+
+        ViewData["OpenModelForm"] = form;
+        return View("Profile", profile);
     }
 
     private async Task<IActionResult> ShowIndexWithFormAsync(ModelConfigurationForm form, CancellationToken token)

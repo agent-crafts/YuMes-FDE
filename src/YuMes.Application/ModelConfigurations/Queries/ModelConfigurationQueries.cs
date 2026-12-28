@@ -16,14 +16,21 @@ public sealed record ModelConfigurationDetails(
             model.GetSupportedEfforts(), model.TemperatureSupport, model.IsEnabled);
 }
 
+public sealed record ModelConfigurationProfile(
+    ModelConfigurationDetails Model,
+    IReadOnlyList<ModelConfigurationAgentSummary> Agents,
+    IReadOnlyList<ModelConfigurationProjectAgentSummary> ProjectAgents);
+
 public sealed record ListModelConfigurationsQuery : IQuery<IReadOnlyList<ModelConfigurationDetails>?>;
 public sealed record GetModelConfigurationQuery(Guid Id) : IQuery<ModelConfigurationDetails?>;
+public sealed record GetModelConfigurationProfileQuery(Guid Id) : IQuery<ModelConfigurationProfile?>;
 public sealed record ListAvailableModelsQuery : IQuery<IReadOnlyList<ModelConfigurationDetails>>;
 
 public sealed class ModelConfigurationQueryHandler(
     IModelConfigurationRepository models, IUserRepository users, IApplicationContext context)
     : IQueryHandler<ListModelConfigurationsQuery, IReadOnlyList<ModelConfigurationDetails>?>,
       IQueryHandler<GetModelConfigurationQuery, ModelConfigurationDetails?>,
+      IQueryHandler<GetModelConfigurationProfileQuery, ModelConfigurationProfile?>,
       IQueryHandler<ListAvailableModelsQuery, IReadOnlyList<ModelConfigurationDetails>>
 {
     public async ValueTask<IReadOnlyList<ModelConfigurationDetails>?> Handle(
@@ -46,6 +53,25 @@ public sealed class ModelConfigurationQueryHandler(
 
         var model = await models.GetByIdAsync(query.Id, token);
         return model is null ? null : ModelConfigurationDetails.From(model);
+    }
+
+    public async ValueTask<ModelConfigurationProfile?> Handle(
+        GetModelConfigurationProfileQuery query, CancellationToken token)
+    {
+        if (!await CatalogAgentAccess.IsOwnerAsync(context, users, token))
+        {
+            return null;
+        }
+
+        var model = await models.GetByIdAsync(query.Id, token);
+        if (model is null)
+        {
+            return null;
+        }
+
+        var agents = await models.ListAgentsUsingModelAsync(model.ModelId, token);
+        var projectAgents = await models.ListProjectAgentsUsingModelAsync(model.ModelId, token);
+        return new ModelConfigurationProfile(ModelConfigurationDetails.From(model), agents, projectAgents);
     }
 
     public async ValueTask<IReadOnlyList<ModelConfigurationDetails>> Handle(
