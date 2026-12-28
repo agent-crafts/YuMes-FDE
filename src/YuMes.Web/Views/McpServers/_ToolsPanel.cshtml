@@ -175,7 +175,7 @@
                             <span class="studio-model-badge" title="Agents assigned to this tool in the workspace catalog">Agents: @detail.Permissions.Select(p => p.AgentId).Distinct().Count()</span>
                         </div>
                         <div class="studio-card-actions">
-                            @if (owner)
+                            @if (owner && ViewData["ReferencedToolIds"] is IReadOnlySet<Guid> referenced && !referenced.Contains(tool.ToolId))
                             {
                                 <button type="button" class="btn studio-icon-button studio-danger-link" data-mcp-dialog-open aria-controls="remove-@tool.ToolId" aria-haspopup="dialog" aria-label="Delete tool" title="Delete tool">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
                             }

@@ -48,6 +48,18 @@ internal sealed class ToolRepository(YuMesDbContext context, IDbContextFactory<Y
                     && readContext.ProjectMcpServers.Any(i => i.ProjectId == projectId && i.McpServerId == m.McpServerId && i.IsEnabled)))), token);
     }
 
+    public async Task<IReadOnlySet<Guid>> GetReferencedIdsAsync(
+        IReadOnlyCollection<Guid> ids, CancellationToken token)
+    {
+        var referenced = await context.Tools.AsNoTracking()
+            .Where(tool => ids.Contains(tool.Id) && tool.IsActive &&
+                (tool.Permissions.Any() || context.ProjectAgentTools.Any(assignment => assignment.ToolId == tool.Id)))
+            .Select(tool => tool.Id)
+            .ToListAsync(token);
+
+        return referenced.ToHashSet();
+    }
+
     public async Task<IReadOnlyList<Tool>> ListAsync(CancellationToken token) =>
         await context.Tools.Include(t => t.Permissions).Include(t => t.UserPermissions).AsSplitQuery().AsNoTracking().OrderBy(tool => tool.Name).ThenBy(tool => tool.Id).ToListAsync(token);
 

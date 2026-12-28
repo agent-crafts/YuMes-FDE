@@ -18,11 +18,12 @@ public sealed record IntegrationAssignedAgent(
 
 public sealed record IntegrationProfile(McpServer Server, Project? Project, ProjectMcpServerItem? Integration,
     IReadOnlyList<McpTool>? RemoteTools, IReadOnlyList<Tool>? ToolDetails,
-    McpToolSyncAvailability SyncAvailability, IReadOnlyList<IntegrationAssignedAgent>? AssignedAgents = null);
+    McpToolSyncAvailability SyncAvailability, IReadOnlyList<IntegrationAssignedAgent>? AssignedAgents = null,
+    IReadOnlySet<Guid>? ReferencedToolIds = null);
 
 public sealed class GetIntegrationProfileHandler(
     ISender sender, IApplicationContext application, IAgentRepository agents,
-    IProjectAgentRepository projectAgents, IProjectAgentToolRepository projectTools)
+    IProjectAgentRepository projectAgents, IProjectAgentToolRepository projectTools, IToolRepository tools)
     : IQueryHandler<GetIntegrationProfileQuery, IntegrationProfile?>
 {
     public async ValueTask<IntegrationProfile?> Handle(GetIntegrationProfileQuery query, CancellationToken token)
@@ -37,8 +38,9 @@ public sealed class GetIntegrationProfileHandler(
         if (!query.IsOwner && project is null) return new(server, null, null, null, null, sync);
         var catalog = await sender.Send(new ListMcpServerToolsQuery(server.Id), token);
         var assignedAgents = await GetAssignedAgentsAsync(catalog.Select(row => row.Detail), project?.Id, token);
+        var referenced = await tools.GetReferencedIdsAsync(catalog.Select(row => row.Detail.Id).ToArray(), token);
         return new(server, project, integration, catalog.Select(row => row.RemoteTool).ToArray(),
-            catalog.Select(row => row.Detail).ToArray(), sync, assignedAgents);
+            catalog.Select(row => row.Detail).ToArray(), sync, assignedAgents, referenced);
     }
 
     private async Task<IReadOnlyList<IntegrationAssignedAgent>> GetAssignedAgentsAsync(
