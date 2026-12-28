@@ -158,6 +158,9 @@ public class ListToolsTests
 
     private sealed class ServerRepository(IReadOnlyList<McpServer> servers) : IMcpServerRepository
     {
+        public Task<IReadOnlyList<IntegrationCatalogCounts>> GetCatalogCountsAsync(
+            IReadOnlyCollection<Guid> serverIds, CancellationToken token) => throw new NotSupportedException();
+
         public int ListCalls { get; private set; }
         public Task<IReadOnlyList<McpServer>> ListByStatusAsync(bool? enabled, CancellationToken token)
         {
