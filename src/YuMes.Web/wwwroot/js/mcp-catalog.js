@@ -1,6 +1,7 @@
 (() => {
     const syncConfigurationFields = editor => {
-        const rows = [...editor.querySelectorAll('[data-mcp-field-row]')];
+        const rows = [...editor.querySelector('[data-mcp-field-rows]').children];
+        const minimum = Number(editor.dataset.mcpMinFields);
         const keys = rows.map(row => row.querySelector('[data-mcp-field-key]'));
         const values = Object.create(null);
         rows.forEach((row, index) => {
@@ -13,7 +14,10 @@
         });
         editor.querySelector('[data-mcp-field-json]').value = JSON.stringify(values);
         editor.querySelector('[data-mcp-field-add]').disabled = rows.length >= 20;
+        rows.forEach(row => { row.querySelector('[data-mcp-field-remove]').disabled = rows.length <= minimum; });
     };
+
+    document.querySelectorAll('[data-mcp-field-editor]').forEach(syncConfigurationFields);
 
     document.addEventListener('input', event => {
         const editor = event.target.closest('[data-mcp-field-editor]');
@@ -32,6 +36,8 @@
             rows.append(row);
             row.querySelector('[data-mcp-field-key]').focus();
         } else {
+            const rows = editor.querySelector('[data-mcp-field-rows]');
+            if (rows.children.length <= Number(editor.dataset.mcpMinFields)) return;
             remove.closest('[data-mcp-field-row]').remove();
             editor.querySelector('[data-mcp-field-add]').focus();
         }

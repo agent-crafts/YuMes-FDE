@@ -64,7 +64,7 @@ public sealed class McpServersController(
             }
         }
 
-        ViewData["Error"] = "Unable to add integration. Check the name, HTTPS endpoint on port 443, authentication type and choose a brand icon. The endpoint may already be registered.";
+        ViewData["Error"] = "Unable to add integration. Check the name, HTTPS endpoint, authentication type, brand icon and at least one valid project configuration field. The endpoint may already be registered.";
         return PartialView("~/Views/McpServers/Forms/_McpRegistrationForm.cshtml");
     }
 

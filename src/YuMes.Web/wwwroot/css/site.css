@@ -1370,7 +1370,11 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 .mcp-configuration-rows {
     display: grid;
     gap: 8px;
-    margin-bottom: 8px;
+    max-height: min(240px, 28dvh);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 3px;
+    margin: 0 -3px 8px;
 }
 
 .mcp-configuration-row {

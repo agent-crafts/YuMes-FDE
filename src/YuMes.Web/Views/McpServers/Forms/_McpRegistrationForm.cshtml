@@ -2,7 +2,8 @@
 @{
     var authenticationType = ViewData["AuthenticationType"] is McpAuthenticationType selectedType ? selectedType : McpAuthenticationType.None;
     var fields = new YuMes.Web.ViewModels.Integrations.McpIntegrationFieldsModel("add-mcp", ViewData["Name"] as string,
-        ViewData["Endpoint"] as string, authenticationType, ViewData["Icon"] as string, ViewData["ConfigurationFields"] as string ?? "{}");
+        ViewData["Endpoint"] as string, authenticationType, ViewData["Icon"] as string, ViewData["ConfigurationFields"] as string ?? "{}",
+        RequireConfigurationField: true);
 }
 @if (ViewData["Error"] is string error) { <p class="studio-error-message" role="alert">@error</p> }
 <form class="studio-form" asp-controller="McpServers" asp-action="Register" method="post" data-add-tool-submit>

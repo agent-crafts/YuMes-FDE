@@ -5,6 +5,7 @@ using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Extensions;
 using YuMes.Domain.Repositories;
+using YuMes.Domain.Services;
 
 namespace YuMes.Application.McpServers.Commands;
 
@@ -21,6 +22,11 @@ public sealed class RegisterMcpServerHandler(IMcpServerRepository servers, IUnit
             !McpServerIcons.IsBrand(command.Icon) || string.IsNullOrWhiteSpace(command.Endpoint) || command.Endpoint.Length > McpServer.EndpointLimit ||
             !Uri.TryCreate(command.Endpoint, UriKind.Absolute, out var endpoint))
             return null;
+
+        if (!McpConfigurationFields.TryParse(command.ConfigurationFields, out var fields) || fields.Count == 0)
+        {
+            return null;
+        }
 
         McpServer server;
         try
