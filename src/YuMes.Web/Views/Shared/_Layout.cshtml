@@ -167,10 +167,13 @@
         <header>
             <a class="mobile-brand brand" asp-controller="Home" asp-action="Index" aria-label="YuMes FDE home">@await Html.PartialAsync("_YuMesMark", 28)<span class="mobile-brand-copy"><span class="mobile-brand-name">YuMes<span class="os">FDE</span></span></span></a>
             <nav class="crumb" aria-label="Breadcrumb">
-                <span>Workspace</span><em aria-hidden="true">/</em>
                 @if (isAdministration)
                 {
                     <span>Administration</span><em aria-hidden="true">/</em>
+                }
+                else
+                {
+                    <span>Workspace</span><em aria-hidden="true">/</em>
                 }
                 @if (ViewData["ShowToolsBreadcrumb"] is true)
                 {
