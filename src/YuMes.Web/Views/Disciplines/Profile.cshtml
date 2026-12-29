@@ -46,9 +46,9 @@
                 </section>
                 <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="discipline-management-heading">
                     <h2 id="discipline-management-heading">Delete discipline</h2>
-                    <p>@(hasAssignments ? "Reassign agents before deleting this discipline." : "Remove this discipline from the directory. Its record is retained.")</p>
+                    <p>@(hasAssignments ? "Reassign its agents and team members before deleting it." : "Remove this discipline from the directory. Its record is retained.")</p>
                     <div class="mcp-management-actions">
-                        <span title="@(hasAssignments ? "Reassign agents before deleting this discipline." : null)">
+                        <span title="@(hasAssignments ? "Reassign its agents and team members before deleting it." : null)">
                             <button type="button" class="btn studio-danger"
                                     data-discipline-dialog="discipline-delete"
                                     aria-haspopup="dialog"

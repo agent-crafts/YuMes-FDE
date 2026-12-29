@@ -56,24 +56,23 @@
                     }
                 </dl>
             </section>
-            <div class="studio-profile-stack tool-overview-management">
-                <div class="mcp-management-grid">
-                    <section class="panel studio-profile-panel studio-management-panel">
-                        <h2>Tool availability</h2>
-                        <p>Tool availability is managed independently for each agent in a project. Open an assigned agent's Tools tab to enable or disable this tool.</p>
-                    </section>
-                    @if (owner)
-                    {
+            @if (owner)
+            {
+                <div class="studio-profile-stack tool-overview-management">
+                    <div class="mcp-management-grid">
                         <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete tool</h2>
-                            <p>Delete this tool. Its record is retained. Tools assigned to agents cannot be deleted.</p>
+                            <p>@(Model.IsReferenced ? "Remove this tool from assigned agents before deleting it." : "Delete this tool. Its record is retained.")</p>
                             <div class="mcp-management-actions">
-                                <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog" aria-controls="tool-delete-dialog">Delete tool</button>
+                                <span title="@(Model.IsReferenced ? "Remove this tool from assigned agents before deleting it." : null)">
+                                    <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog"
+                                            aria-controls="tool-delete-dialog" disabled="@Model.IsReferenced">Delete tool</button>
+                                </span>
                             </div>
                         </section>
-                    }
+                    </div>
                 </div>
-            </div>
+            }
         </div>
         @if (owner || project is not null)
         {

@@ -15,7 +15,8 @@ public sealed record ToolProfileResult(
     ToolSummary Tool,
     IReadOnlyList<AgentSummary> AvailableAgents,
     Guid? IntegrationId = null,
-    string? IntegrationName = null);
+    string? IntegrationName = null,
+    bool IsReferenced = false);
 
 public sealed record ToolProfilePage(Project? Project, ToolProfileResult Profile);
 
@@ -90,11 +91,14 @@ public sealed class GetToolProfileHandler(
             };
         }
 
+        var referenced = query.IsOwner && (await tools.GetReferencedIdsAsync([tool.Id], token)).Contains(tool.Id);
+
         var profile = new ToolProfileResult(
             summary,
             profileAgents,
             integrationId,
-            integrationName);
+            integrationName,
+            referenced);
         return new ToolProfilePage(project, profile);
     }
 }

@@ -187,7 +187,7 @@
                     <input type="hidden" name="toolId" value="@tool.ToolId" />
                     <partial name="_ModalHeading" model='new ModalModel($"remove-title-{tool.ToolId}", $"Delete {detail.DisplayName}?", "trash")' />
                     <div class="studio-delete-message">
-                        <p>Delete this tool. Its record is retained. Tools assigned to agents cannot be deleted.</p>
+                        <p>Delete this tool. Its record is retained.</p>
                         <dl class="studio-metadata studio-confirmation-details">
                             <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", detail.DisplayName)</dd></div>
                         </dl>

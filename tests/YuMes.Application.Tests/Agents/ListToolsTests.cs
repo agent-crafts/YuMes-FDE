@@ -8,6 +8,26 @@ namespace YuMes.Application.Tests.Agents;
 
 public class ListToolsTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Owner_tool_profile_reports_existing_assignments(bool assigned)
+    {
+        var tool = Tool.Create("search", "Search", "Search tool", ToolType.Native);
+        if (assigned)
+        {
+            tool.GrantPermission(Guid.NewGuid());
+        }
+
+        var handler = new GetToolProfileHandler(
+            null!, new Repository(tool), new AgentRepository(), null!, null!, null!);
+
+        var result = await handler.Handle(new GetToolProfileQuery(tool.Id, null, true), default);
+
+        Assert.NotNull(result);
+        Assert.Equal(assigned, result.Profile.IsReferenced);
+    }
+
     [Fact]
     public async Task Lists_persisted_tools_with_permissions()
     {
