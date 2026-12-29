@@ -1,12 +1,11 @@
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using YuMes.Application.Agents.Queries;
+using Microsoft.AspNetCore.Mvc;
 using YuMes.Application.TeamDirectory.Commands;
 using YuMes.Application.TeamDirectory.Queries;
 using YuMes.Domain.Repositories;
 using YuMes.Web.Authentication;
-using YuMes.Web.Consts;
 
 namespace YuMes.Web.Controllers;
 
@@ -76,16 +75,16 @@ public sealed class TeamDirectoryController(ListTeamDirectoryHandler directory, 
 
     private async Task<IActionResult> SaveAsync(Guid? id, TeamMemberForm form, Func<Task<TeamMemberSaveResult>> save, CancellationToken token)
     {
-        if (form.AgentId == Guid.Empty) ModelState.AddModelError(nameof(form.AgentId), TeamDirectoryControllerMessages.SelectAgent);
-        if (form.DisciplineId == Guid.Empty) ModelState.AddModelError(nameof(form.DisciplineId), TeamDirectoryControllerMessages.SelectDiscipline);
+        if (form.AgentId == Guid.Empty) ModelState.AddModelError(nameof(form.AgentId), "Select an agent.");
+        if (form.DisciplineId == Guid.Empty) ModelState.AddModelError(nameof(form.DisciplineId), "Select a discipline.");
         if (!ModelState.IsValid) return await InvalidMemberFormAsync(id, form, token);
         try
         {
             var result = await save();
-            if (result == TeamMemberSaveResult.Saved) return Notice(id.HasValue ? TeamDirectoryControllerMessages.TeamMemberUpdatedSuccessfully : TeamDirectoryControllerMessages.TeamMemberCreatedSuccessfully, false);
+            if (result == TeamMemberSaveResult.Saved) return Notice(id.HasValue ? "Team member updated successfully." : "Team member created successfully.", false);
             ModelState.AddModelError(string.Empty, MemberError(result));
         }
-        catch (ArgumentException) { ModelState.AddModelError(string.Empty, TeamDirectoryControllerMessages.InvalidTeamMemberData); }
+        catch (ArgumentException) { ModelState.AddModelError(string.Empty, "Invalid team member data."); }
         return await InvalidMemberFormAsync(id, form, token);
     }
 
@@ -106,16 +105,16 @@ public sealed class TeamDirectoryController(ListTeamDirectoryHandler directory, 
     }
 
     private IActionResult Result(TeamMemberSaveResult result) =>
-        result == TeamMemberSaveResult.Saved ? Notice(TeamDirectoryControllerMessages.TeamMemberDeletedSuccessfully, false) : DirectoryError(MemberError(result));
+        result == TeamMemberSaveResult.Saved ? Notice("Team member deleted successfully.", false) : DirectoryError(MemberError(result));
 
     private static string MemberError(TeamMemberSaveResult result) => result switch
     {
-        TeamMemberSaveResult.ConfirmationMismatch => ControllerMessages.NameMustMatch,
-        TeamMemberSaveResult.NotFound => TeamDirectoryControllerMessages.TeamMemberNotFound,
-        TeamMemberSaveResult.InvalidAgent => TeamDirectoryControllerMessages.SelectAvailableAgent,
-        TeamMemberSaveResult.InvalidDiscipline => ControllerMessages.ActiveDisciplineRequired,
-        TeamMemberSaveResult.InvalidReportingLine => TeamDirectoryControllerMessages.SelectValidReportingMember,
-        TeamMemberSaveResult.HasReports => TeamDirectoryControllerMessages.ReassignReportingMembersDeletingMember,
-        _ => TeamDirectoryControllerMessages.TeamDirectoryChangedReloadTry
+        TeamMemberSaveResult.ConfirmationMismatch => "The name must match exactly.",
+        TeamMemberSaveResult.NotFound => "Team member not found.",
+        TeamMemberSaveResult.InvalidAgent => "Select an available agent.",
+        TeamMemberSaveResult.InvalidDiscipline => "Select an active discipline.",
+        TeamMemberSaveResult.InvalidReportingLine => "Select a valid reporting member.",
+        TeamMemberSaveResult.HasReports => "Reassign reporting members before deleting this member.",
+        _ => "The team directory changed. Reload and try again."
     };
 }

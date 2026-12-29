@@ -1,13 +1,12 @@
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using YuMes.Application.Tools.Queries;
 using YuMes.Application.Tools.Commands;
 using YuMes.Application.Tools.Native.Commands;
 using YuMes.Application.Tools.Native.Queries;
-using YuMes.Application.Tools.Queries;
 using YuMes.Domain.Enums;
 using YuMes.Web.Authentication;
-using YuMes.Web.Consts;
 
 namespace YuMes.Web.Controllers;
 
@@ -39,8 +38,8 @@ public sealed class ToolsController(ISender sender) : Controller
     {
         if (!ModelState.IsValid) return BadRequest();
         if (!await sender.Send(new RegisterNativeToolsCommand(selected ?? []), token))
-            return Conflict(ToolControllerMessages.ToolsUnavailableAlreadyRegistered);
-        TempData["ToolNotice"] = ToolControllerMessages.NativeToolsRegistered;
+            return Conflict("Tools are unavailable or already registered.");
+        TempData["ToolNotice"] = "Native tools registered.";
         return Ok(new { redirect = Url.Action(nameof(Index), new { type = "Native" }) });
     }
 
@@ -61,8 +60,8 @@ public sealed class ToolsController(ISender sender) : Controller
         var result = await sender.Send(new SetToolUserPermissionsCommand(id, roles ?? []), token);
         if (result == SetToolPermissionsResult.NotFound) return NotFound();
         if (result == SetToolPermissionsResult.Invalid) return BadRequest();
-        if (result == SetToolPermissionsResult.Conflict) return Conflict(ToolControllerMessages.PermissionsChangedConcurrentlyReloadRetry);
-        TempData["ToolNotice"] = ToolControllerMessages.UserPermissionsSaved;
+        if (result == SetToolPermissionsResult.Conflict) return Conflict("Permissions changed concurrently. Reload and retry.");
+        TempData["ToolNotice"] = "User permissions saved.";
         return RedirectToAction(nameof(Profile), new { id, projectId, tab });
     }
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
@@ -76,9 +75,9 @@ public sealed class ToolsController(ISender sender) : Controller
         TempData["ToolNoticeError"] = result != ToolManagementResult.Saved;
         TempData["ToolNotice"] = result switch
         {
-            ToolManagementResult.Saved => ToolControllerMessages.ToolDisplayNameSaved,
-            ToolManagementResult.Invalid => ToolControllerMessages.EnterValidDisplayName,
-            _ => ToolControllerMessages.Changed
+            ToolManagementResult.Saved => "Tool display name saved.",
+            ToolManagementResult.Invalid => "Enter a valid display name.",
+            _ => "Tool changed concurrently. Reload and retry."
         };
         return RedirectToAction(nameof(Profile), new { id, projectId });
     }
@@ -94,21 +93,21 @@ public sealed class ToolsController(ISender sender) : Controller
         if (result == ToolManagementResult.Forbidden) return Forbid();
         if (result == ToolManagementResult.NotFound) return NotFound();
         if (result == ToolManagementResult.Invalid) return BadRequest();
-        if (result == ToolManagementResult.Conflict) return Conflict(ToolControllerMessages.Changed);
+        if (result == ToolManagementResult.Conflict) return Conflict("Tool changed concurrently. Reload and retry.");
         if (result == ToolManagementResult.InUse)
         {
-            TempData["ToolNotice"] = ToolControllerMessages.AssignedToAgents;
+            TempData["ToolNotice"] = "This tool is assigned to agents and cannot be deleted. Disable it for each agent instead.";
             TempData["ToolNoticeError"] = true;
             return RedirectToAction(nameof(Profile), new { id, projectId });
         }
         if (result == ToolManagementResult.ConfirmationMismatch)
         {
-            TempData["ToolNotice"] = ControllerMessages.ToolNameMustMatch;
+            TempData["ToolNotice"] = "The name must match the tool’s current display name exactly.";
             TempData["ToolNoticeError"] = true;
             return RedirectToAction(nameof(Profile), new { id, projectId });
         }
 
-        TempData["ToolNotice"] = ToolControllerMessages.Deleted;
+        TempData["ToolNotice"] = "Tool deleted.";
         return RedirectToAction(nameof(Index), new { projectId });
     }
 }

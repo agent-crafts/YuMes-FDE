@@ -1,16 +1,15 @@
+using YuMes.Application.ProjectMcpServers.Commands;
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using YuMes.Application.McpServers.Commands;
 using YuMes.Application.McpServers.Models;
-using YuMes.Application.McpServers.Queries;
-using YuMes.Application.ProjectMcpServers.Commands;
-using YuMes.Application.Tools.Commands;
 using YuMes.Application.Tools.Mcp.Commands;
+using YuMes.Application.Tools.Commands;
+using YuMes.Application.McpServers.Queries;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
 using YuMes.Web.Authentication;
-using YuMes.Web.Consts;
 
 namespace YuMes.Web.Controllers;
 
@@ -60,12 +59,12 @@ public sealed class McpServersController(
             var id = await sender.Send(new RegisterMcpServerCommand(name, endpoint, authenticationType, icon, configurationFields ?? "{}"), token);
             if (id is { } serverId)
             {
-                SetToolNotice(true, McpControllerMessages.IntegrationAdded);
+                SetToolNotice(true, "Integration added.");
                 return Ok(new { redirect = Url.Action(nameof(Profile), new { id = serverId }) });
             }
         }
 
-        ViewData["Error"] = McpControllerMessages.UnableAddIntegrationCheckName;
+        ViewData["Error"] = "Unable to add integration. Check the name, HTTPS endpoint, authentication type, brand icon and at least one valid project configuration field. The endpoint may already be registered.";
         return PartialView("~/Views/McpServers/Forms/_McpRegistrationForm.cshtml");
     }
 
@@ -104,7 +103,7 @@ public sealed class McpServersController(
             }
         }
 
-        ViewData["Error"] = McpControllerMessages.DiscoveryFailedCheckThatIntegration;
+        ViewData["Error"] = "Discovery failed. Check that the integration endpoint is reachable over public HTTPS (port 443) and supports Streamable HTTP.";
         return PartialView(ToolForm);
     }
 
@@ -151,7 +150,7 @@ public sealed class McpServersController(
 
         ViewData["Name"] = name;
         ViewData["Endpoint"] = endpoint;
-        ViewData["Error"] = McpControllerMessages.ImportFailedDiscoverAgainCheck;
+        ViewData["Error"] = "Import failed. Discover again and check for duplicate integrations or invalid metadata.";
 
         return PartialView(ToolForm);
     }
@@ -180,7 +179,7 @@ public sealed class McpServersController(
 
         if (result == UpdateMcpServerResult.Success)
         {
-            SetToolNotice(true, McpControllerMessages.IntegrationUpdated);
+            SetToolNotice(true, "Integration updated.");
             return RedirectToAction(nameof(Profile), new { id });
         }
 
@@ -191,10 +190,10 @@ public sealed class McpServersController(
         ViewData["EditFields"] = new McpIntegrationFieldsModel("edit-mcp", name, endpoint, authenticationType, icon, configurationFields ?? "{}");
         ViewData["EditError"] = result switch
         {
-            UpdateMcpServerResult.EndpointInUse => McpControllerMessages.RemoveImportedToolsChangingEndpoint,
-            UpdateMcpServerResult.DuplicateEndpoint => McpControllerMessages.EndpointAlreadyRegistered,
-            UpdateMcpServerResult.PersistenceConflict => McpControllerMessages.IntegrationChangedConcurrentlyReviewSettings,
-            _ => McpControllerMessages.CheckNameEndpointAuthenticationIcon
+            UpdateMcpServerResult.EndpointInUse => "Remove imported tools before changing the endpoint.",
+            UpdateMcpServerResult.DuplicateEndpoint => "This endpoint is already registered.",
+            UpdateMcpServerResult.PersistenceConflict => "Integration changed concurrently. Review the settings and try again.",
+            _ => "Check the name, endpoint, authentication, icon and configuration fields."
         };
         ApplyProfile(profile);
         return View(nameof(Profile), profile.Server);
@@ -252,7 +251,7 @@ public sealed class McpServersController(
         catch (Exception ex) when (!token.IsCancellationRequested)
         {
             logger.LogWarning("Catalog MCP discovery failed: {ErrorType}", ex.GetType().Name);
-            ViewData["DiscoveryError"] = McpControllerMessages.DiscoveryFailedCheckCredentialsConnection;
+            ViewData["DiscoveryError"] = "Discovery failed. Check the credentials and connection, then retry.";
         }
 
         return await CatalogToolsPanel(id, token);
@@ -292,11 +291,11 @@ public sealed class McpServersController(
 
             if (IsInlineAction)
             {
-                ViewData["ImportNotice"] = McpControllerMessages.ToolsImported;
+                ViewData["ImportNotice"] = "Tools imported.";
                 return await CatalogToolsPanel(id, token);
             }
 
-            SetToolNotice(true, McpControllerMessages.ToolsImported);
+            SetToolNotice(true, "Tools imported.");
             return RedirectToAction(nameof(Profile), new { id, tab = "tools" });
         }
         catch (Exception ex) when (!token.IsCancellationRequested)
@@ -349,7 +348,7 @@ public sealed class McpServersController(
         if (!ModelState.IsValid)
             return BadRequest();
 
-        const string failureMessage = McpControllerMessages.ImportFailedDiscoverAgainRetry;
+        const string failureMessage = "Import failed. Discover again and retry.";
 
         try
         {
@@ -360,10 +359,10 @@ public sealed class McpServersController(
                 var profile = await sender.Send(new GetIntegrationProfileQuery(id, projectId, User.IsInRole("Owner")), token);
                 if (profile is null) return NotFound();
                 ApplyProfile(profile);
-                ViewData["ImportNotice"] = McpControllerMessages.ToolsImported;
+                ViewData["ImportNotice"] = "Tools imported.";
                 return PartialView("~/Views/McpServers/_ToolsPanel.cshtml", profile.Server);
             }
-            SetToolNotice(imported, imported ? McpControllerMessages.ToolsImported : failureMessage);
+            SetToolNotice(imported, imported ? "Tools imported." : failureMessage);
         }
         catch (Exception ex) when (!token.IsCancellationRequested)
         {
@@ -385,9 +384,9 @@ public sealed class McpServersController(
         var result = await sender.Send(new RemoveMcpServerToolCommand(id, toolId, confirmationName), token);
         SetToolNotice(result == ToolManagementResult.Saved, result switch
         {
-            ToolManagementResult.Saved => ToolControllerMessages.Deleted,
-            ToolManagementResult.InUse => ToolControllerMessages.AssignedToAgents,
-            _ => McpControllerMessages.UnableDeleteToolCheckExact
+            ToolManagementResult.Saved => "Tool deleted.",
+            ToolManagementResult.InUse => "This tool is assigned to agents and cannot be deleted. Disable it for each agent instead.",
+            _ => "Unable to delete tool. Check the exact name and try again."
         });
 
         return RedirectToAction(nameof(Profile), new { id, projectId, tab = "tools" });
@@ -400,22 +399,22 @@ public sealed class McpServersController(
         if (result == IntegrationManagementResult.NotFound) return NotFound();
         if (result == IntegrationManagementResult.CredentialsRequired)
         {
-            SetToolNotice(false, McpControllerMessages.AddValidProjectCredentialsEnabling);
+            SetToolNotice(false, "Add valid project credentials before enabling this integration.");
             return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
         }
         if (result == IntegrationManagementResult.ConfigurationRequired)
         {
-            SetToolNotice(false, McpControllerMessages.CompleteRequiredProjectConfigurationFields);
+            SetToolNotice(false, "Complete the required project configuration fields before enabling this integration.");
             return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
         }
         if (result != IntegrationManagementResult.Saved)
         {
             SetToolNotice(false, result == IntegrationManagementResult.Invalid
-                ? McpControllerMessages.IntegrationNameMustMatchExactly
-                : McpControllerMessages.UnableUpdateIntegrationAvailability);
+                ? "The integration name must match exactly."
+                : "Unable to update integration availability.");
             return RedirectToAction(nameof(Profile), new { id, projectId });
         }
-        SetToolNotice(true, enabled ? McpControllerMessages.IntegrationEnabled : McpControllerMessages.IntegrationDisabled);
+        SetToolNotice(true, enabled ? "Integration enabled." : "Integration disabled.");
         return RedirectToAction(nameof(Profile), new { id, projectId });
     }
 
@@ -428,15 +427,15 @@ public sealed class McpServersController(
         if (result == IntegrationManagementResult.Invalid) return BadRequest();
         if (result == IntegrationManagementResult.InUse)
         {
-            SetToolNotice(false, McpControllerMessages.AgentsUseIntegrationSTools);
+            SetToolNotice(false, "Agents use this integration’s tools, so it cannot be deleted.");
             return RedirectToAction(nameof(Profile), new { id });
         }
         if (result != IntegrationManagementResult.Saved)
         {
-            SetToolNotice(false, McpControllerMessages.UnableDeleteIntegration);
+            SetToolNotice(false, "Unable to delete integration.");
             return RedirectToAction(nameof(Profile), new { id });
         }
-        SetToolNotice(true, McpControllerMessages.IntegrationDeleted);
+        SetToolNotice(true, "Integration deleted.");
         return RedirectToAction(nameof(Index));
     }
 
