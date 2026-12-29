@@ -1,9 +1,8 @@
 using Microsoft.Extensions.Logging;
 using YuMes.Agentic.Mcp;
 using YuMes.Agentic.Tools;
-using YuMes.Application.Consts;
-using YuMes.Application.Tools.Native.AgentManagement;
 using YuMes.Domain.Enums;
+using YuMes.Application.Tools.Native.AgentManagement;
 using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.Tools;
@@ -78,24 +77,24 @@ public sealed class AuthorizedToolProvider(
                 return definition;
             }
 
-            reason = AuthorizedToolProviderMessages.NoNativeImplementationRegistered;
+            reason = "No native implementation is registered.";
             return null;
         }
 
         if (entry.Type != ToolType.Mcp)
         {
-            reason = AuthorizedToolProviderMessages.ToolTypeUnsupported;
+            reason = "Tool type is unsupported.";
             return null;
         }
 
         if (string.IsNullOrWhiteSpace(entry.Endpoint))
         {
-            reason = AuthorizedToolProviderMessages.MCPEndpointMissing;
+            reason = "MCP endpoint is missing.";
             return null;
         }
 
         if (!Uri.TryCreate(entry.Endpoint, UriKind.Absolute, out var endpoint))
-            throw new InvalidOperationException(AuthorizedToolProviderMessages.MCPEndpointMalformed);
+            throw new InvalidOperationException("MCP endpoint is malformed.");
 
         McpConnectionOptions connection;
         try
@@ -104,18 +103,18 @@ public sealed class AuthorizedToolProvider(
         }
         catch (ArgumentException)
         {
-            throw new InvalidOperationException(AuthorizedToolProviderMessages.MCPEndpointViolatesConnectionSecurity);
+            throw new InvalidOperationException("MCP endpoint violates connection security requirements.");
         }
 
         if (string.IsNullOrWhiteSpace(entry.RemoteName))
         {
-            reason = AuthorizedToolProviderMessages.MCPRemoteToolNameMissing;
+            reason = "MCP remote tool name is missing.";
             return null;
         }
 
         if (entry.ServerId is not Guid serverId || serverId == Guid.Empty)
         {
-            reason = AuthorizedToolProviderMessages.MCPServerIdentifierMissingInvalid;
+            reason = "MCP server identifier is missing or invalid.";
             return null;
         }
 
@@ -125,7 +124,7 @@ public sealed class AuthorizedToolProvider(
             or McpAuthenticationType.Basic
             or McpAuthenticationType.ApiKey))
         {
-            reason = AuthorizedToolProviderMessages.MCPAuthenticationTypeUnsupported;
+            reason = "MCP authentication type is unsupported.";
             return null;
         }
 

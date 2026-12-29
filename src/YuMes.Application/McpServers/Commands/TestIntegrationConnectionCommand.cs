@@ -1,6 +1,5 @@
 using Mediator;
 using Microsoft.Extensions.Logging;
-using YuMes.Application.Consts;
 using YuMes.Application.McpServers.Models;
 using YuMes.Application.McpServers.Queries;
 using YuMes.Application.ProjectMcpServers.Commands;
@@ -44,14 +43,14 @@ public sealed class TestIntegrationConnectionHandler(ISender sender, IApplicatio
                 ? await sender.Send(new DiscoverMcpToolsQuery(server.Endpoint, server.AuthenticationType, command.Credentials.BearerToken, null)
                     { Credential = command.Credentials.Create(server.AuthenticationType) }, token)
                 : await sender.Send(new DiscoverMcpServerToolsQuery(server, projectId ?? application.ProjectId), token);
-            return new(projectId, new(true, ToolDiscoveryMessages.Discovered(discovered.Count)));
+            return new(projectId, new(true, $"{discovered.Count} tools discovered."));
         }
         catch (Exception ex) when (!token.IsCancellationRequested)
         {
             logger.LogWarning("MCP connection test failed: {ErrorType}", ex.GetType().Name);
             return new(projectId, new(false, ex is UnauthorizedAccessException
-                ? TestIntegrationConnectionCommandMessages.StoredCredentialUnavailableExpiredUnauthorized
-                : TestIntegrationConnectionCommandMessages.CheckIntegrationEndpointAuthenticationSettings));
+                ? "The stored credential is unavailable, expired or unauthorized. Check the authentication settings."
+                : "Check the integration endpoint, authentication settings and connectivity, then try again."));
         }
     }
 }

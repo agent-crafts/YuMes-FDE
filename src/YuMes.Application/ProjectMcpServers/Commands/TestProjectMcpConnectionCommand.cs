@@ -1,6 +1,5 @@
 using Mediator;
 using Microsoft.Extensions.Logging;
-using YuMes.Application.Consts;
 using YuMes.Application.McpServers;
 using YuMes.Application.ProjectMcpServers.Models;
 using YuMes.Application.Projects.Helpers;
@@ -23,20 +22,20 @@ public sealed class TestProjectMcpConnectionHandler(ProjectManagementAccess acce
             var server = await servers.GetByIdAsync(command.ServerId, token);
             if (item is null || !item.IsEnabled || !item.HasCredential || server is null || !server.IsActive ||
                 server.AuthenticationType == McpAuthenticationType.None)
-                throw new UnauthorizedAccessException(TestProjectMcpConnectionCommandMessages.ProjectCredentialUnavailable);
+                throw new UnauthorizedAccessException("Project credential is unavailable.");
             var credential = await StoredMcpCredentialProvider.ReadAsync(projects, protector, command.ProjectId, command.ServerId,
                 new Uri(server.Endpoint), token);
             var tools = await sender.Send(new DiscoverMcpToolsQuery(server.Endpoint, server.AuthenticationType, null,
                 item.ExpiresAtUtc) { Credential = credential }, token);
             var count = tools.Count;
-            return new(true, ToolDiscoveryMessages.Discovered(count));
+            return new(true, $"{count} tools discovered.");
         }
         catch (Exception ex) when (!token.IsCancellationRequested)
         {
             logger.LogWarning("Project MCP connection test failed: {ErrorType}", ex.GetType().Name);
             return new(false, ex is UnauthorizedAccessException
-                ? TestProjectMcpConnectionCommandMessages.ProjectCredentialUnavailableExpiredUnauthorized
-                : TestProjectMcpConnectionCommandMessages.CheckIntegrationEndpointProjectCredentials);
+                ? "The project credential is unavailable, expired or unauthorized."
+                : "Check the integration endpoint, project credentials and connectivity, then try again.");
         }
     }
 }

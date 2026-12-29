@@ -2,6 +2,7 @@ namespace YuMes.Web.Consts;
 
 internal static class ControllerMessages
 {
+    public const string ConfigurationChanged = "The configuration changed. Reload and try again.";
     public const string InvalidRequest = "Invalid request.";
     public const string AgentNotFound = "Agent not found.";
     public const string ConversationNotFound = "Conversation not found.";

@@ -1,7 +1,6 @@
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using YuMes.Application.Consts;
 using YuMes.Application.ProviderModels.Commands;
 using YuMes.Application.ProviderModels.Queries;
 using YuMes.Web.Authentication;
@@ -101,7 +100,7 @@ public sealed class ProviderModelsController(ISender sender) : Controller
         {
             ProviderModelSaveResult.Duplicate => ProviderModelsControllerMessages.ProviderModelIDAlreadyConfigured,
             ProviderModelSaveResult.Invalid => ProviderModelsControllerMessages.CheckModelIdentifierCapabilities,
-            _ => ConfigurationMessages.Changed
+            _ => ControllerMessages.ConfigurationChanged
         });
         if (form.ReturnToProfile && form.Id is not null)
         {
@@ -130,7 +129,7 @@ public sealed class ProviderModelsController(ISender sender) : Controller
         {
             ProviderModelSaveResult.Saved => ProviderModelsControllerMessages.ModelAvailabilityUpdated,
             ProviderModelSaveResult.Invalid => ProviderModelsControllerMessages.ModelIdentifierMustMatchExactly,
-            _ => ConfigurationMessages.Changed
+            _ => ControllerMessages.ConfigurationChanged
         };
         TempData["ModelNoticeError"] = result != ProviderModelSaveResult.Saved;
         return RedirectToAction(nameof(Profile), new { id });
@@ -162,7 +161,7 @@ public sealed class ProviderModelsController(ISender sender) : Controller
             ProviderModelDeleteResult.InUse =>
                 ProviderModelsControllerMessages.ReassignAgentsDeletingDiscipline,
             ProviderModelDeleteResult.ConfirmationMismatch => ProviderModelsControllerMessages.ModelIdentifierMustMatchExactly,
-            _ => ConfigurationMessages.Changed
+            _ => ControllerMessages.ConfigurationChanged
         };
         TempData["ModelNoticeError"] = true;
         return RedirectToAction(nameof(Profile), new { id });

@@ -1,5 +1,4 @@
 using System.Text.Json;
-using YuMes.Application.Consts;
 using YuMes.Agentic.Mcp.Authentication;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Services;
@@ -20,7 +19,7 @@ internal static class McpCredentialProtection
                 protector.Protect(JsonSerializer.Serialize(basic), $"{purpose}:{type}"),
             (McpAuthenticationType.ApiKey, ApiKeyCredential key) =>
                 protector.Protect(JsonSerializer.Serialize(key), $"{purpose}:{type}"),
-            _ => throw new ArgumentException(McpCredentialMessages.InvalidAuthentication)
+            _ => throw new ArgumentException("Invalid authentication settings.")
         };
     }
 }

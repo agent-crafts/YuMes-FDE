@@ -1,7 +1,6 @@
 using Mediator;
 using YuMes.Agentic.Mcp;
 using YuMes.Application.Agents.Helpers;
-using YuMes.Application.Consts;
 using YuMes.Application.McpServers.Models;
 using YuMes.Application.Tools.Mcp.Queries;
 using YuMes.Domain.Repositories;
@@ -29,7 +28,7 @@ public sealed class DiscoverCatalogIntegrationToolsHandler(
     {
         if (!await CatalogAgentAccess.IsOwnerAsync(application, users, token))
         {
-            throw new UnauthorizedAccessException(DiscoverCatalogIntegrationToolsQueryMessages.WorkspaceOwnersDiscoverCatalogTools);
+            throw new UnauthorizedAccessException("Only workspace owners can discover catalog tools.");
         }
 
         var server = await sender.Send(new GetMcpServerQuery(query.ServerId), token);

@@ -1,7 +1,6 @@
-using Mediator;
 using YuMes.Agentic.Mcp.Authentication;
+using Mediator;
 using YuMes.Agentic.Mcp;
-using YuMes.Application.Consts;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
 
@@ -20,7 +19,7 @@ public sealed class DiscoverMcpServerToolsHandler(
     {
         var server = query.Server;
         if (!Uri.TryCreate(server.Endpoint, UriKind.Absolute, out var endpoint))
-            throw new ArgumentException(DiscoverMcpServerToolsQueryMessages.ConfiguredMCPEndpointInvalid, nameof(query));
+            throw new ArgumentException("The configured MCP endpoint is invalid.", nameof(query));
 
         if (server.AuthenticationType == McpAuthenticationType.None)
             return await discovery.DiscoverAsync(new McpConnectionOptions(endpoint), cancellationToken: token);
@@ -28,11 +27,11 @@ public sealed class DiscoverMcpServerToolsHandler(
         if (server.AuthenticationType is not (
             McpAuthenticationType.BearerToken or McpAuthenticationType.Basic or McpAuthenticationType.ApiKey) ||
             credentialProvider is null)
-            throw new UnauthorizedAccessException(DiscoverMcpServerToolsQueryMessages.MCPCredentialUnavailableExpired);
+            throw new UnauthorizedAccessException("MCP credential is unavailable or expired.");
 
         if (query.ProjectId is not Guid projectId || projectId == Guid.Empty)
         {
-            throw new UnauthorizedAccessException(DiscoverMcpServerToolsQueryMessages.ProjectRequiredStoredMCPCredentials);
+            throw new UnauthorizedAccessException("A project is required for stored MCP credentials.");
         }
 
         var connection = new McpConnectionOptions(endpoint, $"{projectId:D}:{server.Id:D}");
