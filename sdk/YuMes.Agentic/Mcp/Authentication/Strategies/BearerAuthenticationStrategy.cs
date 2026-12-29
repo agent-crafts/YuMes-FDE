@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using YuMes.Agentic.Consts;
 using YuMes.Agentic.Mcp.Authentication;
 
 namespace YuMes.Agentic.Mcp.Authentication.Strategies;
@@ -11,7 +12,7 @@ internal sealed class BearerAuthenticationStrategy : IMcpAuthenticationStrategy
         if (credential is not BearerCredential bearer ||
             !IsValidToken(bearer.Token))
         {
-            throw new UnauthorizedAccessException("MCP bearer credential is unavailable or invalid.");
+            throw new UnauthorizedAccessException(BearerAuthenticationStrategyMessages.MCPBearerCredentialUnavailableInvalid);
         }
 
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer.Token);

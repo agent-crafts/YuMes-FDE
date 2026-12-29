@@ -1,11 +1,12 @@
 using System.Data;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore;
 using Z.EntityFramework.Plus;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Queries;
 using YuMes.Domain.Repositories;
+using YuMes.Infrastructure.Consts;
 using YuMes.Infrastructure.Persistence;
 
 namespace YuMes.Infrastructure.Repositories;
@@ -25,9 +26,9 @@ internal sealed class UserRepository : GenericRepository<User>, IUserRepository
 
         var current = context.Database.CurrentTransaction;
         if (current is not null && current.GetDbTransaction().IsolationLevel != IsolationLevel.Serializable)
-            throw new InvalidOperationException("Updating user access requires a serializable transaction.");
+            throw new InvalidOperationException(UserRepositoryMessages.UpdatingUserAccessRequiresSerializable);
 
-        if (current is null) throw new InvalidOperationException("A command transaction is required.");
+        if (current is null) throw new InvalidOperationException(UserRepositoryMessages.CommandTransactionRequired);
         var now = DateTimeOffset.UtcNow;
             var updated = await context.Users
                 .Where(user => user.Id == userId && context.Users.Any(owner =>

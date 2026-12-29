@@ -1,17 +1,17 @@
-using YuMes.Web.Consts;
-using YuMes.Application.ProjectAgents.Commands;
+using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using YuMes.Application.Projects.Commands;
-using Mediator;
+using YuMes.Application.ProjectAgents.Commands;
 using YuMes.Application.ProjectAgents.Queries;
 using YuMes.Application.ProjectMcpServers.Queries;
+using YuMes.Application.Projects.Commands;
 using YuMes.Application.Projects.Queries;
 using YuMes.Application.Users.Queries;
-using YuMes.Domain.Repositories;
 using YuMes.Domain.Enums;
+using YuMes.Domain.Repositories;
 using YuMes.Domain.Services;
 using YuMes.Web.Authentication;
+using YuMes.Web.Consts;
 
 namespace YuMes.Web.Controllers;
 
@@ -117,7 +117,7 @@ public sealed class ProjectsController(
         [FromForm] ProjectForm form,
         [FromServices] CreateProjectHandler handler,
         CancellationToken token) =>
-        SaveAsync(form, () => handler.HandleAsync(new(form.Name, form.Description, form.LogoUrl), token), "Project created successfully.");
+        SaveAsync(form, () => handler.HandleAsync(new(form.Name, form.Description, form.LogoUrl), token), ProjectsControllerMessages.ProjectCreatedSuccessfully);
 
     [HttpPost]
     [Authorize(Policy = YuMesAuthentication.ProjectManagementPolicy)]
@@ -147,7 +147,7 @@ public sealed class ProjectsController(
         [FromForm] string? confirmationName,
         [FromServices] DeleteProjectHandler handler,
         CancellationToken token) =>
-        id == Guid.Empty ? BadRequest() : Notice(await handler.HandleAsync(new(id, confirmationName), token), "Project deleted successfully.");
+        id == Guid.Empty ? BadRequest() : Notice(await handler.HandleAsync(new(id, confirmationName), token), ProjectsControllerMessages.ProjectDeletedSuccessfully);
 
     [HttpPost]
     [Authorize(Policy = YuMesAuthentication.ProjectManagementPolicy)]
@@ -176,7 +176,7 @@ public sealed class ProjectsController(
         }
 
         var result = await handler.HandleAsync(new(id, userId, role), token);
-        var response = Notice(result, "Member assigned.", id, "members");
+        var response = Notice(result, ProjectsControllerMessages.MemberAssigned, id, "members");
         return result is ProjectSaveResult.Saved or ProjectSaveResult.NotFound ? response :
             RedirectToAction(nameof(Profile), new { id, search, page, assignMembers = true, tab = "members" });
     }
@@ -222,7 +222,7 @@ public sealed class ProjectsController(
             }
         }
 
-        return Message(saved == assignments.Length ? "Members assigned." : $"{saved} of {assignments.Length} members assigned. Reload and retry the remaining accounts.", saved != assignments.Length, id, "members");
+        return Message(saved == assignments.Length ? ProjectsControllerMessages.MembersAssigned : ProjectsControllerMessages.PartialAssignment(saved, assignments.Length), saved != assignments.Length, id, "members");
     }
 
     [HttpPost]
@@ -235,7 +235,7 @@ public sealed class ProjectsController(
             return BadRequest();
         }
 
-        return Notice(await handler.HandleAsync(new(id, userId, role, true), token), "Project role updated.", id, "members");
+        return Notice(await handler.HandleAsync(new(id, userId, role, true), token), ProjectsControllerMessages.ProjectRoleUpdated, id, "members");
     }
 
     [HttpPost]
@@ -257,7 +257,7 @@ public sealed class ProjectsController(
             return NotFound();
         }
 
-        return Notice(await handler.HandleAsync(new(id, userId, confirmationName), token), "Member removed.", id, "members");
+        return Notice(await handler.HandleAsync(new(id, userId, confirmationName), token), ProjectsControllerMessages.MemberRemoved, id, "members");
     }
 
     private async Task<IActionResult> EditProfileAsync(
@@ -266,7 +266,7 @@ public sealed class ProjectsController(
         UpdateProjectHandler handler,
         CancellationToken token)
     {
-        await SaveAsync(form, () => handler.HandleAsync(new(id, form.Name, form.Description, form.LogoUrl), token), "Project updated successfully.");
+        await SaveAsync(form, () => handler.HandleAsync(new(id, form.Name, form.Description, form.LogoUrl), token), ProjectsControllerMessages.ProjectUpdatedSuccessfully);
         return RedirectToAction(nameof(Profile), new { id });
     }
 
@@ -277,13 +277,13 @@ public sealed class ProjectsController(
     {
         if (!ModelState.IsValid || !ProjectForm.IsSafeLogo(form.LogoUrl))
         {
-            return Message("Enter valid project details and an HTTPS logo URL.", true);
+            return Message(ProjectsControllerMessages.EnterValidProjectDetailsHTTPS, true);
         }
         try
         {
             return Notice(await save(), success);
         }
-        catch (ArgumentException) { return Message("Invalid project details.", true); }
+        catch (ArgumentException) { return Message(ProjectsControllerMessages.InvalidProjectDetails, true); }
     }
 
     private IActionResult Notice(
@@ -295,15 +295,15 @@ public sealed class ProjectsController(
         {
             ProjectSaveResult.Saved => success,
             ProjectSaveResult.ConfirmationMismatch => ControllerMessages.NameMustMatch,
-        ProjectSaveResult.NotFound => "Project not found.",
-            ProjectSaveResult.UserNotFound => "User not found.",
-            ProjectSaveResult.InactiveUser => "Inactive users cannot be assigned.",
-            ProjectSaveResult.AlreadyAssigned => "User is already assigned.",
-            ProjectSaveResult.InvalidRole => "Select User or Project Manager.",
-            ProjectSaveResult.ManagerRequired => "Assign another project manager before removing or changing this one.",
-            ProjectSaveResult.NotAssigned => "User is not assigned.",
-            ProjectSaveResult.DuplicateName => "Project name already exists.",
-            _ => "The project changed. Reload and try again."
+        ProjectSaveResult.NotFound => ProjectsControllerMessages.ProjectNotFound,
+            ProjectSaveResult.UserNotFound => ProjectsControllerMessages.UserNotFound,
+            ProjectSaveResult.InactiveUser => ProjectsControllerMessages.InactiveUsersAssigned,
+            ProjectSaveResult.AlreadyAssigned => ProjectsControllerMessages.UserAlreadyAssigned,
+            ProjectSaveResult.InvalidRole => ProjectsControllerMessages.SelectUserProjectManager,
+            ProjectSaveResult.ManagerRequired => ProjectsControllerMessages.AssignAnotherProjectManagerRemoving,
+            ProjectSaveResult.NotAssigned => ProjectsControllerMessages.UserNotAssigned,
+            ProjectSaveResult.DuplicateName => ProjectsControllerMessages.ProjectNameAlreadyExists,
+            _ => ProjectsControllerMessages.ProjectChangedReloadTryAgain
         }, result != ProjectSaveResult.Saved, result == ProjectSaveResult.NotFound ? null : id, tab);
 
     private IActionResult Message(string message, bool error, Guid? id = null, string? tab = null)

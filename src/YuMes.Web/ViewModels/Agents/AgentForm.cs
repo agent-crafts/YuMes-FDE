@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
+using YuMes.Web.Consts;
 
 namespace YuMes.Web.ViewModels.Agents;
 
@@ -34,8 +35,8 @@ public sealed class DraftForm : IValidatableObject
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (string.Equals(Model?.Trim(), AgentVersion.UnconfiguredModel, StringComparison.OrdinalIgnoreCase))
-            yield return new("Enter a model identifier.", [nameof(Model)]);
+            yield return new(AgentFormMessages.ModelRequired, [nameof(Model)]);
         if (Temperature is decimal value && decimal.Round(value, 2) != value)
-            yield return new("Use at most two decimal places.", [nameof(Temperature)]);
+            yield return new(AgentFormMessages.TemperaturePrecision, [nameof(Temperature)]);
     }
 }

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
+using YuMes.Web.Consts;
 
 namespace YuMes.Web.ViewModels.ProviderModels;
 
@@ -26,13 +27,13 @@ public sealed class ProviderModelForm : IValidatableObject
         if (!Enum.IsDefined(Provider) || !Enum.IsDefined(TemperatureSupport) ||
             Efforts.Any(effort => !Enum.IsDefined(effort)))
         {
-            yield return new("Select valid model capabilities.");
+            yield return new(ProviderModelFormMessages.CapabilitiesRequired);
         }
 
         if (TemperatureSupport == ModelTemperatureSupport.WhenReasoningNone &&
             !Efforts.Contains(ModelReasoningEffort.None))
         {
-            yield return new("Select None as a supported effort to allow temperature in this mode.",
+            yield return new(ProviderModelFormMessages.NoneEffortRequired,
                 [nameof(TemperatureSupport)]);
         }
     }

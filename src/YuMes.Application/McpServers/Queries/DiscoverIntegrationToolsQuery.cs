@@ -1,6 +1,7 @@
 using Mediator;
 using Microsoft.Extensions.Logging;
 using YuMes.Agentic.Mcp;
+using YuMes.Application.Consts;
 using YuMes.Application.Tools.Mcp.Queries;
 
 namespace YuMes.Application.McpServers.Queries;
@@ -26,7 +27,7 @@ public sealed class DiscoverIntegrationToolsHandler(ISender sender, ILogger<Disc
         catch (Exception ex) when (!token.IsCancellationRequested)
         {
             logger.LogWarning("MCP tool discovery failed: {ErrorType}", ex.GetType().Name);
-            return new(profile, null, "Discovery failed. Check connectivity and try again.");
+            return new(profile, null, DiscoverIntegrationToolsQueryMessages.DiscoveryFailedCheckConnectivityTry);
         }
     }
 }

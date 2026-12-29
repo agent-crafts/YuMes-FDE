@@ -1,3 +1,4 @@
+using YuMes.Domain.Consts;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Entities;
@@ -8,9 +9,9 @@ public sealed class ProjectAgentTool : Base
     private ProjectAgentTool(Guid projectAgentId, Guid toolId)
     {
         ProjectAgentId = projectAgentId != Guid.Empty
-            ? projectAgentId : throw new ArgumentException("Project agent is required.", nameof(projectAgentId));
+            ? projectAgentId : throw new ArgumentException(ProjectAgentToolMessages.ProjectAgentRequired, nameof(projectAgentId));
         ToolId = toolId != Guid.Empty
-            ? toolId : throw new ArgumentException("Tool is required.", nameof(toolId));
+            ? toolId : throw new ArgumentException(ProjectAgentToolMessages.ToolRequired, nameof(toolId));
     }
 
     public Guid ProjectAgentId { get; private set; }

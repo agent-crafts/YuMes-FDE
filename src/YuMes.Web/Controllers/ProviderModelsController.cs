@@ -5,6 +5,7 @@ using YuMes.Application.Consts;
 using YuMes.Application.ProviderModels.Commands;
 using YuMes.Application.ProviderModels.Queries;
 using YuMes.Web.Authentication;
+using YuMes.Web.Consts;
 using YuMes.Web.ViewModels.ProviderModels;
 
 namespace YuMes.Web.Controllers;
@@ -81,7 +82,7 @@ public sealed class ProviderModelsController(ISender sender) : Controller
 
         if (result == ProviderModelSaveResult.Saved)
         {
-            TempData["ModelNotice"] = "Model saved.";
+            TempData["ModelNotice"] = ProviderModelsControllerMessages.ModelSaved;
             TempData["ModelNoticeError"] = false;
             if (form.ReturnToProfile && form.Id is Guid modelId)
             {
@@ -98,8 +99,8 @@ public sealed class ProviderModelsController(ISender sender) : Controller
 
         ModelState.AddModelError(string.Empty, result switch
         {
-            ProviderModelSaveResult.Duplicate => "This provider and model ID are already configured.",
-            ProviderModelSaveResult.Invalid => "Check the model identifier and capabilities.",
+            ProviderModelSaveResult.Duplicate => ProviderModelsControllerMessages.ProviderModelIDAlreadyConfigured,
+            ProviderModelSaveResult.Invalid => ProviderModelsControllerMessages.CheckModelIdentifierCapabilities,
             _ => ConfigurationMessages.Changed
         });
         if (form.ReturnToProfile && form.Id is not null)
@@ -127,8 +128,8 @@ public sealed class ProviderModelsController(ISender sender) : Controller
 
         TempData["ModelNotice"] = result switch
         {
-            ProviderModelSaveResult.Saved => "Model availability updated.",
-            ProviderModelSaveResult.Invalid => "The model identifier must match exactly.",
+            ProviderModelSaveResult.Saved => ProviderModelsControllerMessages.ModelAvailabilityUpdated,
+            ProviderModelSaveResult.Invalid => ProviderModelsControllerMessages.ModelIdentifierMustMatchExactly,
             _ => ConfigurationMessages.Changed
         };
         TempData["ModelNoticeError"] = result != ProviderModelSaveResult.Saved;
@@ -146,7 +147,7 @@ public sealed class ProviderModelsController(ISender sender) : Controller
         var result = await sender.Send(new DeleteProviderModelCommand(id, confirmationName), token);
         if (result == ProviderModelDeleteResult.Deleted)
         {
-            TempData["ModelNotice"] = "Model deleted.";
+            TempData["ModelNotice"] = ProviderModelsControllerMessages.ModelDeleted;
             TempData["ModelNoticeError"] = false;
             return RedirectToAction(nameof(Index));
         }
@@ -159,8 +160,8 @@ public sealed class ProviderModelsController(ISender sender) : Controller
         TempData["ModelNotice"] = result switch
         {
             ProviderModelDeleteResult.InUse =>
-                "Reassign agents before deleting this discipline.",
-            ProviderModelDeleteResult.ConfirmationMismatch => "The model identifier must match exactly.",
+                ProviderModelsControllerMessages.ReassignAgentsDeletingDiscipline,
+            ProviderModelDeleteResult.ConfirmationMismatch => ProviderModelsControllerMessages.ModelIdentifierMustMatchExactly,
             _ => ConfigurationMessages.Changed
         };
         TempData["ModelNoticeError"] = true;

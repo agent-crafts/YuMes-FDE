@@ -1,6 +1,7 @@
 using ModelContextProtocol.Client;
-using YuMes.Agentic.Mcp;
+using YuMes.Agentic.Consts;
 using YuMes.Agentic.Mcp.Authentication;
+using YuMes.Agentic.Mcp;
 
 namespace YuMes.Agentic.Mcp.Clients;
 
@@ -60,6 +61,6 @@ internal sealed class McpClientScope(
         _clients.Clear();
 
         if (disposalErrors.Count > 0)
-            throw new AggregateException("Failed to dispose MCP clients.", disposalErrors);
+            throw new AggregateException(McpClientScopeMessages.FailedDisposeMCPClients, disposalErrors);
     }
 }

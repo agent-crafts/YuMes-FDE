@@ -1,6 +1,8 @@
 using Microsoft.Extensions.AI;
 using OpenAI;
 
+using YuMes.Agentic.Consts;
+
 namespace YuMes.Agentic.Providers.OpenAI;
 
 /// <summary>Creates OpenAI chat clients backed by the Responses API.</summary>
@@ -12,7 +14,7 @@ internal sealed class OpenAIChatClientFactory(string? apiKey, string? defaultMod
 
         if (string.IsNullOrWhiteSpace(apiKey))
         {
-            throw new InvalidOperationException("OpenAI API key is not configured.");
+            throw new InvalidOperationException(OpenAIChatClientFactoryMessages.OpenAIAPIKeyNotConfigured);
         }
 
         var client = new OpenAIClient(apiKey);
@@ -31,12 +33,12 @@ internal sealed class OpenAIChatClientFactory(string? apiKey, string? defaultMod
 
         if (string.IsNullOrWhiteSpace(selectedModel))
         {
-            throw new InvalidOperationException("OpenAI model is not configured.");
+            throw new InvalidOperationException(OpenAIChatClientFactoryMessages.OpenAIModelNotConfigured);
         }
 
         if (selectedModel.Any(char.IsControl))
         {
-            throw new InvalidOperationException("OpenAI model identifier is invalid.");
+            throw new InvalidOperationException(OpenAIChatClientFactoryMessages.OpenAIModelIdentifierInvalid);
         }
 
         return selectedModel.Trim();

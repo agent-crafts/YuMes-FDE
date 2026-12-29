@@ -1,11 +1,11 @@
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using YuMes.Web.Consts;
 using YuMes.Application.Disciplines.Commands;
 using YuMes.Application.Disciplines.Queries;
 using YuMes.Domain.Repositories;
 using YuMes.Web.Authentication;
+using YuMes.Web.Consts;
 using YuMes.Web.ViewModels.Disciplines;
 
 namespace YuMes.Web.Controllers;
@@ -29,18 +29,18 @@ public sealed class DisciplinesController(ISender sender) : Controller
     public async Task<IActionResult> Create([FromForm] DisciplineForm form, CancellationToken token)
     {
         if (!ModelState.IsValid)
-            return Notice("Enter a valid discipline name and a description of at most 1000 characters.", true);
+            return Notice(DisciplinesControllerMessages.EnterValidDisciplineNameDescription, true);
 
         try
         {
             var result = await sender.Send(new CreateDisciplineCommand(form.Name, form.Description), token);
             return result == DisciplineSaveResult.Saved
-                ? Notice("Discipline created successfully.", false)
+                ? Notice(DisciplinesControllerMessages.DisciplineCreatedSuccessfully, false)
                 : Notice(DisciplineError(result), true);
         }
         catch (ArgumentException)
         {
-            return Notice("Invalid discipline name or description.", true);
+            return Notice(DisciplinesControllerMessages.InvalidDisciplineNameDescription, true);
         }
     }
 
@@ -54,13 +54,13 @@ public sealed class DisciplinesController(ISender sender) : Controller
             {
                 var result = await sender.Send(new UpdateDisciplineCommand(id, form.Name, form.Description), token);
                 if (result == DisciplineSaveResult.Saved)
-                    return Notice("Discipline updated successfully.", false, id);
+                    return Notice(DisciplinesControllerMessages.DisciplineUpdatedSuccessfully, false, id);
                 if (result == DisciplineSaveResult.NotFound) return NotFound();
                 ModelState.AddModelError(string.Empty, DisciplineError(result));
             }
             catch (ArgumentException)
             {
-                ModelState.AddModelError(string.Empty, "Invalid discipline name or description.");
+                ModelState.AddModelError(string.Empty, DisciplinesControllerMessages.InvalidDisciplineNameDescription);
             }
         }
 
@@ -77,7 +77,7 @@ public sealed class DisciplinesController(ISender sender) : Controller
         var result = await sender.Send(new DeleteDisciplineCommand(id, confirmationName), token);
         return result switch
         {
-            DisciplineSaveResult.Saved => Notice("Discipline deleted successfully.", false),
+            DisciplineSaveResult.Saved => Notice(DisciplinesControllerMessages.DisciplineDeletedSuccessfully, false),
             DisciplineSaveResult.NotFound => NotFound(),
             _ => Notice(DisciplineError(result), true, id)
         };
@@ -86,9 +86,9 @@ public sealed class DisciplinesController(ISender sender) : Controller
     private static string DisciplineError(DisciplineSaveResult result) => result switch
     {
         DisciplineSaveResult.ConfirmationMismatch => ControllerMessages.NameMustMatch,
-        DisciplineSaveResult.NotFound => "Discipline not found.",
-        DisciplineSaveResult.HasMembers => "Reassign active agents before deleting this discipline.",
-        _ => "The discipline changed. Reload and try again."
+        DisciplineSaveResult.NotFound => DisciplinesControllerMessages.DisciplineNotFound,
+        DisciplineSaveResult.HasMembers => DisciplinesControllerMessages.ReassignActiveAgentsDeletingDiscipline,
+        _ => DisciplinesControllerMessages.DisciplineChangedReloadTryAgain
     };
 
     private IActionResult Notice(string message, bool error, Guid? disciplineId = null)

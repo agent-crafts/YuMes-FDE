@@ -1,8 +1,8 @@
-using YuMes.Application.Consts;
-using YuMes.Application.McpServers.Helpers;
 using Mediator;
 using YuMes.Agentic.Mcp.Authentication;
 using YuMes.Agentic.Mcp;
+using YuMes.Application.Consts;
+using YuMes.Application.McpServers.Helpers;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Application.Tools.Mcp.Queries;
@@ -27,7 +27,7 @@ public sealed class DiscoverMcpToolsHandler(IMcpToolDiscovery discovery)
     {
         var (endpoint, authenticationType, bearerToken, expiresAtUtc) = query;
         if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri))
-            throw new ArgumentException("An absolute MCP endpoint is required.", nameof(query));
+            throw new ArgumentException(DiscoverMcpToolsQueryMessages.AbsoluteMCPEndpointRequired, nameof(query));
 
         if (authenticationType == McpAuthenticationType.None &&
             string.IsNullOrEmpty(bearerToken) &&
@@ -56,7 +56,7 @@ public sealed class DiscoverMcpToolsHandler(IMcpToolDiscovery discovery)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (connection != expected)
-                throw new UnauthorizedAccessException("Invalid registration connection.");
+                throw new UnauthorizedAccessException(DiscoverMcpToolsQueryMessages.InvalidRegistrationConnection);
             return Task.FromResult(credential);
         }
 

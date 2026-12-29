@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using YuMes.Domain.Entities;
-using YuMes.Domain.Repositories;
-using YuMes.Infrastructure.Persistence;
 using YuMes.Domain.Enums;
+using YuMes.Domain.Repositories;
+using YuMes.Infrastructure.Consts;
 using YuMes.Infrastructure.Persistence.Configurations;
+using YuMes.Infrastructure.Persistence;
 
 namespace YuMes.Infrastructure.Repositories;
 
@@ -29,7 +30,7 @@ internal sealed class ConversationRepository(YuMesDbContext context) : IConversa
         ArgumentOutOfRangeException.ThrowIfGreaterThan(take, MaxMessagePageSize);
         if (beforeSequence is < 1)
         {
-            throw new ArgumentOutOfRangeException(nameof(beforeSequence), "A cursor must be a positive sequence.");
+            throw new ArgumentOutOfRangeException(nameof(beforeSequence), ConversationRepositoryMessages.PositiveCursorRequired);
         }
 
         // The owner check is part of the same query, so another user's messages are never returned.
@@ -126,7 +127,7 @@ internal sealed class ConversationRepository(YuMesDbContext context) : IConversa
         // Fails before any mutation: the row lock and sequence allocation are only safe inside the unit of work.
         if (context.Database.CurrentTransaction is null)
         {
-            throw new InvalidOperationException("Appending a turn requires an active database transaction.");
+            throw new InvalidOperationException(ConversationRepositoryMessages.ActiveTransactionRequired);
         }
 
         var now = DateTimeOffset.UtcNow;

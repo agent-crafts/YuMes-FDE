@@ -1,3 +1,4 @@
+using YuMes.Domain.Consts;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Entities;
@@ -39,7 +40,7 @@ public sealed class ProviderModel : Base
         if (identifier.Any(char.IsControl) ||
             string.Equals(identifier, AgentVersion.UnconfiguredModel, StringComparison.OrdinalIgnoreCase))
         {
-            throw new ArgumentException("Enter a valid model identifier.", nameof(modelId));
+            throw new ArgumentException(ProviderModelMessages.EnterValidModelIdentifier, nameof(modelId));
         }
 
         var settings = ValidateSettings(displayName, efforts, temperatureSupport);
@@ -108,7 +109,7 @@ public sealed class ProviderModel : Base
     {
         if (!IsActive)
         {
-            throw new InvalidOperationException("An inactive model cannot be updated.");
+            throw new InvalidOperationException(ProviderModelMessages.InactiveModelUpdated);
         }
     }
 
@@ -118,14 +119,14 @@ public sealed class ProviderModel : Base
     {
         if (!Enum.IsDefined(temperatureSupport) || efforts.Any(effort => !Enum.IsDefined(effort)))
         {
-            throw new ArgumentException("Invalid model capabilities.");
+            throw new ArgumentException(ProviderModelMessages.InvalidModelCapabilities);
         }
 
         var mask = efforts.Aggregate(0, (current, effort) => current | (1 << (int)effort));
         if (temperatureSupport == ModelTemperatureSupport.WhenReasoningNone &&
             (mask & (1 << (int)ModelReasoningEffort.None)) == 0)
         {
-            throw new ArgumentException("Temperature requires the None reasoning effort to be supported.");
+            throw new ArgumentException(ProviderModelMessages.TemperatureRequiresNoneReasoningEffort);
         }
 
         return (Agent.ValidateText(displayName, NameLimit, nameof(displayName)), mask);

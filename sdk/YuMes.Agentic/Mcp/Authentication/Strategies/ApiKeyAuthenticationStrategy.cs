@@ -1,3 +1,4 @@
+using YuMes.Agentic.Consts;
 using YuMes.Agentic.Mcp.Authentication;
 
 namespace YuMes.Agentic.Mcp.Authentication.Strategies;
@@ -13,7 +14,7 @@ internal sealed class ApiKeyAuthenticationStrategy : IMcpAuthenticationStrategy
             !IsValidCredential(apiKey) ||
             request.Headers.Contains(apiKey.HeaderName))
         {
-            throw new UnauthorizedAccessException("MCP API key credential is unavailable or invalid.");
+            throw new UnauthorizedAccessException(ApiKeyAuthenticationStrategyMessages.MCPAPIKeyCredentialUnavailable);
         }
 
         request.Headers.Add(apiKey.HeaderName, apiKey.Key);

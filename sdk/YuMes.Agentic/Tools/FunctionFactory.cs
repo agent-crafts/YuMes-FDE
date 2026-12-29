@@ -1,5 +1,7 @@
 using Microsoft.Extensions.AI;
 
+using YuMes.Agentic.Consts;
+
 namespace YuMes.Agentic.Tools;
 
 /// <summary>Creates callable AI functions from application function definitions.</summary>
@@ -11,7 +13,7 @@ internal sealed class FunctionFactory : IToolFactory
     {
         var function = (FunctionDefinition)definition;
         if (!names.Add(function.Name))
-            throw new ArgumentException("Duplicate tool name.", "definitions");
+            throw new ArgumentException(FunctionFactoryMessages.DuplicateToolName, "definitions");
 
         Validate(function);
     }

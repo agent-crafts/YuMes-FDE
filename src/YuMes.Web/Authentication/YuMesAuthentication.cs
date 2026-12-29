@@ -1,11 +1,12 @@
 using System.Security.Claims;
 using System.Text.Json;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Authentication;
 using YuMes.Application.Users.Commands;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
+using YuMes.Web.Consts;
 
 namespace YuMes.Web.Authentication;
 
@@ -57,7 +58,7 @@ public static class YuMesAuthentication
                     var subject = ticket.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
                     var email = ticket.Principal?.FindFirstValue(ClaimTypes.Email);
                     if (!verified || flag.ValueKind != JsonValueKind.True || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(email))
-                        throw new AuthenticationFailureException("Missing verified Google identity.");
+                        throw new AuthenticationFailureException(YuMesAuthenticationMessages.MissingVerifiedGoogleIdentity);
                     var handler = ticket.HttpContext.RequestServices.GetRequiredService<ResolveGoogleUserHandler>();
                     string? pictureUrl = null;
                     if (json.TryGetProperty("picture", out var picture) && picture.ValueKind == JsonValueKind.String &&
@@ -67,7 +68,7 @@ public static class YuMesAuthentication
                         pictureUrl = uri.AbsoluteUri;
                     var result = await handler.HandleAsync(new(subject, email, ticket.Principal?.FindFirstValue(ClaimTypes.Name), pictureUrl), ticket.HttpContext.RequestAborted);
                     if (result is not ResolveGoogleUserResult.Resolved user)
-                        throw new AuthenticationFailureException("Account unavailable.");
+                        throw new AuthenticationFailureException(YuMesAuthenticationMessages.AccountUnavailable);
                     var identity = new ClaimsIdentity(new[] {
                         new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
                         new Claim(ClaimTypes.Name, user.DisplayName), new Claim(ClaimTypes.Role, user.Role.ToString())

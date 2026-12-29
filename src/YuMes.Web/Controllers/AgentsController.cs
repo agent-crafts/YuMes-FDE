@@ -1,26 +1,26 @@
-using YuMes.Web.Consts;
-using YuMes.Application.ProviderModels.Queries;
-using YuMes.Application.ProjectAgents.Queries;
-using YuMes.Application.ProjectAgents.Commands;
 using Mediator;
-using YuMes.Application.Disciplines.Queries;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using YuMes.Application.Agents.Enums;
-using YuMes.Agentic.Core;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc;
+using YuMes.Agentic.Core;
 using YuMes.Application.Agents.Commands;
+using YuMes.Application.Agents.Enums;
+using YuMes.Application.Agents.Queries;
 using YuMes.Application.Conversations.Commands;
 using YuMes.Application.Conversations.Enums;
 using YuMes.Application.Conversations.Queries;
-using YuMes.Application.Tools.Commands;
-using YuMes.Application.Agents.Queries;
+using YuMes.Application.Disciplines.Queries;
 using YuMes.Application.ProjectAgentTools.Commands;
+using YuMes.Application.ProjectAgents.Commands;
+using YuMes.Application.ProjectAgents.Queries;
 using YuMes.Application.Projects.Queries;
+using YuMes.Application.ProviderModels.Queries;
+using YuMes.Application.Tools.Commands;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
 using YuMes.Web.Authentication;
+using YuMes.Web.Consts;
 using YuMes.Web.Playground;
 
 namespace YuMes.Web.Controllers;
@@ -132,9 +132,9 @@ public sealed class AgentsController(
         TempData["AgentNoticeError"] = result != ToolManagementResult.Saved;
         TempData["AgentNotice"] = result switch
         {
-            ToolManagementResult.Saved => operation == ToolManagementAction.Enable ? "Tool enabled for this agent in the selected project." : "Tool disabled for this agent in the selected project.",
+            ToolManagementResult.Saved => operation == ToolManagementAction.Enable ? AgentControllerMessages.ToolEnabledAgentSelectedProject : AgentControllerMessages.ToolDisabledAgentSelectedProject,
             ToolManagementResult.ConfirmationMismatch => ControllerMessages.ToolNameMustMatch,
-            _ => "Tool availability could not be updated. Check the integration and retry."
+            _ => AgentControllerMessages.ToolAvailabilityCouldNotUpdated
         };
         return RedirectToAction(nameof(ProjectProfile), new { id, projectId, tab = "tools" });
     }
@@ -163,8 +163,8 @@ public sealed class AgentsController(
         TempData["AgentNoticeError"] = result != SetToolPermissionsResult.Saved;
         TempData["AgentNotice"] = result switch
         {
-            SetToolPermissionsResult.Saved => "Tool assignments saved.",
-            SetToolPermissionsResult.Invalid => "Select valid registered tools.",
+            SetToolPermissionsResult.Saved => AgentControllerMessages.ToolAssignmentsSaved,
+            SetToolPermissionsResult.Invalid => AgentControllerMessages.SelectValidRegisteredTools,
             _ => AgentControllerMessages.AssignmentsChanged
         };
         return RedirectToAction(nameof(Profile), new { id, tab = "tools" });
@@ -198,7 +198,7 @@ public sealed class AgentsController(
         TempData["AgentNoticeError"] = result != SetToolPermissionsResult.Saved;
         TempData["AgentNotice"] = result switch
         {
-            SetToolPermissionsResult.Saved => "Tool assignment removed.",
+            SetToolPermissionsResult.Saved => AgentControllerMessages.ToolAssignmentRemoved,
             SetToolPermissionsResult.Invalid => ControllerMessages.ToolNameMustMatch,
             _ => AgentControllerMessages.AssignmentsChanged
         };
@@ -256,16 +256,16 @@ public sealed class AgentsController(
                     activeVersionId = result.ActiveVersionId
                 }),
                 PlaygroundResultStatus.NotFound => NotFound(new { error = ControllerMessages.AgentNotFound }),
-                PlaygroundResultStatus.Unavailable => Conflict(new { error = "This version is unavailable or lacks a configured model." }),
-                PlaygroundResultStatus.VersionChanged => Conflict(new { error = "The version changed. Start a new chat." }),
-                _ => BadRequest(new { error = "Invalid prompt or conversation history." })
+                PlaygroundResultStatus.Unavailable => Conflict(new { error = AgentControllerMessages.VersionUnavailableLacksConfiguredModel }),
+                PlaygroundResultStatus.VersionChanged => Conflict(new { error = AgentControllerMessages.VersionChangedStartNewChat }),
+                _ => BadRequest(new { error = AgentControllerMessages.InvalidPromptConversationHistory })
             };
         }
         catch (Exception exception) when (!token.IsCancellationRequested &&
             ((exception is OperationCanceledException && timeout.IsCancellationRequested) ||
              (exception is TimeoutException && exception.Data["YuMes.ExecutionDeadlineExceeded"] is true)))
         {
-            return StatusCode(504, new { error = "Execution timed out." });
+            return StatusCode(504, new { error = AgentControllerMessages.ExecutionTimedOut });
         }
         catch (Exception exception) when (!token.IsCancellationRequested)
         {
@@ -352,18 +352,18 @@ public sealed class AgentsController(
                     activeVersionId = result.ActiveVersionId
                 }),
                 PlaygroundResultStatus.NotFound => NotFound(new { error = ControllerMessages.AgentNotFound }),
-                PlaygroundResultStatus.Unavailable => Conflict(new { error = "The agent must be enabled in the selected project and have a configured active version or selected draft." }),
-                PlaygroundResultStatus.VersionChanged => Conflict(new { error = "The selected version changed. Start a new chat." }),
-                PlaygroundResultStatus.ProjectChanged => Conflict(new { error = "The selected project changed. Reopen Playground and start a new chat." }),
-                PlaygroundResultStatus.DraftRequired => BadRequest(new { error = "Published agents run through saved conversations. Reopen Playground." }),
-                _ => BadRequest(new { error = "Invalid prompt or conversation history. Start a new chat if the history limit was reached." })
+                PlaygroundResultStatus.Unavailable => Conflict(new { error = AgentControllerMessages.AgentMustEnabledSelectedProject }),
+                PlaygroundResultStatus.VersionChanged => Conflict(new { error = AgentControllerMessages.SelectedVersionChangedStartNew }),
+                PlaygroundResultStatus.ProjectChanged => Conflict(new { error = AgentControllerMessages.SelectedProjectChangedReopenPlayground }),
+                PlaygroundResultStatus.DraftRequired => BadRequest(new { error = AgentControllerMessages.PublishedAgentsRunThroughSaved }),
+                _ => BadRequest(new { error = AgentControllerMessages.InvalidPromptConversationHistoryStart })
             };
         }
         catch (Exception exception) when (!token.IsCancellationRequested &&
             ((exception is OperationCanceledException && timeout.IsCancellationRequested) ||
              (exception is TimeoutException && exception.Data["YuMes.ExecutionDeadlineExceeded"] is true)))
         {
-            return StatusCode(504, new { error = "Execution timed out." });
+            return StatusCode(504, new { error = AgentControllerMessages.ExecutionTimedOut });
         }
         catch (Exception exception) when (!token.IsCancellationRequested)
         {
@@ -390,7 +390,7 @@ public sealed class AgentsController(
                 createdAtUtc = item.CreatedAtUtc,
                 firstMessagePreview = item.FirstMessagePreview
             }))
-            : NotFound(new { error = "Conversations are not available." });
+            : NotFound(new { error = AgentControllerMessages.ConversationsNotAvailable });
     }
 
     [HttpPost("/projects/{routeProjectId:guid}/agents/{id:guid}/playground/conversations")]
@@ -411,7 +411,7 @@ public sealed class AgentsController(
             }),
             ConversationStatus.ProjectChanged => Conflict(new { error = ProjectChangedMessage }),
             ConversationStatus.NotFound => NotFound(new { error = ControllerMessages.AgentNotFound }),
-            _ => Conflict(new { error = "The agent must be enabled in the selected project and have a configured active version." })
+            _ => Conflict(new { error = AgentControllerMessages.AgentMustEnabledSelectedProject2 })
         };
     }
 
@@ -437,8 +437,8 @@ public sealed class AgentsController(
             }),
             ConversationStatus.ProjectChanged => Conflict(new { error = ProjectChangedMessage }),
             ConversationStatus.NotFound => NotFound(new { error = ControllerMessages.ConversationNotFound }),
-            ConversationStatus.UpToDate => Conflict(new { error = "This conversation already uses the latest version." }),
-            _ => Conflict(new { error = "The conversation could not be upgraded. Reopen Playground and try again." })
+            ConversationStatus.UpToDate => Conflict(new { error = AgentControllerMessages.ConversationAlreadyUsesLatestVersion }),
+            _ => Conflict(new { error = AgentControllerMessages.ConversationCouldNotUpgradedReopen })
         };
     }
 
@@ -453,7 +453,7 @@ public sealed class AgentsController(
 
         if (before is < 1)
         {
-            return BadRequest(new { error = "The 'before' cursor must be a positive message sequence." });
+            return BadRequest(new { error = AgentControllerMessages.CursorMustPositiveMessageSequence });
         }
 
         var result = await sender.Send(new GetConversationQuery(id, conversationId, before, routeProjectId), token);
@@ -521,18 +521,18 @@ public sealed class AgentsController(
                 }),
                 ConversationStatus.ProjectChanged => Conflict(new { error = ProjectChangedMessage }),
                 ConversationStatus.NotFound => NotFound(new { error = ControllerMessages.ConversationNotFound }),
-                ConversationStatus.Busy => Conflict(new { error = "A response is still being generated for this conversation. Wait for it to finish." }),
-                ConversationStatus.Conflict => Conflict(new { error = "The conversation changed while the response was generated. Nothing was saved. Reload it and try again." }),
-                ConversationStatus.Unavailable => Conflict(new { error = "The agent version for this conversation is not available." }),
-                ConversationStatus.InvalidResponse => StatusCode(502, new { error = "The agent returned no usable response. Nothing was saved." }),
-                _ => BadRequest(new { error = "Invalid prompt." })
+                ConversationStatus.Busy => Conflict(new { error = AgentControllerMessages.ResponseStillBeingGeneratedConversation }),
+                ConversationStatus.Conflict => Conflict(new { error = AgentControllerMessages.ConversationChangedWhileResponseWas }),
+                ConversationStatus.Unavailable => Conflict(new { error = AgentControllerMessages.AgentVersionConversationNotAvailable }),
+                ConversationStatus.InvalidResponse => StatusCode(502, new { error = AgentControllerMessages.AgentReturnedNoUsableResponse }),
+                _ => BadRequest(new { error = AgentControllerMessages.InvalidPrompt })
             };
         }
         catch (Exception exception) when (!token.IsCancellationRequested &&
             ((exception is OperationCanceledException && timeout.IsCancellationRequested) ||
              (exception is TimeoutException && exception.Data["YuMes.ExecutionDeadlineExceeded"] is true)))
         {
-            return StatusCode(504, new { error = "Execution timed out. Nothing was saved." });
+            return StatusCode(504, new { error = AgentControllerMessages.ExecutionTimedOutNothingWas });
         }
         catch (Exception exception) when (!token.IsCancellationRequested)
         {
@@ -542,7 +542,7 @@ public sealed class AgentsController(
         }
     }
 
-    private const string ProjectChangedMessage = "The selected project changed. Reopen Playground and start a new chat.";
+    private const string ProjectChangedMessage = AgentControllerMessages.SelectedProjectChangedReopenPlayground;
 
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
     [HttpGet("new")]
@@ -558,7 +558,7 @@ public sealed class AgentsController(
         }
 
         var result = await sender.Send(new CreateAgentCommand(form.Name, form.Description, form.DisciplineId!.Value), token);
-        return await ProfileResultAsync(result, form, "Agent added.", token);
+        return await ProfileResultAsync(result, form, AgentControllerMessages.AgentAdded, token);
     }
 
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
@@ -591,7 +591,7 @@ public sealed class AgentsController(
         }
 
         var result = await sender.Send(new UpdateAgentCommand(id, form.Name, form.Description, form.DisciplineId!.Value), token);
-        return await ProfileResultAsync(result, form, "Agent updated.", token, id);
+        return await ProfileResultAsync(result, form, AgentControllerMessages.AgentUpdated, token, id);
     }
 
     [HttpGet("/projects/{projectId:guid}/agents/{id:guid}/disable")]
@@ -631,7 +631,7 @@ public sealed class AgentsController(
             return Failure(result);
         }
 
-        TempData["AgentNotice"] = "Agent availability updated for this project.";
+        TempData["AgentNotice"] = AgentControllerMessages.AgentAvailabilityUpdatedProject;
         return RedirectToAction(nameof(ProjectProfile), new { id, projectId });
     }
 
@@ -730,10 +730,10 @@ public sealed class AgentsController(
                 id, versionId, form.Instructions, form.Model, form.Temperature, routeProjectId, form.ReasoningEffort), token);
             if (!result.InvalidModelSettings)
             {
-                return VersionResult(result.Status, id, "Draft saved.", routeProjectId);
+                return VersionResult(result.Status, id, AgentControllerMessages.DraftSaved, routeProjectId);
             }
 
-            ModelState.AddModelError(nameof(form.Model), "Select an enabled model and supported settings.");
+            ModelState.AddModelError(nameof(form.Model), AgentControllerMessages.SelectEnabledModelSupportedSettings);
         }
 
         var draft = await sender.Send(new GetAgentDraftQuery(id, versionId,
@@ -804,7 +804,7 @@ public sealed class AgentsController(
         return result.Status == AgentSaveResult.ConfirmationMismatch
             ? await ShowConfirmationAsync(id, AgentConfirmationAction.Activate, token,
                 mismatch: true, versionId: versionId, explicitProjectId: routeProjectId)
-            : VersionResult(result.Status, id, "Version activated.", routeProjectId);
+            : VersionResult(result.Status, id, AgentControllerMessages.VersionActivated, routeProjectId);
     }
 
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
@@ -822,7 +822,7 @@ public sealed class AgentsController(
     {
         var result = await sender.Send(new DeleteAgentCommand(id, confirmationName), token);
         return result == AgentSaveResult.ConfirmationMismatch ? await ShowConfirmationAsync(id, AgentConfirmationAction.Delete, token, true)
-            : await ProfileResultAsync(result, null, "Agent deleted.", token);
+            : await ProfileResultAsync(result, null, AgentControllerMessages.AgentDeleted, token);
     }
 
     private async Task<IActionResult> ShowConfirmationAsync(
@@ -931,7 +931,7 @@ public sealed class AgentsController(
             }
             else
             {
-                ModelState.AddModelError(nameof(form.Name), "An agent with this name already exists.");
+                ModelState.AddModelError(nameof(form.Name), AgentControllerMessages.AgentNameAlreadyExists);
             }
 
             if (id is Guid agentId)
@@ -968,7 +968,7 @@ public sealed class AgentsController(
     private IActionResult Failure(AgentSaveResult result) => result switch
     {
         AgentSaveResult.NotFound => NotFound(),
-        AgentSaveResult.InvalidTransition => Conflict("Only configured drafts and archived versions can be activated on a live catalog agent. Published versions cannot be edited."),
-        _ => Conflict("This agent changed since it was loaded. Reload and try again.")
+        AgentSaveResult.InvalidTransition => Conflict(AgentControllerMessages.ConfiguredDraftsArchivedVersionsActivated),
+        _ => Conflict(AgentControllerMessages.AgentChangedSinceItWas)
     };
 }

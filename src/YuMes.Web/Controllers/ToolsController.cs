@@ -1,13 +1,13 @@
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using YuMes.Web.Consts;
-using YuMes.Application.Tools.Queries;
 using YuMes.Application.Tools.Commands;
 using YuMes.Application.Tools.Native.Commands;
 using YuMes.Application.Tools.Native.Queries;
+using YuMes.Application.Tools.Queries;
 using YuMes.Domain.Enums;
 using YuMes.Web.Authentication;
+using YuMes.Web.Consts;
 
 namespace YuMes.Web.Controllers;
 
@@ -39,8 +39,8 @@ public sealed class ToolsController(ISender sender) : Controller
     {
         if (!ModelState.IsValid) return BadRequest();
         if (!await sender.Send(new RegisterNativeToolsCommand(selected ?? []), token))
-            return Conflict("Tools are unavailable or already registered.");
-        TempData["ToolNotice"] = "Native tools registered.";
+            return Conflict(ToolControllerMessages.ToolsUnavailableAlreadyRegistered);
+        TempData["ToolNotice"] = ToolControllerMessages.NativeToolsRegistered;
         return Ok(new { redirect = Url.Action(nameof(Index), new { type = "Native" }) });
     }
 
@@ -61,8 +61,8 @@ public sealed class ToolsController(ISender sender) : Controller
         var result = await sender.Send(new SetToolUserPermissionsCommand(id, roles ?? []), token);
         if (result == SetToolPermissionsResult.NotFound) return NotFound();
         if (result == SetToolPermissionsResult.Invalid) return BadRequest();
-        if (result == SetToolPermissionsResult.Conflict) return Conflict("Permissions changed concurrently. Reload and retry.");
-        TempData["ToolNotice"] = "User permissions saved.";
+        if (result == SetToolPermissionsResult.Conflict) return Conflict(ToolControllerMessages.PermissionsChangedConcurrentlyReloadRetry);
+        TempData["ToolNotice"] = ToolControllerMessages.UserPermissionsSaved;
         return RedirectToAction(nameof(Profile), new { id, projectId, tab });
     }
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
@@ -76,8 +76,8 @@ public sealed class ToolsController(ISender sender) : Controller
         TempData["ToolNoticeError"] = result != ToolManagementResult.Saved;
         TempData["ToolNotice"] = result switch
         {
-            ToolManagementResult.Saved => "Tool display name saved.",
-            ToolManagementResult.Invalid => "Enter a valid display name.",
+            ToolManagementResult.Saved => ToolControllerMessages.ToolDisplayNameSaved,
+            ToolManagementResult.Invalid => ToolControllerMessages.EnterValidDisplayName,
             _ => ToolControllerMessages.Changed
         };
         return RedirectToAction(nameof(Profile), new { id, projectId });

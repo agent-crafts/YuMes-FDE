@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.DataProtection;
-using YuMes.Domain.Services;
-using YuMes.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using YuMes.Domain.Repositories;
+using YuMes.Domain.Services;
+using YuMes.Infrastructure.Consts;
 using YuMes.Infrastructure.Persistence;
 using YuMes.Infrastructure.Repositories;
+using YuMes.Infrastructure.Security;
 
 namespace YuMes.Infrastructure;
 
@@ -33,6 +34,6 @@ public static class DependencyInjection
         services.AddScoped<ITeamDirectoryRepository, TeamDirectoryRepository>();
         return services.AddDbContextFactory<YuMesDbContext>(options => options.UseNpgsql(
             configuration.GetConnectionString("YuMes") ?? throw new InvalidOperationException(
-                "Set ConnectionStrings__YuMes before using the PostgreSQL database.")), ServiceLifetime.Scoped);
+                DatabaseConfigurationMessages.ConnectionStringRequired)), ServiceLifetime.Scoped);
     }
 }

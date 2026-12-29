@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using YuMes.Agentic.Mcp.Authentication;
 using YuMes.Agentic.Mcp;
+using YuMes.Application.Consts;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
 using YuMes.Domain.Services;
@@ -15,8 +16,6 @@ internal sealed class StoredMcpCredentialProvider(
     IUserRepository users,
     IProjectRepository projects) : IMcpCredentialProvider
 {
-    private const string UnavailableCredential = "MCP credential is unavailable or unauthorized.";
-
     public async Task<McpCredential> GetCredentialAsync(
         McpConnectionOptions connection,
         CancellationToken cancellationToken = default)
@@ -26,19 +25,19 @@ internal sealed class StoredMcpCredentialProvider(
             !Guid.TryParse(parts[0], out var projectId) || projectId == Guid.Empty ||
             !Guid.TryParse(parts[1], out var serverId) || serverId == Guid.Empty)
         {
-            throw new UnauthorizedAccessException("Invalid MCP credential reference.");
+            throw new UnauthorizedAccessException(StoredMcpCredentialProviderMessages.InvalidMCPCredentialReference);
         }
 
         if (application.UserId is not Guid userId)
         {
-            throw new UnauthorizedAccessException(UnavailableCredential);
+            throw new UnauthorizedAccessException(StoredMcpCredentialProviderMessages.UnavailableCredential);
         }
 
         var user = await users.GetByIdAsync(userId, cancellationToken);
         if (user is null || !user.IsActive ||
             (user.Role != UserRole.Owner && !await projects.IsAssignedAsync(projectId, userId, cancellationToken)))
         {
-            throw new UnauthorizedAccessException(UnavailableCredential);
+            throw new UnauthorizedAccessException(StoredMcpCredentialProviderMessages.UnavailableCredential);
         }
 
         return await ReadAsync(servers, protector, projectId, serverId, connection.Endpoint, cancellationToken);
@@ -57,7 +56,7 @@ internal sealed class StoredMcpCredentialProvider(
             server.ExpiresAtUtc <= DateTimeOffset.UtcNow ||
             !Uri.TryCreate(server.Endpoint, UriKind.Absolute, out var storedEndpoint) ||
             !string.Equals(storedEndpoint.AbsoluteUri, endpoint, StringComparison.Ordinal))
-            throw new UnauthorizedAccessException(UnavailableCredential);
+            throw new UnauthorizedAccessException(StoredMcpCredentialProviderMessages.UnavailableCredential);
 
         try
         {
@@ -69,15 +68,15 @@ internal sealed class StoredMcpCredentialProvider(
             return server.AuthenticationType switch
             {
                 McpAuthenticationType.Basic => JsonSerializer.Deserialize<BasicCredential>(payload)
-                    ?? throw new UnauthorizedAccessException(UnavailableCredential),
+                    ?? throw new UnauthorizedAccessException(StoredMcpCredentialProviderMessages.UnavailableCredential),
                 McpAuthenticationType.ApiKey => JsonSerializer.Deserialize<ApiKeyCredential>(payload)
-                    ?? throw new UnauthorizedAccessException(UnavailableCredential),
-                _ => throw new UnauthorizedAccessException(UnavailableCredential)
+                    ?? throw new UnauthorizedAccessException(StoredMcpCredentialProviderMessages.UnavailableCredential),
+                _ => throw new UnauthorizedAccessException(StoredMcpCredentialProviderMessages.UnavailableCredential)
             };
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException)
         {
-            throw new UnauthorizedAccessException(UnavailableCredential);
+            throw new UnauthorizedAccessException(StoredMcpCredentialProviderMessages.UnavailableCredential);
         }
     }
 }

@@ -1,4 +1,5 @@
 using System.Net.Mail;
+using YuMes.Domain.Consts;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Entities;
@@ -9,7 +10,7 @@ public sealed class User : Base
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(googleSubject);
         if (googleSubject.Any(char.IsWhiteSpace))
-            throw new ArgumentException("A Google subject cannot contain whitespace.", nameof(googleSubject));
+            throw new ArgumentException(UserMessages.GoogleSubjectContainWhitespace, nameof(googleSubject));
 
         GoogleSubject = googleSubject;
         Email = ValidateEmail(email);
@@ -35,7 +36,7 @@ public sealed class User : Base
     public void SyncGoogleProfile(string googleSubject, string email, string? displayName, string? pictureUrl = null)
     {
         if (!IsActive || !string.Equals(GoogleSubject, googleSubject, StringComparison.Ordinal))
-            throw new InvalidOperationException("Cannot update this user from the supplied Google identity.");
+            throw new InvalidOperationException(UserMessages.UpdateUserFromSuppliedGoogle);
 
         var address = ValidateEmail(email);
         var name = string.IsNullOrWhiteSpace(displayName) ? address : displayName.Trim();
@@ -49,7 +50,7 @@ public sealed class User : Base
 
     public void Deactivate()
     {
-        if (Role == UserRole.Owner) throw new InvalidOperationException("The workspace owner cannot be deactivated.");
+        if (Role == UserRole.Owner) throw new InvalidOperationException(UserMessages.WorkspaceOwnerDeactivated);
         if (!IsActive) return;
         IsActive = false;
         MarkUpdated();
@@ -60,7 +61,7 @@ public sealed class User : Base
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
         var address = email.Trim();
         if (!MailAddress.TryCreate(address, out var parsed) || parsed.Address != address || address.Any(char.IsControl))
-            throw new ArgumentException("Expected an email address, not a display name or address list.", nameof(email));
+            throw new ArgumentException(UserMessages.ExpectedEmailAddressNotDisplay, nameof(email));
         return address;
     }
 }

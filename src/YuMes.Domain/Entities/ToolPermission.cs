@@ -1,10 +1,11 @@
+using YuMes.Domain.Consts;
 using YuMes.Domain.Enums;
 namespace YuMes.Domain.Entities;
 public sealed class ToolPermission : Base
 {
     private ToolPermission(Guid toolId, UserRole role)
     {
-        if (toolId == Guid.Empty || !Enum.IsDefined(role)) throw new ArgumentException("Invalid permission.");
+        if (toolId == Guid.Empty || !Enum.IsDefined(role)) throw new ArgumentException(ToolPermissionMessages.InvalidPermission);
         ToolId = toolId;
         Role = role;
     }

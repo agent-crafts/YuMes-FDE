@@ -1,11 +1,12 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using YuMes.Application.Users.Queries;
 using YuMes.Application.Users.Commands;
+using YuMes.Application.Users.Queries;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
 using YuMes.Web.Authentication;
+using YuMes.Web.Consts;
 
 namespace YuMes.Web.Controllers;
 
@@ -22,8 +23,8 @@ public sealed class UsersController(ListUsersHandler users) : Controller
         if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var owner) || owner == id) return Forbid();
         var invalidOwner = role == UserRole.Owner && !active.Value;
         var saved = !invalidOwner && await handler.HandleAsync(new(owner, id, role.Value, active.Value), token);
-        TempData["AccessNotice"] = saved ? "Account access saved." : invalidOwner
-            ? "Owners must be active. Select User or Project Manager to deactivate this account." : "The account could not be updated.";
+        TempData["AccessNotice"] = saved ? UsersControllerMessages.AccountAccessSaved : invalidOwner
+            ? UsersControllerMessages.OwnersMustActiveSelectUser : UsersControllerMessages.AccountCouldNotUpdated;
         TempData["AccessNoticeError"] = !saved;
         return RedirectToAction(nameof(Index));
     }

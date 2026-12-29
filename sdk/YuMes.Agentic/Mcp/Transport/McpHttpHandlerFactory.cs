@@ -1,5 +1,7 @@
-using System.Net;
 using System.Net.Sockets;
+using System.Net;
+
+using YuMes.Agentic.Consts;
 
 namespace YuMes.Agentic.Mcp.Transport;
 
@@ -22,7 +24,7 @@ internal static class McpHttpHandlerFactory
     internal static void ValidatePublicAddress(Uri endpoint)
     {
         if (IPAddress.TryParse(endpoint.IdnHost.Trim('[', ']'), out var address) && !IsPublicAddress(address))
-            throw new UnauthorizedAccessException("Non-public MCP addresses are prohibited.");
+            throw new UnauthorizedAccessException(McpHttpHandlerFactoryMessages.NonPublicMCPAddressesProhibited);
     }
 
     // Resolve and connect to vetted IPs directly to prevent DNS rebinding.
@@ -30,11 +32,11 @@ internal static class McpHttpHandlerFactory
         CancellationToken cancellationToken)
     {
         if (context.DnsEndPoint.Port != 443 || context.InitialRequestMessage.RequestUri?.Scheme != Uri.UriSchemeHttps)
-            throw new UnauthorizedAccessException("Only HTTPS outbound connections on port 443 are permitted.");
+            throw new UnauthorizedAccessException(McpHttpHandlerFactoryMessages.HTTPSOutboundConnectionsOnPort);
 
         var resolvedAddresses = await Dns.GetHostAddressesAsync(context.DnsEndPoint.Host, cancellationToken);
         if (resolvedAddresses.Length == 0 || resolvedAddresses.Any(address => !IsPublicAddress(address)))
-            throw new UnauthorizedAccessException("MCP host must resolve exclusively to public addresses.");
+            throw new UnauthorizedAccessException(McpHttpHandlerFactoryMessages.MCPHostMustResolveExclusively);
 
         SocketException? lastConnectionError = null;
         foreach (var address in resolvedAddresses)
@@ -56,7 +58,7 @@ internal static class McpHttpHandlerFactory
                 throw;
             }
         }
-        throw new HttpRequestException("Could not connect to MCP host.", lastConnectionError);
+        throw new HttpRequestException(McpHttpHandlerFactoryMessages.CouldNotConnectMCPHost, lastConnectionError);
     }
 
     private static bool IsPublicAddress(IPAddress address)

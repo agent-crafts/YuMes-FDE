@@ -1,3 +1,4 @@
+using YuMes.Agentic.Consts;
 using YuMes.Agentic.Mcp;
 
 namespace YuMes.Agentic.Mcp.Authentication;
@@ -41,6 +42,6 @@ internal sealed class McpAuthenticationHandler(
             request.RequestUri is not { IsAbsoluteUri: true } target ||
             !string.Equals(target.AbsoluteUri, connection.Endpoint.AbsoluteUri, StringComparison.Ordinal) ||
             request.Headers.Authorization is not null)
-            throw new UnauthorizedAccessException("MCP credential destination is not authorized.");
+            throw new UnauthorizedAccessException(McpAuthenticationHandlerMessages.MCPCredentialDestinationNotAuthorized);
     }
 }

@@ -1,7 +1,8 @@
-using YuMes.Agentic.Mcp.Authentication;
 using ModelContextProtocol.Client;
-using YuMes.Agentic.Mcp;
+using YuMes.Agentic.Consts;
+using YuMes.Agentic.Mcp.Authentication;
 using YuMes.Agentic.Mcp.Transport;
+using YuMes.Agentic.Mcp;
 
 namespace YuMes.Agentic.Mcp.Clients;
 
@@ -44,7 +45,7 @@ internal sealed class McpClientFactory(McpAuthenticationStrategyFactory strategy
             return _anonymousHttpClient;
 
         var provider = credentialProvider
-            ?? throw new UnauthorizedAccessException("MCP credential provider is required.");
+            ?? throw new UnauthorizedAccessException(McpClientFactoryMessages.MCPCredentialProviderRequired);
 
         return new HttpClient(new McpAuthenticationHandler(
             connection, provider, strategyFactory, McpHttpHandlerFactory.Create()));

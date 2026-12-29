@@ -1,11 +1,12 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.DependencyInjection;
+using YuMes.Agentic.Consts;
 using YuMes.Agentic.Core;
-using YuMes.Agentic.Tools;
-using YuMes.Agentic.Middleware;
-using YuMes.Agentic.Middleware.ToolInvocationBudget;
-using YuMes.Agentic.Providers;
 using YuMes.Agentic.Mcp;
+using YuMes.Agentic.Middleware.ToolInvocationBudget;
+using YuMes.Agentic.Middleware;
+using YuMes.Agentic.Providers;
+using YuMes.Agentic.Tools;
 
 namespace YuMes.Agentic;
 
@@ -38,7 +39,7 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(configure);
         configure(services.AddAgenticAI());
         if (!services.Any(s => s.ServiceType == typeof(IChatClientFactory)))
-            throw new InvalidOperationException("Configure an AI provider using UseOpenAI.");
+            throw new InvalidOperationException(DependencyInjectionMessages.ConfigureAIProviderUsingUseOpenAI);
         return services;
     }
 }

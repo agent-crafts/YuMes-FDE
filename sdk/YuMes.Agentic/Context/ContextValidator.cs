@@ -1,3 +1,5 @@
+using YuMes.Agentic.Consts;
+
 namespace YuMes.Agentic.Context;
 
 /// <summary>Validates the shape and size of host-supplied context.</summary>
@@ -17,7 +19,7 @@ internal static class ContextValidator
 
         if (context.Items.Count > options.MaxItems)
         {
-            throw new ArgumentException("Context contains too many items.", nameof(context));
+            throw new ArgumentException(ContextValidatorMessages.ContextContainsTooManyItems, nameof(context));
         }
 
         long totalLength = 0;
@@ -28,19 +30,19 @@ internal static class ContextValidator
                 string.IsNullOrWhiteSpace(item.Name) ||
                 string.IsNullOrWhiteSpace(item.Content))
             {
-                throw new ArgumentException("Context items require a name and content.", nameof(context));
+                throw new ArgumentException(ContextValidatorMessages.ContextItemsRequireNameContent, nameof(context));
             }
 
             if (item.Name.Length > options.MaxNameLength || item.Content.Length > options.MaxContentLength)
             {
-                throw new ArgumentException("Context item exceeds the allowed length.", nameof(context));
+                throw new ArgumentException(ContextValidatorMessages.ContextItemExceedsAllowedLength, nameof(context));
             }
 
             totalLength += (long)item.Name.Length + item.Content.Length;
 
             if (totalLength > options.MaxTotalLength)
             {
-                throw new ArgumentException("Context exceeds the total allowed length.", nameof(context));
+                throw new ArgumentException(ContextValidatorMessages.ContextExceedsTotalAllowedLength, nameof(context));
             }
         }
     }

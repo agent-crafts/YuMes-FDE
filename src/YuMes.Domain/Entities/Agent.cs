@@ -1,3 +1,4 @@
+using YuMes.Domain.Consts;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Entities;
@@ -64,7 +65,7 @@ public sealed class Agent : Base
 
     public void Activate(AgentVersion version)
     {
-        if (!CanActivate(version)) throw new InvalidOperationException("Only a configured draft or archived version on a live catalog agent can be activated.");
+        if (!CanActivate(version)) throw new InvalidOperationException(AgentMessages.ConfiguredDraftArchivedVersionOn);
         versions.SingleOrDefault(v => v.Status == AgentVersionStatus.Active)?.Archive();
         version.Activate();
         MarkUpdated();
@@ -79,16 +80,16 @@ public sealed class Agent : Base
 
     private void EnsureNotDeleted()
     {
-        if (!IsActive) throw new InvalidOperationException("A deleted agent cannot be updated.");
+        if (!IsActive) throw new InvalidOperationException(AgentMessages.DeletedAgentUpdated);
     }
 
     private void EnsureVersion(AgentVersion version)
     {
-        if (!versions.Contains(version)) throw new ArgumentException("The version does not belong to this agent.", nameof(version));
+        if (!versions.Contains(version)) throw new ArgumentException(AgentMessages.VersionDoesNotBelongAgent, nameof(version));
     }
 
     private static Guid ValidateDisciplineId(Guid disciplineId) => disciplineId != Guid.Empty
-        ? disciplineId : throw new ArgumentException("A discipline is required.", nameof(disciplineId));
+        ? disciplineId : throw new ArgumentException(AgentMessages.DisciplineRequired, nameof(disciplineId));
 
     private static string? CleanDescription(string? description) => string.IsNullOrWhiteSpace(description)
         ? null : ValidateText(description, DescriptionLimit, nameof(description));
@@ -98,7 +99,7 @@ public sealed class Agent : Base
         ArgumentException.ThrowIfNullOrWhiteSpace(value, parameter);
         value = value.Trim();
         if (value.Length > limit || value.Contains('\0'))
-            throw new ArgumentException($"Use at most {limit} characters and no null characters.", parameter);
+            throw new ArgumentException(AgentMessages.TextLimit(limit), parameter);
         return value;
     }
 }

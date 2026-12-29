@@ -1,4 +1,5 @@
 using YuMes.Agentic.Tools;
+using YuMes.Application.Consts;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
 
@@ -21,14 +22,14 @@ internal sealed class ListEngineeringAgentsTool(IAgentRepository agentsRepositor
 
     private static Task<IReadOnlyList<EngineeringTeamMember>> RequireProjectScopeAsync(CancellationToken token) =>
         Task.FromException<IReadOnlyList<EngineeringTeamMember>>(
-            new UnauthorizedAccessException("An authorized project scope is required."));
+            new UnauthorizedAccessException(ListEngineeringAgentsToolMessages.AuthorizedProjectScopeRequired));
 
     private async Task<IReadOnlyList<EngineeringTeamMember>> ListEngineeringAgentsAsync(
         Guid projectId, CancellationToken token)
     {
         if (projectId == Guid.Empty)
         {
-            throw new UnauthorizedAccessException("An authorized project scope is required.");
+            throw new UnauthorizedAccessException(ListEngineeringAgentsToolMessages.AuthorizedProjectScopeRequired);
         }
 
         return (await agentsRepository.ListForProjectAsync(projectId, token))

@@ -1,5 +1,7 @@
 using Microsoft.Extensions.AI;
 
+using YuMes.Agentic.Consts;
+
 namespace YuMes.Agentic.Tools;
 
 /// <summary>Coordinates tool validation and creation using registered factories.</summary>
@@ -21,7 +23,7 @@ internal sealed class ToolFactory(IEnumerable<IToolFactory> factories)
         {
             ValidateDefinition(definition);
             var factory = available.SingleOrDefault(f => f.CanCreate(definition))
-                ?? throw new NotSupportedException("Unsupported tool definition type.");
+                ?? throw new NotSupportedException(ToolFactoryMessages.UnsupportedToolDefinitionType);
             factory.Validate(definition, names);
             plans.Add((definition, factory));
         }
@@ -46,7 +48,7 @@ internal sealed class ToolFactory(IEnumerable<IToolFactory> factories)
 
         if (definition.Name.Length > MaxToolNameLength ||
             !definition.Name.All(IsValidNameCharacter))
-            throw new ArgumentException("Invalid tool name.", nameof(definition));
+            throw new ArgumentException(ToolFactoryMessages.InvalidToolName, nameof(definition));
     }
 
     private static bool IsValidNameCharacter(char character) =>

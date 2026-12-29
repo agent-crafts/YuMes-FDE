@@ -15,7 +15,7 @@ public sealed class Tool : Base
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (name.Length > NameLimit || name.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '_' && c != '-'))
-            throw new ArgumentException("Invalid tool name.", nameof(name));
+            throw new ArgumentException(ToolMessages.InvalidToolName, nameof(name));
         Name = name;
         DisplayName = Agent.ValidateText(displayName, DisplayNameLimit, nameof(displayName));
         Description = Agent.ValidateText(description, DescriptionLimit, nameof(description));
@@ -59,7 +59,7 @@ public sealed class Tool : Base
         if (document.RootElement.ValueKind != JsonValueKind.Object ||
             !document.RootElement.TryGetProperty("type", out var type) ||
             type.ValueKind != JsonValueKind.String || type.GetString() != "object")
-            throw new ArgumentException("An object input schema is required.", nameof(inputSchema));
+            throw new ArgumentException(ToolMessages.ObjectInputSchemaRequired, nameof(inputSchema));
         return inputSchema;
     }
 
@@ -93,7 +93,7 @@ public sealed class Tool : Base
     {
         if (!IsActive) throw new InvalidOperationException(ToolMessages.Deleted);
         var desired = roles.ToHashSet();
-        if (desired.Any(role => !Enum.IsDefined(role))) throw new ArgumentException("Invalid user role.");
+        if (desired.Any(role => !Enum.IsDefined(role))) throw new ArgumentException(ToolMessages.InvalidUserRole);
         if (desired.SetEquals(_userPermissions.Select(p => p.Role))) return;
         _userPermissions.RemoveAll(p => !desired.Contains(p.Role));
         foreach (var role in desired.Except(_userPermissions.Select(p => p.Role)).ToArray())
@@ -104,7 +104,7 @@ public sealed class Tool : Base
     public void RestoreNativeRegistration(string displayName, string description, string inputSchema)
     {
         if (Type != ToolType.Native || IsActive)
-            throw new InvalidOperationException("Only deleted native tools can be registered again.");
+            throw new InvalidOperationException(ToolMessages.DeletedNativeToolsRegisteredAgain);
 
         var validatedName = Agent.ValidateText(displayName, DisplayNameLimit, nameof(displayName));
         var validatedDescription = Agent.ValidateText(description, DescriptionLimit, nameof(description));

@@ -1,3 +1,4 @@
+using YuMes.Agentic.Consts;
 using YuMes.Agentic.Middleware;
 
 namespace YuMes.Agentic.Middleware.ToolInvocationBudget;
@@ -24,7 +25,7 @@ internal sealed class ToolInvocationBudgetMiddleware(
         var invocationCount = Interlocked.Increment(ref _invocationCount);
         if (IsBudgetExceeded(invocationCount, maxToolInvocations))
         {
-            var reason = $"Agent tool invocation budget exceeded ({maxToolInvocations} calls maximum).";
+            var reason = ToolInvocationBudgetMessages.Exceeded(maxToolInvocations);
 
             // Abort the entire run rather than only rejecting this invocation.
             context.AbortRun(reason);

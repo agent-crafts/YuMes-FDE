@@ -1,4 +1,5 @@
 using YuMes.Agentic.Core;
+using YuMes.Web.Consts;
 
 namespace YuMes.Web.Playground;
 
@@ -21,15 +22,15 @@ internal sealed record PlaygroundFailure(string Error, string Stage, string Refe
             _ => "Application"
         };
         var error = exception is AgentExecutionAbortedException
-            ? "Agent execution was stopped by an execution policy."
+            ? PlaygroundFailureMessages.PolicyStopped
             : stage switch
         {
-            "ToolResolution" => "Tool resolution failed. Check tool availability and MCP connectivity.",
-            "ModelSetup" => "Model setup failed. Check model configuration.",
-            "AgentSetup" => "Agent setup failed. Check agent and middleware configuration.",
-            "AgentExecution" => "Agent execution failed. Check model access and tool execution logs.",
-            "ResourceCleanup" => "Execution resource cleanup failed.",
-            _ => "Execution failed. Check application logs."
+            "ToolResolution" => PlaygroundFailureMessages.ToolResolutionFailed,
+            "ModelSetup" => PlaygroundFailureMessages.ModelSetupFailed,
+            "AgentSetup" => PlaygroundFailureMessages.AgentSetupFailed,
+            "AgentExecution" => PlaygroundFailureMessages.AgentExecutionFailed,
+            "ResourceCleanup" => PlaygroundFailureMessages.CleanupFailed,
+            _ => PlaygroundFailureMessages.ExecutionFailed
         };
 
         if (isDevelopment)
@@ -51,6 +52,6 @@ internal sealed record PlaygroundFailure(string Error, string Stage, string Refe
                 reference);
         }
 
-        return new($"{error} Reference: {reference}", stage, reference);
+        return new(PlaygroundFailureMessages.WithReference(error, reference), stage, reference);
     }
 }

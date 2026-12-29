@@ -1,5 +1,6 @@
 using Mediator;
 using YuMes.Agentic.Mcp.Authentication;
+using YuMes.Application.Consts;
 using YuMes.Application.McpServers.Helpers;
 using YuMes.Application.ProjectMcpServers.Models;
 using YuMes.Application.Projects.Helpers;
@@ -57,7 +58,7 @@ public sealed class SaveProjectMcpCredentialHandler(ProjectManagementAccess acce
             config.ConfigureCredential(protectedCredential, expiration);
             return true;
         }, true, _ => false, token);
-        return new(saved, saved ? (item.HasCredential ? "Credential updated." : "Credential saved.") :
-            "Unable to update credentials. Check the authentication settings and expiration date.");
+        return new(saved, saved ? (item.HasCredential ? SaveProjectMcpCredentialCommandMessages.CredentialUpdated : SaveProjectMcpCredentialCommandMessages.CredentialSaved) :
+            SaveProjectMcpCredentialCommandMessages.UnableUpdateCredentialsCheckAuthentication);
     }
 }

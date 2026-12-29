@@ -1,4 +1,5 @@
 using Mediator;
+using YuMes.Application.Consts;
 using YuMes.Application.ProjectMcpServers.Models;
 using YuMes.Application.Projects.Helpers;
 using YuMes.Domain.Extensions;
@@ -23,7 +24,7 @@ public sealed class RemoveProjectMcpCredentialHandler(ProjectManagementAccess ac
             config.RemoveCredential();
             return true;
         }, true, _ => false, token);
-        return new(saved, saved ? "Credential removed." :
-            "Unable to update credentials. Save the project configuration first and check the authentication settings.");
+        return new(saved, saved ? RemoveProjectMcpCredentialCommandMessages.CredentialRemoved :
+            RemoveProjectMcpCredentialCommandMessages.UnableUpdateCredentialsSaveProject);
     }
 }

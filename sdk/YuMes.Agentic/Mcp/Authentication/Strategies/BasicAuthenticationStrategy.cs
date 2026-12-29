@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text;
+using YuMes.Agentic.Consts;
 using YuMes.Agentic.Mcp.Authentication;
 
 namespace YuMes.Agentic.Mcp.Authentication.Strategies;
@@ -12,7 +13,7 @@ internal sealed class BasicAuthenticationStrategy : IMcpAuthenticationStrategy
         if (credential is not BasicCredential basic ||
             !IsValidCredential(basic))
         {
-            throw new UnauthorizedAccessException("MCP basic credential is unavailable or invalid.");
+            throw new UnauthorizedAccessException(BasicAuthenticationStrategyMessages.MCPBasicCredentialUnavailableInvalid);
         }
 
         var encodedCredential = EncodeCredential(basic);

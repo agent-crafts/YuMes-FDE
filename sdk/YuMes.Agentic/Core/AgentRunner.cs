@@ -3,8 +3,9 @@ using System.Text.Json;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
+using YuMes.Agentic.Consts;
 using YuMes.Agentic.Context;
 using YuMes.Agentic.Middleware;
 using YuMes.Agentic.Providers;
@@ -361,7 +362,7 @@ internal sealed class AgentRunner(
         string executionStage)
     {
         var failure = new TimeoutException(
-            "Agent execution exceeded the configured deadline.",
+            AgentRunnerMessages.AgentExecutionExceededConfiguredDeadline,
             exception);
 
         failure.Data[ExecutionStageMetadataKey] = executionStage;

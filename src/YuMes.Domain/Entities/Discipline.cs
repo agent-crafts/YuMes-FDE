@@ -1,3 +1,5 @@
+using YuMes.Domain.Consts;
+
 namespace YuMes.Domain.Entities;
 
 public sealed class Discipline : Base
@@ -19,7 +21,7 @@ public sealed class Discipline : Base
 
     public void Update(string name, string? description)
     {
-        if (!IsActive) throw new InvalidOperationException("An inactive discipline cannot be updated.");
+        if (!IsActive) throw new InvalidOperationException(DisciplineMessages.InactiveDisciplineUpdated);
         var newName = Agent.ValidateText(name, NameLimit, nameof(name));
         var newDescription = CleanDescription(description);
         Name = newName;
@@ -32,7 +34,7 @@ public sealed class Discipline : Base
 
     public void Rename(string name)
     {
-        if (!IsActive) throw new InvalidOperationException("An inactive discipline cannot be renamed.");
+        if (!IsActive) throw new InvalidOperationException(DisciplineMessages.InactiveDisciplineRenamed);
         Name = Agent.ValidateText(name, NameLimit, nameof(name));
         MarkUpdated();
     }

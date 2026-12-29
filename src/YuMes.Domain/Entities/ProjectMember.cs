@@ -7,7 +7,7 @@ public sealed class ProjectMember : Base
 {
     private ProjectMember(Guid projectId, Guid userId, UserRole role)
     {
-        ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException("A project identifier is required.", nameof(projectId));
+        ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException(ProjectMessages.ProjectIdentifierRequired, nameof(projectId));
         UserId = userId != Guid.Empty ? userId : throw new ArgumentException(ProjectMessages.UserIdRequired, nameof(userId));
         SetRole(role);
     }
@@ -22,7 +22,7 @@ public sealed class ProjectMember : Base
     public void SetRole(UserRole role)
     {
         if (role is not (UserRole.User or UserRole.ProjectManager))
-            throw new ArgumentOutOfRangeException(nameof(role), "Project roles must be User or ProjectManager.");
+            throw new ArgumentOutOfRangeException(nameof(role), ProjectMessages.ProjectRoleRequired);
         if (Role == role) return;
         Role = role;
         MarkUpdated();

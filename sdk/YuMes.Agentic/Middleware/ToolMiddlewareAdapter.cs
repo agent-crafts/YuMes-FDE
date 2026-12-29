@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
+using YuMes.Agentic.Consts;
 using YuMes.Agentic.Core;
 
 namespace YuMes.Agentic.Middleware;
@@ -32,7 +33,7 @@ internal sealed class ToolMiddlewareAdapter(
         async ValueTask<object?> InvokeNextAsync(CancellationToken token)
         {
             if (Interlocked.Exchange(ref invoked, 1) != 0)
-                throw new InvalidOperationException("Middleware may invoke next only once.");
+                throw new InvalidOperationException(ToolMiddlewareAdapterMessages.MiddlewareMayInvokeNextOnce);
 
             using var nextScope = CancellationTokenSource.CreateLinkedTokenSource(invocationToken, token);
             nextScope.Token.ThrowIfCancellationRequested();
