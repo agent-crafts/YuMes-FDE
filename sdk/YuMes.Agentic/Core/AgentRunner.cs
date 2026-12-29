@@ -361,7 +361,7 @@ internal sealed class AgentRunner(
         string executionStage)
     {
         var failure = new TimeoutException(
-            AgentRunnerMessages.AgentExecutionExceededConfiguredDeadline,
+            "Agent execution exceeded the configured deadline.",
             exception);
 
         failure.Data[ExecutionStageMetadataKey] = executionStage;
