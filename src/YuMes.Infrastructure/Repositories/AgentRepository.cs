@@ -13,6 +13,8 @@ internal sealed class AgentRepository(YuMesDbContext context) : GenericRepositor
         CancellationToken token) =>
         await context.Agents
             .AsNoTracking()
+            .Where(agent => context.ProjectAgents.Any(assignment =>
+                assignment.ProjectId == projectId && assignment.AgentId == agent.Id))
             .OrderBy(a => a.Name)
             .ThenBy(a => a.Id)
             .Select(a => new ProjectAgentSummary(
@@ -31,8 +33,7 @@ internal sealed class AgentRepository(YuMesDbContext context) : GenericRepositor
                     .Where(v => v.Status == AgentVersionStatus.Active)
                     .Select(v => (int?)v.VersionNumber)
                     .FirstOrDefault(),
-                context.Tools.Count(t => t.Permissions.Any(p => p.AgentId == a.Id)
-                    && context.ProjectAgents.Any(p => p.ProjectId == projectId && p.AgentId == a.Id
+                context.Tools.Count(t => context.ProjectAgents.Any(p => p.ProjectId == projectId && p.AgentId == a.Id
                         && context.ProjectAgentTools.Any(assignment => assignment.ProjectAgentId == p.Id
                             && assignment.ToolId == t.Id && assignment.Status == ToolStatus.Active))
                     && (t.Type == ToolType.Native || (t.Type == ToolType.Mcp
