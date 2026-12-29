@@ -26,32 +26,35 @@
         </select>
     </div>
 
-    <div class="studio-field" data-mcp-field-editor data-mcp-min-fields="@(Model.RequireConfigurationField ? 1 : 0)">
-        <span>Project configuration fields</span>
-        <input type="hidden" name="configurationFields" value="@Model.ConfigurationFields" data-mcp-field-json />
-        <div class="mcp-configuration-row mcp-configuration-row-header" aria-hidden="true">
-            <span>Key</span>
-            <span>Label</span>
-        </div>
-        <div class="mcp-configuration-rows" data-mcp-field-rows>
-            @foreach (var field in displayFields)
-            {
+    @if (Model.ShowConfigurationFields)
+    {
+        <div class="studio-field" data-mcp-field-editor data-mcp-min-fields="@(Model.RequireConfigurationField ? 1 : 0)">
+            <span>Project configuration fields</span>
+            <input type="hidden" name="configurationFields" value="@Model.ConfigurationFields" data-mcp-field-json />
+            <div class="mcp-configuration-row mcp-configuration-row-header" aria-hidden="true">
+                <span>Key</span>
+                <span>Label</span>
+            </div>
+            <div class="mcp-configuration-rows" data-mcp-field-rows>
+                @foreach (var field in displayFields)
+                {
+                    <div class="mcp-configuration-row" data-mcp-field-row>
+                        <input type="text" data-mcp-field-key aria-label="Field key" placeholder="key" required maxlength="64"
+                               pattern="[A-Za-z][A-Za-z0-9_]{0,63}" value="@field.Key" />
+                        <input type="text" data-mcp-field-label aria-label="Field label" placeholder="Label" required maxlength="100" value="@field.Value" />
+                        <button type="button" class="btn studio-icon-button studio-danger-link" data-mcp-field-remove disabled="@(Model.RequireConfigurationField && displayFields.Count == 1)" aria-label="Remove field" title="Remove field">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
+                    </div>
+                }
+            </div>
+            <template data-mcp-field-template>
                 <div class="mcp-configuration-row" data-mcp-field-row>
                     <input type="text" data-mcp-field-key aria-label="Field key" placeholder="key" required maxlength="64"
-                           pattern="[A-Za-z][A-Za-z0-9_]{0,63}" value="@field.Key" />
-                    <input type="text" data-mcp-field-label aria-label="Field label" placeholder="Label" required maxlength="100" value="@field.Value" />
-                    <button type="button" class="btn studio-icon-button studio-danger-link" data-mcp-field-remove disabled="@(Model.RequireConfigurationField && displayFields.Count == 1)" aria-label="Remove field" title="Remove field">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
+                           pattern="[A-Za-z][A-Za-z0-9_]{0,63}" />
+                    <input type="text" data-mcp-field-label aria-label="Field label" placeholder="Label" required maxlength="100" />
+                    <button type="button" class="btn studio-icon-button studio-danger-link" data-mcp-field-remove aria-label="Remove field" title="Remove field">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
                 </div>
-            }
+            </template>
+            <button type="button" class="btn" data-mcp-field-add disabled="@(displayFields.Count >= 20)">+ Add field</button>
         </div>
-        <template data-mcp-field-template>
-            <div class="mcp-configuration-row" data-mcp-field-row>
-                <input type="text" data-mcp-field-key aria-label="Field key" placeholder="key" required maxlength="64"
-                       pattern="[A-Za-z][A-Za-z0-9_]{0,63}" />
-                <input type="text" data-mcp-field-label aria-label="Field label" placeholder="Label" required maxlength="100" />
-                <button type="button" class="btn studio-icon-button studio-danger-link" data-mcp-field-remove aria-label="Remove field" title="Remove field">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
-            </div>
-        </template>
-        <button type="button" class="btn" data-mcp-field-add disabled="@(displayFields.Count >= 20)">+ Add field</button>
-    </div>
+    }
 </div>

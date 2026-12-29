@@ -23,7 +23,7 @@ public sealed class RegisterMcpServerHandler(IMcpServerRepository servers, IUnit
             !Uri.TryCreate(command.Endpoint, UriKind.Absolute, out var endpoint))
             return null;
 
-        if (!McpConfigurationFields.TryParse(command.ConfigurationFields, out var fields) || fields.Count == 0)
+        if (!McpConfigurationFields.TryParse(command.ConfigurationFields, out _))
         {
             return null;
         }
