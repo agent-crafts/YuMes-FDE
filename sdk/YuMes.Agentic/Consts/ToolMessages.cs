@@ -1,4 +1,4 @@
-namespace YuMes.Agentic.Tools;
+namespace YuMes.Agentic.Consts;
 
 internal static class ToolMessages
 {

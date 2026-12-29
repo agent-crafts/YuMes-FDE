@@ -1,4 +1,4 @@
-namespace YuMes.Application;
+namespace YuMes.Application.Consts;
 
 public static class ConfigurationMessages
 {

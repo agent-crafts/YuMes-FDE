@@ -1,5 +1,7 @@
 using Microsoft.Extensions.AI;
 
+using YuMes.Agentic.Consts;
+
 namespace YuMes.Agentic.Tools;
 
 /// <summary>Enforces function and argument authorization before invocation.</summary>

@@ -1,6 +1,7 @@
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using YuMes.Web.Consts;
 using YuMes.Application.Disciplines.Commands;
 using YuMes.Application.Disciplines.Queries;
 using YuMes.Domain.Repositories;

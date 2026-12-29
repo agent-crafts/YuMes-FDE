@@ -1,4 +1,4 @@
-namespace YuMes.Application.McpServers.Helpers;
+namespace YuMes.Application.Consts;
 
 internal static class McpCredentialMessages
 {

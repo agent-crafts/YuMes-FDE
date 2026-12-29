@@ -1,7 +1,7 @@
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using YuMes.Application;
+using YuMes.Application.Consts;
 using YuMes.Application.ProviderModels.Commands;
 using YuMes.Application.ProviderModels.Queries;
 using YuMes.Web.Authentication;

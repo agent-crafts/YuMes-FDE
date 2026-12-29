@@ -1,5 +1,5 @@
 using Mediator;
-using YuMes.Application;
+using YuMes.Application.Consts;
 using YuMes.Application.ProjectMcpServers.Models;
 using YuMes.Application.McpServers.Commands;
 using YuMes.Application.Projects.Helpers;

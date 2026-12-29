@@ -1,4 +1,4 @@
-namespace YuMes.Web.Controllers;
+namespace YuMes.Web.Consts;
 
 internal static class McpControllerMessages
 {
