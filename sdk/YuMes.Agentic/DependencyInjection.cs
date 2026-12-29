@@ -38,7 +38,7 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(configure);
         configure(services.AddAgenticAI());
         if (!services.Any(s => s.ServiceType == typeof(IChatClientFactory)))
-            throw new InvalidOperationException(DependencyInjectionMessages.ConfigureAIProviderUsingUseOpenAI);
+            throw new InvalidOperationException("Configure an AI provider using UseOpenAI.");
         return services;
     }
 }
