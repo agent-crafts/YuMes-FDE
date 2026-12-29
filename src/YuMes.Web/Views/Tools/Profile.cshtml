@@ -56,14 +56,10 @@
                     }
                 </dl>
             </section>
-            <div class="studio-profile-stack tool-overview-management">
-                <div class="mcp-management-grid">
-                    <section class="panel studio-profile-panel studio-management-panel">
-                        <h2>Tool availability</h2>
-                        <p>Manage availability in each assigned agent’s Tools tab within its project.</p>
-                    </section>
-                    @if (owner)
-                    {
+            @if (owner)
+            {
+                <div class="studio-profile-stack tool-overview-management">
+                    <div class="mcp-management-grid">
                         <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete tool</h2>
                             <p>@(Model.IsReferenced ? "Remove this tool from assigned agents before deleting it." : "Delete this tool. Its record is retained.")</p>
@@ -74,9 +70,9 @@
                                 </span>
                             </div>
                         </section>
-                    }
+                    </div>
                 </div>
-            </div>
+            }
         </div>
         @if (owner || project is not null)
         {
