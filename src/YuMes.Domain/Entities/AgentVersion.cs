@@ -1,3 +1,4 @@
+using YuMes.Domain.Consts;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Entities;

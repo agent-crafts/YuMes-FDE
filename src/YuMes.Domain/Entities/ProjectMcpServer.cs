@@ -1,5 +1,8 @@
 using System.Text.Json;
 
+using YuMes.Domain.Consts;
+
+
 namespace YuMes.Domain.Entities;
 
 /// <summary>Non-secret integration configuration values and activation for one project.</summary>

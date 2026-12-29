@@ -1,3 +1,5 @@
+using YuMes.Domain.Consts;
+
 namespace YuMes.Domain.Entities;
 
 public sealed class Project : Base

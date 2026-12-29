@@ -1,4 +1,4 @@
-namespace YuMes.Domain.Entities;
+namespace YuMes.Domain.Consts;
 
 internal static class ToolMessages
 {
