@@ -779,9 +779,10 @@ public sealed class AgentsController(
         Guid id,
         Guid versionId,
         CancellationToken token,
-        [FromRoute] Guid? routeProjectId = null) =>
+        [FromRoute] Guid? routeProjectId = null,
+        [FromQuery(Name = "routeProjectId")] Guid? queryProjectId = null) =>
         ShowConfirmationAsync(id, AgentConfirmationAction.Activate, token,
-            versionId: versionId, explicitProjectId: routeProjectId);
+            versionId: versionId, explicitProjectId: routeProjectId ?? queryProjectId);
 
     [HttpPost("{id:guid}/versions/{versionId:guid}/activate", Name = "ConfirmCatalogAgentActivation")]
     [HttpPost("/projects/{routeProjectId:guid}/agents/{id:guid}/versions/{versionId:guid}/activate", Name = "ConfirmProjectAgentActivation")]
