@@ -291,11 +291,11 @@ public sealed class McpServersController(
 
             if (IsInlineAction)
             {
-                ViewData["ImportNotice"] = "Tools imported.";
+                ViewData["ImportNotice"] = McpControllerMessages.ToolsImported;
                 return await CatalogToolsPanel(id, token);
             }
 
-            SetToolNotice(true, "Tools imported.");
+            SetToolNotice(true, McpControllerMessages.ToolsImported);
             return RedirectToAction(nameof(Profile), new { id, tab = "tools" });
         }
         catch (Exception ex) when (!token.IsCancellationRequested)
@@ -359,10 +359,10 @@ public sealed class McpServersController(
                 var profile = await sender.Send(new GetIntegrationProfileQuery(id, projectId, User.IsInRole("Owner")), token);
                 if (profile is null) return NotFound();
                 ApplyProfile(profile);
-                ViewData["ImportNotice"] = "Tools imported.";
+                ViewData["ImportNotice"] = McpControllerMessages.ToolsImported;
                 return PartialView("~/Views/McpServers/_ToolsPanel.cshtml", profile.Server);
             }
-            SetToolNotice(imported, imported ? "Tools imported." : failureMessage);
+            SetToolNotice(imported, imported ? McpControllerMessages.ToolsImported : failureMessage);
         }
         catch (Exception ex) when (!token.IsCancellationRequested)
         {
@@ -384,8 +384,8 @@ public sealed class McpServersController(
         var result = await sender.Send(new RemoveMcpServerToolCommand(id, toolId, confirmationName), token);
         SetToolNotice(result == ToolManagementResult.Saved, result switch
         {
-            ToolManagementResult.Saved => "Tool deleted.",
-            ToolManagementResult.InUse => "This tool is assigned to agents and cannot be deleted. Disable it for each agent instead.",
+            ToolManagementResult.Saved => ToolControllerMessages.Deleted,
+            ToolManagementResult.InUse => ToolControllerMessages.AssignedToAgents,
             _ => "Unable to delete tool. Check the exact name and try again."
         });
 

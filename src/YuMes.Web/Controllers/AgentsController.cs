@@ -132,7 +132,7 @@ public sealed class AgentsController(
         TempData["AgentNotice"] = result switch
         {
             ToolManagementResult.Saved => operation == ToolManagementAction.Enable ? "Tool enabled for this agent in the selected project." : "Tool disabled for this agent in the selected project.",
-            ToolManagementResult.ConfirmationMismatch => "The name must match the tool’s current display name exactly.",
+            ToolManagementResult.ConfirmationMismatch => ControllerMessages.ToolNameMustMatch,
             _ => "Tool availability could not be updated. Check the integration and retry."
         };
         return RedirectToAction(nameof(ProjectProfile), new { id, projectId, tab = "tools" });
@@ -145,7 +145,7 @@ public sealed class AgentsController(
 
         if (!IsOwner)
         {
-            return BadRequest("This action is not available in the current agent profile scope.");
+            return BadRequest(AgentControllerMessages.ActionOutsideScope);
         }
         if (!ModelState.IsValid)
         {
@@ -164,7 +164,7 @@ public sealed class AgentsController(
         {
             SetToolPermissionsResult.Saved => "Tool assignments saved.",
             SetToolPermissionsResult.Invalid => "Select valid registered tools.",
-            _ => "Assignments changed concurrently. Reload and retry."
+            _ => AgentControllerMessages.AssignmentsChanged
         };
         return RedirectToAction(nameof(Profile), new { id, tab = "tools" });
     }
@@ -180,7 +180,7 @@ public sealed class AgentsController(
 
         if (!IsOwner)
         {
-            return BadRequest("This action is not available in the current agent profile scope.");
+            return BadRequest(AgentControllerMessages.ActionOutsideScope);
         }
         if (!ModelState.IsValid)
         {
@@ -198,8 +198,8 @@ public sealed class AgentsController(
         TempData["AgentNotice"] = result switch
         {
             SetToolPermissionsResult.Saved => "Tool assignment removed.",
-            SetToolPermissionsResult.Invalid => "The name must match the tool’s current display name exactly.",
-            _ => "Assignments changed concurrently. Reload and retry."
+            SetToolPermissionsResult.Invalid => ControllerMessages.ToolNameMustMatch,
+            _ => AgentControllerMessages.AssignmentsChanged
         };
         return RedirectToAction(nameof(Profile), new { id, tab = "tools" });
     }
@@ -234,7 +234,7 @@ public sealed class AgentsController(
         Response.Headers.CacheControl = "no-store";
         if (!ModelState.IsValid)
         {
-            return BadRequest(new { error = "Invalid request." });
+            return BadRequest(new { error = ControllerMessages.InvalidRequest });
         }
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -254,7 +254,7 @@ public sealed class AgentsController(
                     html = PlaygroundMarkdown.Render(result.Output ?? string.Empty),
                     activeVersionId = result.ActiveVersionId
                 }),
-                PlaygroundResultStatus.NotFound => NotFound(new { error = "Agent not found." }),
+                PlaygroundResultStatus.NotFound => NotFound(new { error = ControllerMessages.AgentNotFound }),
                 PlaygroundResultStatus.Unavailable => Conflict(new { error = "This version is unavailable or lacks a configured model." }),
                 PlaygroundResultStatus.VersionChanged => Conflict(new { error = "The version changed. Start a new chat." }),
                 _ => BadRequest(new { error = "Invalid prompt or conversation history." })
@@ -330,7 +330,7 @@ public sealed class AgentsController(
 
         if (!ModelState.IsValid)
         {
-            return BadRequest(new { error = "Invalid request." });
+            return BadRequest(new { error = ControllerMessages.InvalidRequest });
         }
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -350,7 +350,7 @@ public sealed class AgentsController(
                     html = PlaygroundMarkdown.Render(result.Output ?? string.Empty),
                     activeVersionId = result.ActiveVersionId
                 }),
-                PlaygroundResultStatus.NotFound => NotFound(new { error = "Agent not found." }),
+                PlaygroundResultStatus.NotFound => NotFound(new { error = ControllerMessages.AgentNotFound }),
                 PlaygroundResultStatus.Unavailable => Conflict(new { error = "The agent must be enabled in the selected project and have a configured active version or selected draft." }),
                 PlaygroundResultStatus.VersionChanged => Conflict(new { error = "The selected version changed. Start a new chat." }),
                 PlaygroundResultStatus.ProjectChanged => Conflict(new { error = "The selected project changed. Reopen Playground and start a new chat." }),
@@ -409,7 +409,7 @@ public sealed class AgentsController(
                 versionId = result.ProjectAgentVersionId
             }),
             ConversationStatus.ProjectChanged => Conflict(new { error = ProjectChangedMessage }),
-            ConversationStatus.NotFound => NotFound(new { error = "Agent not found." }),
+            ConversationStatus.NotFound => NotFound(new { error = ControllerMessages.AgentNotFound }),
             _ => Conflict(new { error = "The agent must be enabled in the selected project and have a configured active version." })
         };
     }
@@ -435,7 +435,7 @@ public sealed class AgentsController(
                 model = result.Model
             }),
             ConversationStatus.ProjectChanged => Conflict(new { error = ProjectChangedMessage }),
-            ConversationStatus.NotFound => NotFound(new { error = "Conversation not found." }),
+            ConversationStatus.NotFound => NotFound(new { error = ControllerMessages.ConversationNotFound }),
             ConversationStatus.UpToDate => Conflict(new { error = "This conversation already uses the latest version." }),
             _ => Conflict(new { error = "The conversation could not be upgraded. Reopen Playground and try again." })
         };
@@ -459,7 +459,7 @@ public sealed class AgentsController(
 
         if (result.Conversation is null)
         {
-            return NotFound(new { error = "Conversation not found." });
+            return NotFound(new { error = ControllerMessages.ConversationNotFound });
         }
 
         return Json(new
@@ -498,7 +498,7 @@ public sealed class AgentsController(
 
         if (!ModelState.IsValid)
         {
-            return BadRequest(new { error = "Invalid request." });
+            return BadRequest(new { error = ControllerMessages.InvalidRequest });
         }
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -519,7 +519,7 @@ public sealed class AgentsController(
                     activeVersionId = result.ProjectAgentVersionId
                 }),
                 ConversationStatus.ProjectChanged => Conflict(new { error = ProjectChangedMessage }),
-                ConversationStatus.NotFound => NotFound(new { error = "Conversation not found." }),
+                ConversationStatus.NotFound => NotFound(new { error = ControllerMessages.ConversationNotFound }),
                 ConversationStatus.Busy => Conflict(new { error = "A response is still being generated for this conversation. Wait for it to finish." }),
                 ConversationStatus.Conflict => Conflict(new { error = "The conversation changed while the response was generated. Nothing was saved. Reload it and try again." }),
                 ConversationStatus.Unavailable => Conflict(new { error = "The agent version for this conversation is not available." }),
@@ -926,7 +926,7 @@ public sealed class AgentsController(
         {
             if (result == AgentSaveResult.InvalidDiscipline)
             {
-                ModelState.AddModelError(nameof(form.DisciplineId), "Select an active discipline.");
+                ModelState.AddModelError(nameof(form.DisciplineId), ControllerMessages.ActiveDisciplineRequired);
             }
             else
             {

@@ -77,7 +77,7 @@ public sealed class ToolsController(ISender sender) : Controller
         {
             ToolManagementResult.Saved => "Tool display name saved.",
             ToolManagementResult.Invalid => "Enter a valid display name.",
-            _ => "Tool changed concurrently. Reload and retry."
+            _ => ToolControllerMessages.Changed
         };
         return RedirectToAction(nameof(Profile), new { id, projectId });
     }
@@ -93,21 +93,21 @@ public sealed class ToolsController(ISender sender) : Controller
         if (result == ToolManagementResult.Forbidden) return Forbid();
         if (result == ToolManagementResult.NotFound) return NotFound();
         if (result == ToolManagementResult.Invalid) return BadRequest();
-        if (result == ToolManagementResult.Conflict) return Conflict("Tool changed concurrently. Reload and retry.");
+        if (result == ToolManagementResult.Conflict) return Conflict(ToolControllerMessages.Changed);
         if (result == ToolManagementResult.InUse)
         {
-            TempData["ToolNotice"] = "This tool is assigned to agents and cannot be deleted. Disable it for each agent instead.";
+            TempData["ToolNotice"] = ToolControllerMessages.AssignedToAgents;
             TempData["ToolNoticeError"] = true;
             return RedirectToAction(nameof(Profile), new { id, projectId });
         }
         if (result == ToolManagementResult.ConfirmationMismatch)
         {
-            TempData["ToolNotice"] = "The name must match the tool’s current display name exactly.";
+            TempData["ToolNotice"] = ControllerMessages.ToolNameMustMatch;
             TempData["ToolNoticeError"] = true;
             return RedirectToAction(nameof(Profile), new { id, projectId });
         }
 
-        TempData["ToolNotice"] = "Tool deleted.";
+        TempData["ToolNotice"] = ToolControllerMessages.Deleted;
         return RedirectToAction(nameof(Index), new { projectId });
     }
 }

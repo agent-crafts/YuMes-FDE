@@ -1,6 +1,7 @@
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using YuMes.Application;
 using YuMes.Application.ProviderModels.Commands;
 using YuMes.Application.ProviderModels.Queries;
 using YuMes.Web.Authentication;
@@ -99,7 +100,7 @@ public sealed class ProviderModelsController(ISender sender) : Controller
         {
             ProviderModelSaveResult.Duplicate => "This provider and model ID are already configured.",
             ProviderModelSaveResult.Invalid => "Check the model identifier and capabilities.",
-            _ => "The configuration changed. Reload and try again."
+            _ => ConfigurationMessages.Changed
         });
         if (form.ReturnToProfile && form.Id is not null)
         {
@@ -128,7 +129,7 @@ public sealed class ProviderModelsController(ISender sender) : Controller
         {
             ProviderModelSaveResult.Saved => "Model availability updated.",
             ProviderModelSaveResult.Invalid => "The model identifier must match exactly.",
-            _ => "The configuration changed. Reload and try again."
+            _ => ConfigurationMessages.Changed
         };
         TempData["ModelNoticeError"] = result != ProviderModelSaveResult.Saved;
         return RedirectToAction(nameof(Profile), new { id });
@@ -160,7 +161,7 @@ public sealed class ProviderModelsController(ISender sender) : Controller
             ProviderModelDeleteResult.InUse =>
                 "Reassign agents before deleting this discipline.",
             ProviderModelDeleteResult.ConfirmationMismatch => "The model identifier must match exactly.",
-            _ => "The configuration changed. Reload and try again."
+            _ => ConfigurationMessages.Changed
         };
         TempData["ModelNoticeError"] = true;
         return RedirectToAction(nameof(Profile), new { id });

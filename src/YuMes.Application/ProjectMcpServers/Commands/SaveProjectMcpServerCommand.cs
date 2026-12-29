@@ -1,4 +1,5 @@
 using Mediator;
+using YuMes.Application;
 using YuMes.Application.ProjectMcpServers.Models;
 using YuMes.Application.McpServers.Commands;
 using YuMes.Application.Projects.Helpers;
@@ -42,7 +43,7 @@ public sealed class SaveProjectMcpServerHandler(ProjectManagementAccess access, 
                 await integrations.SetAsync(command.ProjectId, command.ServerId,
                     command.PreserveAvailability ? integration.IsEnabled : command.Enabled, command.ConfigurationValues ?? "", ct)
                     ? saved : new ProjectMcpOperationResult(false, "This integration is unavailable."),
-                saved, _ => new ProjectMcpOperationResult(false, "The configuration changed. Reload and try again."), token);
+                saved, _ => new ProjectMcpOperationResult(false, ConfigurationMessages.Changed), token);
         }
         catch (ArgumentException) { return invalid; }
     }

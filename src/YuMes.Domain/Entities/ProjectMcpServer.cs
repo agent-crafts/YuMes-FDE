@@ -9,7 +9,7 @@ public sealed class ProjectMcpServer : Base
 
     private ProjectMcpServer(Guid projectId, Guid mcpServerId, bool isEnabled, string configurationValues)
     {
-        ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException("Project is required.");
+        ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException(ProjectMessages.Required);
         McpServerId = mcpServerId != Guid.Empty ? mcpServerId : throw new ArgumentException("Integration is required.");
         Update(isEnabled, configurationValues);
     }

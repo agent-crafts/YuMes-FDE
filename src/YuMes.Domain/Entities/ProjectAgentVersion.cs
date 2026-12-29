@@ -73,7 +73,7 @@ public sealed class ProjectAgentVersion : Base
     {
         if (Status != AgentVersionStatus.Draft)
         {
-            throw new InvalidOperationException("Only drafts can be edited.");
+            throw new InvalidOperationException(AgentVersionMessages.DraftRequired);
         }
 
         var newInstructions = Agent.ValidateText(instructions, AgentVersion.InstructionsLimit, nameof(instructions));
@@ -106,11 +106,11 @@ public sealed class ProjectAgentVersion : Base
 
         if (value.Any(char.IsControl))
         {
-            throw new ArgumentException("Model identifiers cannot contain control characters.", nameof(model));
+            throw new ArgumentException(AgentVersionMessages.ModelControlCharacters, nameof(model));
         }
 
         return !string.Equals(value, AgentVersion.UnconfiguredModel, StringComparison.OrdinalIgnoreCase) ? value
-            : throw new ArgumentException("Enter a model identifier.", nameof(model));
+            : throw new ArgumentException(AgentVersionMessages.ModelRequired, nameof(model));
     }
 
     private static decimal? ValidateTemperature(decimal? value)
@@ -120,6 +120,6 @@ public sealed class ProjectAgentVersion : Base
             return value;
         }
 
-        throw new ArgumentOutOfRangeException(nameof(value), "Use 0 to 1 with at most two decimal places.");
+        throw new ArgumentOutOfRangeException(nameof(value), AgentVersionMessages.TemperatureRange);
     }
 }

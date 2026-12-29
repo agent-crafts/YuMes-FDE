@@ -11,7 +11,7 @@ public sealed class ProjectAgent : Base
 
     private ProjectAgent(Guid projectId, Guid agentId)
     {
-        ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException("Project is required.");
+        ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException(ProjectMessages.Required);
         AgentId = agentId != Guid.Empty ? agentId : throw new ArgumentException("Agent is required.");
     }
 
