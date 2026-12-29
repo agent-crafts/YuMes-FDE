@@ -61,18 +61,17 @@
                     <section class="panel studio-profile-panel studio-management-panel">
                         <h2>Tool availability</h2>
                         <p>Manage availability in each assigned agent’s Tools tab within its project.</p>
-                        <div class="mcp-management-actions">
-                            <a class="btn" asp-action="Profile" asp-route-id="@tool.Id" asp-route-projectId="@project?.Id"
-                               asp-route-tab="manage-agents">View assigned agents</a>
-                        </div>
                     </section>
                     @if (owner)
                     {
                         <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete tool</h2>
-                            <p>@(Model.IsReferenced ? "This tool is assigned to agents and cannot be deleted. Disable it for each agent instead." : "Delete this tool. Its record is retained.")</p>
+                            <p>@(Model.IsReferenced ? "Agents use this tool, so it cannot be deleted." : "Delete this tool. Its record is retained.")</p>
                             <div class="mcp-management-actions">
-                                <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog" aria-controls="tool-delete-dialog" disabled="@Model.IsReferenced">Delete tool</button>
+                                <span title="@(Model.IsReferenced ? "Agents use this tool, so it cannot be deleted." : null)">
+                                    <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog"
+                                            aria-controls="tool-delete-dialog" disabled="@Model.IsReferenced">Delete tool</button>
+                                </span>
                             </div>
                         </section>
                     }
