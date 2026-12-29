@@ -31,9 +31,20 @@
                     <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
                     <span class="studio-model-badge" title="Project-enabled tool assignments, independent of agent availability and individual user permissions">Tools: @agent.ActiveToolCount</span>
                     </div>
+                    <div class="studio-card-actions">
+                        <button type="button" class="btn studio-icon-button"
+                                data-playground-url="@Url.Action("Playground", "Agents", new { id = agent.Id, projectId })"
+                                aria-label="Open Playground for @agent.Name" title="Open Playground"
+                                aria-haspopup="dialog" aria-controls="agent-playground-dialog"
+                                disabled="@(agent.Status != AgentStatus.Active || string.IsNullOrWhiteSpace(agent.ActiveModel))">
+                            @await Html.PartialAsync("_SidebarIcon", "playground")
+                        </button>
+                    </div>
                 </div>
             </li>
         }
     </ul>
     }
 </section>
+
+<dialog id="agent-playground-dialog" class="studio-profile-dialog studio-playground" aria-label="Agent Playground"></dialog>
