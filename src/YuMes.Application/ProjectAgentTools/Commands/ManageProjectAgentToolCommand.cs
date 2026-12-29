@@ -23,8 +23,6 @@ public sealed class ManageProjectAgentToolHandler(
     IProjectAgentToolRepository assignments,
     IToolRepository tools,
     IMcpToolRepository remoteTools,
-    IMcpServerRepository servers,
-    IProjectMcpServerRepository integrations,
     IUnitOfWork work)
     : ICommandHandler<ManageProjectAgentToolCommand, ToolManagementResult>
 {
@@ -75,22 +73,20 @@ public sealed class ManageProjectAgentToolHandler(
                 return ToolManagementResult.Saved;
             }
 
-            foreach (var tool in selected)
+            if (selected.Any(tool => !tool.IsActive || existing.ContainsKey(tool.Id)))
             {
-                if (!tool.IsActive || existing.ContainsKey(tool.Id))
+                return ToolManagementResult.Invalid;
+            }
+
+            var mcpToolIds = selected.Where(tool => tool.Type == ToolType.Mcp)
+                .Select(tool => tool.Id)
+                .ToArray();
+            if (mcpToolIds.Length > 0)
+            {
+                var available = await remoteTools.ListAvailableToolIdsForProjectAsync(command.ProjectId, mcpToolIds, ct);
+                if (mcpToolIds.Any(id => !available.Contains(id)))
                 {
                     return ToolManagementResult.Invalid;
-                }
-
-                if (tool.Type == ToolType.Mcp)
-                {
-                    var remote = await remoteTools.GetByToolIdAsync(tool.Id, ct);
-                    if (remote is null ||
-                        await servers.GetByIdAsync(remote.McpServerId, ct) is not { IsActive: true } ||
-                        await integrations.GetAsync(command.ProjectId, remote.McpServerId, ct) is not { IsEnabled: true })
-                    {
-                        return ToolManagementResult.Invalid;
-                    }
                 }
             }
 

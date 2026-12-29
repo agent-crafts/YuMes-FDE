@@ -109,6 +109,22 @@ public sealed class AgentToolManagementTests
         Assert.Equal(expected == ToolManagementResult.Saved ? 1 : 0, fixture.Availability.Count);
     }
 
+    [Theory]
+    [InlineData(true, ToolManagementResult.Saved)]
+    [InlineData(false, ToolManagementResult.Invalid)]
+    public async Task Adding_mcp_tools_checks_project_availability_in_one_batch(
+        bool available, ToolManagementResult expected)
+    {
+        var fixture = new Fixture(owner: false, manager: true, type: ToolType.Mcp, mcpAvailable: available);
+
+        var result = await fixture.Manage.Handle(new(fixture.Project.Id, fixture.Agent.Id,
+            [fixture.Tool.Id], ProjectAgentToolOperation.Add), default);
+
+        Assert.Equal(expected, result);
+        Assert.Equal(1, fixture.McpBatchReads);
+        Assert.Equal(expected == ToolManagementResult.Saved ? 1 : 0, fixture.Availability.Count);
+    }
+
     [Fact]
     public async Task Removing_a_project_tool_does_not_change_other_projects()
     {
@@ -189,7 +205,8 @@ public sealed class AgentToolManagementTests
         public Agent Agent { get; } = Agent.Create("Agent", null, Guid.NewGuid());
         public ProjectAgent ProjectAgent { get; }
         public ProjectAgent OtherProjectAgent { get; }
-        public Tool Tool { get; } = Tool.Create("search", "Search", "Search tool", ToolType.Native);
+        public Tool Tool { get; }
+        public int McpBatchReads { get; private set; }
         public List<ProjectAgentTool> Availability { get; } = [];
         public TestWork Work { get; } = new();
         public ManageProjectAgentToolHandler Manage { get; }
@@ -199,8 +216,9 @@ public sealed class AgentToolManagementTests
         public DeleteToolHandler Delete { get; }
         public GetAgentToolsHandler List { get; }
 
-        public Fixture(bool owner, bool manager)
+        public Fixture(bool owner, bool manager, ToolType type = ToolType.Native, bool mcpAvailable = true)
         {
+            Tool = YuMes.Domain.Entities.Tool.Create("search", "Search", "Search tool", type, type == ToolType.Mcp ? """{"type":"object"}""" : null);
             ProjectAgent = YuMes.Domain.Entities.ProjectAgent.Create(Project.Id, Agent.Id);
             OtherProjectAgent = YuMes.Domain.Entities.ProjectAgent.Create(Guid.NewGuid(), Agent.Id);
             var user = owner ? User.CreateOwner("owner", "owner@example.com")
@@ -271,8 +289,17 @@ public sealed class AgentToolManagementTests
                     Equals(item.ProjectAgentId, args![0]) && Equals(item.ToolId, args[1])));
             });
 
+            var remoteTools = TestProxy<IMcpToolRepository>.Create((method, args) =>
+            {
+                Assert.Equal(nameof(IMcpToolRepository.ListAvailableToolIdsForProjectAsync), method.Name);
+                Assert.Equal(Project.Id, args![0]);
+                Assert.Contains(Tool.Id, (IReadOnlyCollection<Guid>)args[1]!);
+                McpBatchReads++;
+                return Task.FromResult<IReadOnlySet<Guid>>(mcpAvailable ? new HashSet<Guid> { Tool.Id } : new HashSet<Guid>());
+            });
+
             Manage = new(new ProjectManagementAccess(context, projects, users), projectAgents, projectTools,
-                tools, null!, null!, null!, Work);
+                tools, remoteTools, Work);
             Status = new(projectAgents, tools, null!, null!, projectTools,
                 new ProjectManagementAccess(context, projects, users), Work);
             Remove = new(tools, agents, context, users, Work);
