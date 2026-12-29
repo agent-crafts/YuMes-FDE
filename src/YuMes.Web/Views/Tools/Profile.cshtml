@@ -23,10 +23,11 @@
         <profile-header>
             <div class="studio-profile-identity">
                 <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", toolIcon)</span>
-                <div><h1 id="tool-heading">@tool.DisplayName</h1><div class="studio-profile-labels"><span>@tool.Type Tool</span>@if (Model.IntegrationId.HasValue && Model.IntegrationName is not null) {
-                    <a class="tool-integration-link" asp-controller="McpServers" asp-action="Profile" asp-route-id="@Model.IntegrationId" asp-route-projectId="@project?.Id">@Model.IntegrationName</a>
-                }
-            </div></div>
+                <div>
+                    <h1 id="tool-heading">@tool.DisplayName</h1><div class="studio-profile-labels">
+                    <span>@tool.Type Tool</span>
+                </div>
+            </div>
         </div>
         @if (owner)
         {
@@ -59,14 +60,16 @@
             @if (owner)
             {
                 <div class="studio-profile-stack tool-overview-management">
-                    <div class="mcp-management-grid">
+                    <div class="mcp-management-grid-">
                         <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete tool</h2>
                             <p>@(Model.IsReferenced ? "Remove this tool from assigned agents before deleting it." : "Delete this tool. Its record is retained.")</p>
                             <div class="mcp-management-actions">
                                 <span title="@(Model.IsReferenced ? "Remove this tool from assigned agents before deleting it." : null)">
                                     <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog"
-                                            aria-controls="tool-delete-dialog" disabled="@Model.IsReferenced">Delete tool</button>
+                                            aria-controls="tool-delete-dialog" disabled="@Model.IsReferenced">
+                                        Delete tool
+                                    </button>
                                 </span>
                             </div>
                         </section>
