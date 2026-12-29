@@ -66,9 +66,9 @@
                     {
                         <section class="panel studio-profile-panel studio-management-panel">
                             <h2>Delete tool</h2>
-                            <p>@(Model.IsReferenced ? "Agents use this tool, so it cannot be deleted." : "Delete this tool. Its record is retained.")</p>
+                            <p>@(Model.IsReferenced ? "Remove this tool from assigned agents before deleting it." : "Delete this tool. Its record is retained.")</p>
                             <div class="mcp-management-actions">
-                                <span title="@(Model.IsReferenced ? "Agents use this tool, so it cannot be deleted." : null)">
+                                <span title="@(Model.IsReferenced ? "Remove this tool from assigned agents before deleting it." : null)">
                                     <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog"
                                             aria-controls="tool-delete-dialog" disabled="@Model.IsReferenced">Delete tool</button>
                                 </span>

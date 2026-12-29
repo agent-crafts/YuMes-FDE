@@ -96,7 +96,7 @@ public sealed class ToolsController(ISender sender) : Controller
         if (result == ToolManagementResult.Conflict) return Conflict("Tool changed concurrently. Reload and retry.");
         if (result == ToolManagementResult.InUse)
         {
-            TempData["ToolNotice"] = "This tool is assigned to agents and cannot be deleted. Disable it for each agent instead.";
+            TempData["ToolNotice"] = "Remove this tool from assigned agents before deleting it.";
             TempData["ToolNoticeError"] = true;
             return RedirectToAction(nameof(Profile), new { id, projectId });
         }

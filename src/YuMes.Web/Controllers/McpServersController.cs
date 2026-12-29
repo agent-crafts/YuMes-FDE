@@ -385,7 +385,7 @@ public sealed class McpServersController(
         SetToolNotice(result == ToolManagementResult.Saved, result switch
         {
             ToolManagementResult.Saved => "Tool deleted.",
-            ToolManagementResult.InUse => "This tool is assigned to agents and cannot be deleted. Disable it for each agent instead.",
+            ToolManagementResult.InUse => "Remove this tool from assigned agents before deleting it.",
             _ => "Unable to delete tool. Check the exact name and try again."
         });
 
@@ -427,7 +427,7 @@ public sealed class McpServersController(
         if (result == IntegrationManagementResult.Invalid) return BadRequest();
         if (result == IntegrationManagementResult.InUse)
         {
-            SetToolNotice(false, "Agents use this integration’s tools, so it cannot be deleted.");
+            SetToolNotice(false, "Remove its tools from assigned agents before deleting it.");
             return RedirectToAction(nameof(Profile), new { id });
         }
         if (result != IntegrationManagementResult.Saved)

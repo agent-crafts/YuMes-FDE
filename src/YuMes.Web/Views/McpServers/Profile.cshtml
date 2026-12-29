@@ -63,7 +63,7 @@
 
                 <partial name="_ModalHeading" model='new ModalModel("mcp-manage-title", $"{statusAction} {Model.Name}?", "trash")' />
                 <div data-mcp-confirmation-message class="studio-delete-message">
-                    <p data-mcp-confirmation-description>Delete this integration. Its record is retained. Integrations with tools assigned to agents cannot be deleted.</p>
+                    <p data-mcp-confirmation-description>Delete this integration. Its record is retained.</p>
                     <dl class="studio-metadata studio-confirmation-details">
                         <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", Model.Name)</dd></div>
                         <div><dt>Host</dt><dd>@(new Uri(Model.Endpoint).Host)</dd></div>
@@ -152,9 +152,9 @@
                         {
                             <section class="panel studio-profile-panel studio-management-panel">
                                 <h2>Delete integration</h2>
-                                <p>@(hasReferencedTools ? "Agents use this integration’s tools, so it cannot be deleted." : "Delete this integration. Its record is retained.")</p>
+                                <p>@(hasReferencedTools ? "Remove its tools from assigned agents before deleting it." : "Delete this integration. Its record is retained.")</p>
                                 <div class="mcp-management-actions">
-                                    <span title="@(hasReferencedTools ? "Agents use this integration’s tools, so it cannot be deleted." : null)">
+                                    <span title="@(hasReferencedTools ? "Remove its tools from assigned agents before deleting it." : null)">
                                         <button type="button" class="btn studio-danger" data-mcp-manage-open aria-haspopup="dialog"
                                                 aria-controls="mcp-manage-dialog" disabled="@hasReferencedTools">
                                             Delete integration
