@@ -1,6 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-
-using YuMes.Domain.Consts;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Entities;
@@ -34,7 +32,7 @@ public sealed class ConversationMessage : Base
         ArgumentOutOfRangeException.ThrowIfLessThan(sequence, 1);
         if (!Enum.IsDefined(role))
         {
-            throw new ArgumentOutOfRangeException(nameof(role), ConversationMessages.DefinedRoleRequired);
+            throw new ArgumentOutOfRangeException(nameof(role), "Use a defined message role.");
         }
 
         var limit = ContentLimitFor(role);
@@ -73,7 +71,7 @@ public sealed class ConversationMessage : Base
     {
         ConversationMessageRole.User => UserContentLimit,
         ConversationMessageRole.Assistant => AssistantContentLimit,
-        _ => throw new ArgumentOutOfRangeException(nameof(role), ConversationMessages.DefinedRoleRequired),
+        _ => throw new ArgumentOutOfRangeException(nameof(role), "Use a defined message role."),
     };
 
     public Guid ConversationId { get; }

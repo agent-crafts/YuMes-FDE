@@ -1,7 +1,6 @@
 using YuMes.Domain.Catalogs;
-using YuMes.Domain.Consts;
-using YuMes.Domain.Enums;
 using YuMes.Domain.Services;
+using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Entities;
 
@@ -22,7 +21,7 @@ public sealed class McpServer : Base
             !Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) ||
             uri.Scheme != Uri.UriSchemeHttps || string.IsNullOrEmpty(uri.Host) ||
             !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Fragment))
-            throw new ArgumentException(McpServerMessages.AbsoluteHTTPSEndpointWithoutCredentials, nameof(endpoint));
+            throw new ArgumentException("An absolute HTTPS endpoint without credentials or fragment is required.", nameof(endpoint));
         return endpoint;
     }
 
@@ -58,7 +57,7 @@ public sealed class McpServer : Base
     {
         if (!McpConfigurationFields.TryParse(fields, out var parsed))
         {
-            throw new ArgumentException(McpServerMessages.InvalidConfigurationFields, nameof(fields));
+            throw new ArgumentException("Invalid configuration fields.", nameof(fields));
         }
 
         var normalized = System.Text.Json.JsonSerializer.Serialize(parsed);
@@ -76,7 +75,7 @@ public sealed class McpServer : Base
         if (!Enum.IsDefined(authenticationType))
             throw new ArgumentOutOfRangeException(nameof(authenticationType));
         if (!McpServerIcons.IsValid(icon))
-            throw new ArgumentException(McpServerMessages.UnknownMCPServerIcon, nameof(icon));
+            throw new ArgumentException("Unknown MCP server icon.", nameof(icon));
     }
 
     public void SoftDelete()

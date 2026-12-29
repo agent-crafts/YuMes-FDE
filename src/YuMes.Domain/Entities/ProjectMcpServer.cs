@@ -1,8 +1,5 @@
 using System.Text.Json;
 
-using YuMes.Domain.Consts;
-
-
 namespace YuMes.Domain.Entities;
 
 /// <summary>Non-secret integration configuration values and activation for one project.</summary>
@@ -12,8 +9,8 @@ public sealed class ProjectMcpServer : Base
 
     private ProjectMcpServer(Guid projectId, Guid mcpServerId, bool isEnabled, string configurationValues)
     {
-        ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException(ProjectMessages.Required);
-        McpServerId = mcpServerId != Guid.Empty ? mcpServerId : throw new ArgumentException(ProjectMessages.IntegrationRequired);
+        ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException("Project is required.");
+        McpServerId = mcpServerId != Guid.Empty ? mcpServerId : throw new ArgumentException("Integration is required.");
         Update(isEnabled, configurationValues);
     }
 
@@ -28,7 +25,7 @@ public sealed class ProjectMcpServer : Base
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(protectedCredential);
         if (expiresAtUtc <= DateTimeOffset.UtcNow)
-            throw new ArgumentException(ProjectMessages.CredentialHasExpired, nameof(expiresAtUtc));
+            throw new ArgumentException("Credential has expired.", nameof(expiresAtUtc));
         ProtectedCredential = protectedCredential;
         ExpiresAtUtc = expiresAtUtc?.ToUniversalTime();
         MarkUpdated();
@@ -47,7 +44,7 @@ public sealed class ProjectMcpServer : Base
     public void Update(bool isEnabled, string configurationValues)
     {
         if (string.IsNullOrWhiteSpace(configurationValues) || configurationValues.Length > ConfigurationValuesLimit)
-            throw new ArgumentException(ProjectMessages.ProvideValidConfigurationValuesObject, nameof(configurationValues));
+            throw new ArgumentException("Provide a valid configuration values object.", nameof(configurationValues));
         try
         {
             using var document = JsonDocument.Parse(configurationValues, new JsonDocumentOptions { MaxDepth = 4 });
@@ -56,9 +53,9 @@ public sealed class ProjectMcpServer : Base
                     string.IsNullOrWhiteSpace(p.Name)) ||
                 document.RootElement.EnumerateObject().Select(p => p.Name).Distinct(StringComparer.Ordinal).Count() !=
                 document.RootElement.EnumerateObject().Count())
-                throw new ArgumentException(ProjectMessages.ConfigurationValuesMustContainUnique, nameof(configurationValues));
+                throw new ArgumentException("Configuration values must contain unique names and string values.", nameof(configurationValues));
         }
-        catch (JsonException ex) { throw new ArgumentException(ProjectMessages.InvalidConfigurationValuesJSON, nameof(configurationValues), ex); }
+        catch (JsonException ex) { throw new ArgumentException("Invalid configuration values JSON.", nameof(configurationValues), ex); }
 
         IsEnabled = isEnabled;
         ConfigurationValues = configurationValues.Trim();

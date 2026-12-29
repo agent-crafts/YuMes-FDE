@@ -1,4 +1,3 @@
-using YuMes.Domain.Consts;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Entities;
@@ -12,8 +11,8 @@ public sealed class ProjectAgent : Base
 
     private ProjectAgent(Guid projectId, Guid agentId)
     {
-        ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException(ProjectMessages.Required);
-        AgentId = agentId != Guid.Empty ? agentId : throw new ArgumentException(ProjectMessages.AgentRequired);
+        ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException("Project is required.");
+        AgentId = agentId != Guid.Empty ? agentId : throw new ArgumentException("Agent is required.");
     }
 
     public Guid ProjectId { get; private set; }
@@ -26,12 +25,12 @@ public sealed class ProjectAgent : Base
     {
         if (versions.Count != 0)
         {
-            throw new InvalidOperationException(ProjectMessages.ProjectVersionsAlreadyExist);
+            throw new InvalidOperationException("Project versions already exist.");
         }
 
         if (source.AgentId != AgentId || source.Status != AgentVersionStatus.Active || !source.HasConfiguredModel)
         {
-            throw new ArgumentException(ProjectMessages.ActiveVersionAssignedCatalogAgent, nameof(source));
+            throw new ArgumentException("An active version of the assigned catalog agent is required.", nameof(source));
         }
 
         var version = ProjectAgentVersion.Create(Id, source.Id, 1, source.Instructions, source.Model, source.Temperature, source.ReasoningEffort);
@@ -46,7 +45,7 @@ public sealed class ProjectAgent : Base
     {
         if (versions.Count == 0)
         {
-            throw new InvalidOperationException(ProjectMessages.InitializeProjectVersionFirst);
+            throw new InvalidOperationException("Initialize the project version first.");
         }
 
         var number = checked(versions.Max(v => v.VersionNumber) + 1);
@@ -65,7 +64,7 @@ public sealed class ProjectAgent : Base
     {
         if (!versions.Contains(version))
         {
-            throw new ArgumentException(ProjectMessages.VersionDoesNotBelongProject, nameof(version));
+            throw new ArgumentException("Version does not belong to this project agent.", nameof(version));
         }
 
         version.UpdateDraft(instructions, model, temperature, reasoningEffort);
@@ -78,7 +77,7 @@ public sealed class ProjectAgent : Base
             || version.Status is not (AgentVersionStatus.Draft or AgentVersionStatus.Archived)
             || !version.HasConfiguredModel)
         {
-            throw new InvalidOperationException(ProjectMessages.ConfiguredDraftArchivedVersionProject);
+            throw new InvalidOperationException("Only a configured draft or archived version of this project agent can be activated.");
         }
 
         versions.SingleOrDefault(v => v.Status == AgentVersionStatus.Active)?.Archive();

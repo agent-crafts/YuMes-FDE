@@ -1,13 +1,11 @@
-using YuMes.Domain.Consts;
-
 namespace YuMes.Domain.Entities;
 
 public sealed class AgentTool : Base
 {
     private AgentTool(Guid toolId, Guid agentId)
     {
-        if (toolId == Guid.Empty) throw new ArgumentException(AgentToolMessages.InvalidToolID, nameof(toolId));
-        if (agentId == Guid.Empty) throw new ArgumentException(AgentToolMessages.InvalidAgentID, nameof(agentId));
+        if (toolId == Guid.Empty) throw new ArgumentException("Invalid tool ID.", nameof(toolId));
+        if (agentId == Guid.Empty) throw new ArgumentException("Invalid agent ID.", nameof(agentId));
         ToolId = toolId;
         AgentId = agentId;
     }

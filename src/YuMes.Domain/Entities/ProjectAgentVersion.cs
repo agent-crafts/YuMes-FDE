@@ -1,4 +1,3 @@
-using YuMes.Domain.Consts;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Entities;
@@ -74,7 +73,7 @@ public sealed class ProjectAgentVersion : Base
     {
         if (Status != AgentVersionStatus.Draft)
         {
-            throw new InvalidOperationException(AgentVersionMessages.DraftRequired);
+            throw new InvalidOperationException("Only drafts can be edited.");
         }
 
         var newInstructions = Agent.ValidateText(instructions, AgentVersion.InstructionsLimit, nameof(instructions));
@@ -107,11 +106,11 @@ public sealed class ProjectAgentVersion : Base
 
         if (value.Any(char.IsControl))
         {
-            throw new ArgumentException(AgentVersionMessages.ModelControlCharacters, nameof(model));
+            throw new ArgumentException("Model identifiers cannot contain control characters.", nameof(model));
         }
 
         return !string.Equals(value, AgentVersion.UnconfiguredModel, StringComparison.OrdinalIgnoreCase) ? value
-            : throw new ArgumentException(AgentVersionMessages.ModelRequired, nameof(model));
+            : throw new ArgumentException("Enter a model identifier.", nameof(model));
     }
 
     private static decimal? ValidateTemperature(decimal? value)
@@ -121,6 +120,6 @@ public sealed class ProjectAgentVersion : Base
             return value;
         }
 
-        throw new ArgumentOutOfRangeException(nameof(value), AgentVersionMessages.TemperatureRange);
+        throw new ArgumentOutOfRangeException(nameof(value), "Use 0 to 1 with at most two decimal places.");
     }
 }

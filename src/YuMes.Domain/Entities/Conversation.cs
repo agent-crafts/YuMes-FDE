@@ -1,4 +1,3 @@
-using YuMes.Domain.Consts;
 using YuMes.Domain.Enums;
 
 namespace YuMes.Domain.Entities;
@@ -24,13 +23,13 @@ public sealed class Conversation : Base
     {
         if (ownerUserId == Guid.Empty)
         {
-            throw new ArgumentException(ConversationMessages.OwnerRequired, nameof(ownerUserId));
+            throw new ArgumentException("Owner is required.", nameof(ownerUserId));
         }
 
         ArgumentNullException.ThrowIfNull(version);
         if (version.Status != AgentVersionStatus.Active || !version.HasConfiguredModel)
         {
-            throw new ArgumentException(ConversationMessages.NewConversationRequiresActiveConfigured, nameof(version));
+            throw new ArgumentException("A new conversation requires an active, configured agent version.", nameof(version));
         }
 
         return new(ownerUserId, version.Id);

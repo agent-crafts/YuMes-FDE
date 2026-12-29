@@ -1,5 +1,3 @@
-using YuMes.Domain.Consts;
-
 namespace YuMes.Domain.Entities;
 
 public sealed class Project : Base
@@ -28,7 +26,7 @@ public sealed class Project : Base
 
     public void Update(string name, string? description, string? logoUrl)
     {
-        if (!IsActive) throw new InvalidOperationException(ProjectMessages.InactiveUpdate);
+        if (!IsActive) throw new InvalidOperationException("An inactive project cannot be updated.");
 
         var newName = Agent.ValidateText(name, NameLimit, nameof(name));
         var newDescription = CleanOptional(description, DescriptionLimit, nameof(description));
@@ -42,8 +40,8 @@ public sealed class Project : Base
 
     public void AssignProjectManager(Guid userId)
     {
-        if (!IsActive) throw new InvalidOperationException(ProjectMessages.InactiveUpdate);
-        if (userId == Guid.Empty) throw new ArgumentException(ProjectMessages.UserIdRequired, nameof(userId));
+        if (!IsActive) throw new InvalidOperationException("An inactive project cannot be updated.");
+        if (userId == Guid.Empty) throw new ArgumentException("A user identifier is required.", nameof(userId));
         if (ProjectManagerId == userId) return;
         ProjectManagerId = userId;
         MarkUpdated();
