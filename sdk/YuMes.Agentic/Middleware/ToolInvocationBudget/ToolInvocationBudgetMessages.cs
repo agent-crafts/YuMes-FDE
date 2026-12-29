@@ -1,4 +1,4 @@
-namespace YuMes.Agentic.Consts;
+namespace YuMes.Agentic.Middleware.ToolInvocationBudget;
 
 internal static class ToolInvocationBudgetMessages
 {

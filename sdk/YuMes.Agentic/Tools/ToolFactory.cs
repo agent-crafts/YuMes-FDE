@@ -1,7 +1,5 @@
 using Microsoft.Extensions.AI;
 
-using YuMes.Agentic.Consts;
-
 namespace YuMes.Agentic.Tools;
 
 /// <summary>Coordinates tool validation and creation using registered factories.</summary>

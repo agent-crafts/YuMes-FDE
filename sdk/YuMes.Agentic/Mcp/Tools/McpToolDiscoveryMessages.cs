@@ -1,4 +1,4 @@
-namespace YuMes.Agentic.Consts;
+namespace YuMes.Agentic.Mcp.Tools;
 
 internal static class McpToolDiscoveryMessages
 {

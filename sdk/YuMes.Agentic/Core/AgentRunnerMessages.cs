@@ -1,4 +1,4 @@
-namespace YuMes.Agentic.Consts;
+namespace YuMes.Agentic.Core;
 
 internal static class AgentRunnerMessages
 {

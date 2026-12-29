@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
-using YuMes.Agentic.Consts;
 using YuMes.Agentic.Core;
 
 namespace YuMes.Agentic.Middleware;

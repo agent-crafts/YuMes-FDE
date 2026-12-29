@@ -1,4 +1,4 @@
-namespace YuMes.Agentic.Consts;
+namespace YuMes.Agentic.Mcp.Transport;
 
 internal static class McpHttpHandlerFactoryMessages
 {

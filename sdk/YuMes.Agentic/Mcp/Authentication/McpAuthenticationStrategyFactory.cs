@@ -1,7 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 
-using YuMes.Agentic.Consts;
-
 namespace YuMes.Agentic.Mcp.Authentication;
 
 /// <summary>Creates the authentication strategy for a credential type.</summary>

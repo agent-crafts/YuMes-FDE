@@ -1,8 +1,6 @@
 using Microsoft.Extensions.AI;
 using OpenAI;
 
-using YuMes.Agentic.Consts;
-
 namespace YuMes.Agentic.Providers.OpenAI;
 
 /// <summary>Creates OpenAI chat clients backed by the Responses API.</summary>

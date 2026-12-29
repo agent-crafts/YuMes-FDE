@@ -1,7 +1,5 @@
 using Microsoft.Extensions.AI;
 
-using YuMes.Agentic.Consts;
-
 namespace YuMes.Agentic.Tools;
 
 /// <summary>Creates callable AI functions from application function definitions.</summary>

@@ -1,4 +1,4 @@
-namespace YuMes.Agentic.Consts;
+namespace YuMes.Agentic.Mcp.Authentication;
 
 internal static class McpAuthenticationHandlerMessages
 {

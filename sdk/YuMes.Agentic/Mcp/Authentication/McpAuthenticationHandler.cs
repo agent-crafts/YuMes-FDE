@@ -1,4 +1,3 @@
-using YuMes.Agentic.Consts;
 using YuMes.Agentic.Mcp;
 
 namespace YuMes.Agentic.Mcp.Authentication;

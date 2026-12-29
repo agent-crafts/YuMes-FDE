@@ -1,4 +1,4 @@
-namespace YuMes.Agentic.Consts;
+namespace YuMes.Agentic.Context;
 
 internal static class ContextValidatorMessages
 {

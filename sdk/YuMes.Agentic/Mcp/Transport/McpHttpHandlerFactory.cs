@@ -1,8 +1,6 @@
 using System.Net.Sockets;
 using System.Net;
 
-using YuMes.Agentic.Consts;
-
 namespace YuMes.Agentic.Mcp.Transport;
 
 /// <summary>Creates HTTP handlers restricted to public HTTPS connections.</summary>
