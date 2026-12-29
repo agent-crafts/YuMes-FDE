@@ -24,4 +24,6 @@ internal sealed class ProjectAgentToolRepository(YuMesDbContext context) : IProj
         context.ProjectAgentTools.RemoveRange(await context.ProjectAgentTools.Where(x => x.ToolId == toolId).ToListAsync(token));
 
     public void Add(ProjectAgentTool tool) => context.ProjectAgentTools.Add(tool);
+
+    public void Remove(ProjectAgentTool tool) => context.ProjectAgentTools.Remove(tool);
 }

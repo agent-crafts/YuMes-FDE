@@ -100,6 +100,59 @@ public sealed class AgentsController(
         return View("Profile", profile.Agent);
     }
 
+    [HttpPost("/projects/{projectId:guid}/agents/{id:guid}/tools/add")]
+    public async Task<IActionResult> AddProjectTool(
+        [FromRoute] Guid projectId,
+        [FromRoute] Guid id,
+        [FromForm] Guid toolId,
+        CancellationToken token)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest();
+        }
+
+        var result = await sender.Send(
+            new ManageProjectAgentToolCommand(projectId, id, toolId, ProjectAgentToolOperation.Add), token);
+        return ProjectToolResult(result, projectId, id, "Tool assigned to this project agent.");
+    }
+
+    [HttpPost("/projects/{projectId:guid}/agents/{id:guid}/tools/{toolId:guid}/remove")]
+    public async Task<IActionResult> RemoveProjectTool(
+        [FromRoute] Guid projectId,
+        [FromRoute] Guid id,
+        [FromRoute] Guid toolId,
+        [FromForm] string? confirmationName,
+        CancellationToken token)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest();
+        }
+
+        var result = await sender.Send(new ManageProjectAgentToolCommand(
+            projectId, id, toolId, ProjectAgentToolOperation.Remove, confirmationName), token);
+        return ProjectToolResult(result, projectId, id, "Tool removed from this project agent.");
+    }
+
+    private IActionResult ProjectToolResult(ToolManagementResult result, Guid projectId, Guid id, string notice)
+    {
+        if (result == ToolManagementResult.ProjectChanged || result == ToolManagementResult.NotFound ||
+            result == ToolManagementResult.AgentToolNotFound)
+        {
+            return NotFound();
+        }
+
+        TempData["AgentNoticeError"] = result != ToolManagementResult.Saved;
+        TempData["AgentNotice"] = result switch
+        {
+            ToolManagementResult.Saved => notice,
+            ToolManagementResult.ConfirmationMismatch => "The name must match the tool’s current display name exactly.",
+            _ => "The tool could not be assigned. Check the tool and its project integration, then retry."
+        };
+        return RedirectToAction(nameof(ProjectProfile), new { projectId, id, tab = "tools" });
+    }
+
     [HttpPost("/projects/{projectId:guid}/agents/{id:guid}/tools/{toolId:guid}/status")]
     public async Task<IActionResult> SetToolStatus(
         Guid id,

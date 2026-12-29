@@ -42,7 +42,7 @@ public sealed class GetAgentToolsHandler(
             : new Dictionary<Guid, ToolStatus>();
 
         var assigned = (await tools.ListAsync(token))
-            .Where(tool => tool.IsAllowed(query.AgentId))
+            .Where(tool => query.ProjectId.HasValue ? statuses.ContainsKey(tool.Id) : tool.IsAllowed(query.AgentId))
             .OrderBy(tool => tool.DisplayName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(tool => tool.Id)
             .Select(tool => new AgentToolSummary(
