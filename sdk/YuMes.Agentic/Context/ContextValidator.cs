@@ -1,4 +1,3 @@
-
 namespace YuMes.Agentic.Context;
 
 /// <summary>Validates the shape and size of host-supplied context.</summary>

@@ -32,7 +32,7 @@ internal sealed class ToolMiddlewareAdapter(
         async ValueTask<object?> InvokeNextAsync(CancellationToken token)
         {
             if (Interlocked.Exchange(ref invoked, 1) != 0)
-                throw new InvalidOperationException(ToolMiddlewareAdapterMessages.MiddlewareMayInvokeNextOnce);
+                throw new InvalidOperationException("Middleware may invoke next only once.");
 
             using var nextScope = CancellationTokenSource.CreateLinkedTokenSource(invocationToken, token);
             nextScope.Token.ThrowIfCancellationRequested();

@@ -12,7 +12,7 @@ internal sealed class OpenAIChatClientFactory(string? apiKey, string? defaultMod
 
         if (string.IsNullOrWhiteSpace(apiKey))
         {
-            throw new InvalidOperationException(OpenAIChatClientFactoryMessages.OpenAIAPIKeyNotConfigured);
+            throw new InvalidOperationException("OpenAI API key is not configured.");
         }
 
         var client = new OpenAIClient(apiKey);
@@ -31,12 +31,12 @@ internal sealed class OpenAIChatClientFactory(string? apiKey, string? defaultMod
 
         if (string.IsNullOrWhiteSpace(selectedModel))
         {
-            throw new InvalidOperationException(OpenAIChatClientFactoryMessages.OpenAIModelNotConfigured);
+            throw new InvalidOperationException("OpenAI model is not configured.");
         }
 
         if (selectedModel.Any(char.IsControl))
         {
-            throw new InvalidOperationException(OpenAIChatClientFactoryMessages.OpenAIModelIdentifierInvalid);
+            throw new InvalidOperationException("OpenAI model identifier is invalid.");
         }
 
         return selectedModel.Trim();

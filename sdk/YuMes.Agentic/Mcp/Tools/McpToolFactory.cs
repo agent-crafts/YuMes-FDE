@@ -1,6 +1,6 @@
+using YuMes.Agentic.Mcp.Clients;
 using Microsoft.Extensions.AI;
 using ModelContextProtocol.Client;
-using YuMes.Agentic.Mcp.Clients;
 using YuMes.Agentic.Mcp;
 using YuMes.Agentic.Tools;
 
@@ -26,7 +26,7 @@ internal sealed class McpToolFactory(McpClientScope scope) : IToolFactory
 
         // Authorize before connecting to the remote server.
         if (!await mcpDefinition.Authorize!(cancellationToken))
-            throw new UnauthorizedAccessException(ToolMessages.AccessDenied);
+            throw new UnauthorizedAccessException("Tool access denied.");
 
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -34,7 +34,7 @@ internal sealed class McpToolFactory(McpClientScope scope) : IToolFactory
             mcpDefinition.Connection, cancellationToken);
 
         var remoteTool = remoteTools.SingleOrDefault(tool => tool.Name == mcpDefinition.RemoteName)
-            ?? throw new InvalidOperationException(McpToolFactoryMessages.ConfiguredMCPToolWasNot);
+            ?? throw new InvalidOperationException("Configured MCP tool was not found.");
 
         var alias = ReserveUniqueName(mcpDefinition.Name, names);
         var function = new NamedFunction(remoteTool, alias, mcpDefinition.Description);
@@ -49,7 +49,7 @@ internal sealed class McpToolFactory(McpClientScope scope) : IToolFactory
         ArgumentException.ThrowIfNullOrWhiteSpace(definition.RemoteName, "mcp.RemoteName");
 
         if (definition.Authorize is null)
-            throw new UnauthorizedAccessException(McpToolFactoryMessages.MCPToolAuthorizationRequired);
+            throw new UnauthorizedAccessException("MCP tool authorization is required.");
     }
 
     private async Task<IList<McpClientTool>> GetRemoteToolsAsync(

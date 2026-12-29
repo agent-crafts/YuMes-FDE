@@ -21,7 +21,7 @@ internal sealed class ToolFactory(IEnumerable<IToolFactory> factories)
         {
             ValidateDefinition(definition);
             var factory = available.SingleOrDefault(f => f.CanCreate(definition))
-                ?? throw new NotSupportedException(ToolFactoryMessages.UnsupportedToolDefinitionType);
+                ?? throw new NotSupportedException("Unsupported tool definition type.");
             factory.Validate(definition, names);
             plans.Add((definition, factory));
         }
@@ -46,7 +46,7 @@ internal sealed class ToolFactory(IEnumerable<IToolFactory> factories)
 
         if (definition.Name.Length > MaxToolNameLength ||
             !definition.Name.All(IsValidNameCharacter))
-            throw new ArgumentException(ToolFactoryMessages.InvalidToolName, nameof(definition));
+            throw new ArgumentException("Invalid tool name.", nameof(definition));
     }
 
     private static bool IsValidNameCharacter(char character) =>

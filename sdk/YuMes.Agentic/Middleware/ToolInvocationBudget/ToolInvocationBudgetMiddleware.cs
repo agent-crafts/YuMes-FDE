@@ -24,7 +24,7 @@ internal sealed class ToolInvocationBudgetMiddleware(
         var invocationCount = Interlocked.Increment(ref _invocationCount);
         if (IsBudgetExceeded(invocationCount, maxToolInvocations))
         {
-            var reason = ToolInvocationBudgetMessages.Exceeded(maxToolInvocations);
+            var reason = $"Agent tool invocation budget exceeded ({maxToolInvocations} calls maximum).";
 
             // Abort the entire run rather than only rejecting this invocation.
             context.AbortRun(reason);

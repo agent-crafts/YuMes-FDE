@@ -1,6 +1,6 @@
-using YuMes.Agentic.Mcp.Authentication;
 using YuMes.Agentic.Mcp.Clients;
 using YuMes.Agentic.Mcp;
+using YuMes.Agentic.Mcp.Authentication;
 
 namespace YuMes.Agentic.Mcp.Tools;
 
@@ -17,7 +17,7 @@ internal sealed class McpToolDiscovery(
         ArgumentNullException.ThrowIfNull(connection);
 
         if (!connection.RequiresAuthentication && credentialProvider is not null)
-            throw new ArgumentException(McpToolDiscoveryMessages.AuthenticatedMCPConnectionRequiredCredential, nameof(connection));
+            throw new ArgumentException("An authenticated MCP connection is required for a credential override.", nameof(connection));
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(60));

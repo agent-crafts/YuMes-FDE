@@ -11,7 +11,7 @@ internal sealed class FunctionFactory : IToolFactory
     {
         var function = (FunctionDefinition)definition;
         if (!names.Add(function.Name))
-            throw new ArgumentException(FunctionFactoryMessages.DuplicateToolName, "definitions");
+            throw new ArgumentException("Duplicate tool name.", "definitions");
 
         Validate(function);
     }

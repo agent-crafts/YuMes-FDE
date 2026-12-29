@@ -11,7 +11,7 @@ internal sealed class BearerAuthenticationStrategy : IMcpAuthenticationStrategy
         if (credential is not BearerCredential bearer ||
             !IsValidToken(bearer.Token))
         {
-            throw new UnauthorizedAccessException(BearerAuthenticationStrategyMessages.MCPBearerCredentialUnavailableInvalid);
+            throw new UnauthorizedAccessException("MCP bearer credential is unavailable or invalid.");
         }
 
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer.Token);

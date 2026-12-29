@@ -16,10 +16,10 @@ internal sealed class FunctionAccessGuard(
         cancellationToken.ThrowIfCancellationRequested();
 
         if (!await authorize(cancellationToken))
-            throw new UnauthorizedAccessException(ToolMessages.AccessDenied);
+            throw new UnauthorizedAccessException("Tool access denied.");
 
         if (!AreArgumentsAuthorized(arguments))
-            throw new UnauthorizedAccessException(ToolMessages.AccessDenied);
+            throw new UnauthorizedAccessException("Tool access denied.");
 
         cancellationToken.ThrowIfCancellationRequested();
 

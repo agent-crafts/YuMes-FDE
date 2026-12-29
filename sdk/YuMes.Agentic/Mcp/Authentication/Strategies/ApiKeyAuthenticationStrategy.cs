@@ -13,7 +13,7 @@ internal sealed class ApiKeyAuthenticationStrategy : IMcpAuthenticationStrategy
             !IsValidCredential(apiKey) ||
             request.Headers.Contains(apiKey.HeaderName))
         {
-            throw new UnauthorizedAccessException(ApiKeyAuthenticationStrategyMessages.MCPAPIKeyCredentialUnavailable);
+            throw new UnauthorizedAccessException("MCP API key credential is unavailable or invalid.");
         }
 
         request.Headers.Add(apiKey.HeaderName, apiKey.Key);

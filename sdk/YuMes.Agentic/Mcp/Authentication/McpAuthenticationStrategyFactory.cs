@@ -7,5 +7,5 @@ internal sealed class McpAuthenticationStrategyFactory(IServiceProvider serviceP
 {
     public IMcpAuthenticationStrategy Create(McpCredential credential) =>
         (credential is null ? null : serviceProvider.GetKeyedService<IMcpAuthenticationStrategy>(credential.GetType()))
-        ?? throw new UnauthorizedAccessException(McpAuthenticationStrategyFactoryMessages.UnsupportedMCPCredentialType);
+        ?? throw new UnauthorizedAccessException("Unsupported MCP credential type.");
 }

@@ -12,7 +12,7 @@ internal sealed class BasicAuthenticationStrategy : IMcpAuthenticationStrategy
         if (credential is not BasicCredential basic ||
             !IsValidCredential(basic))
         {
-            throw new UnauthorizedAccessException(BasicAuthenticationStrategyMessages.MCPBasicCredentialUnavailableInvalid);
+            throw new UnauthorizedAccessException("MCP basic credential is unavailable or invalid.");
         }
 
         var encodedCredential = EncodeCredential(basic);
