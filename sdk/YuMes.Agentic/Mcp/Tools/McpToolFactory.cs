@@ -40,7 +40,38 @@ internal sealed class McpToolFactory(McpClientScope scope) : IToolFactory
         var function = new NamedFunction(remoteTool, alias, mcpDefinition.Description);
 
         return new FunctionAccessGuard(
-            function, mcpDefinition.Authorize!, mcpDefinition.AuthorizeArguments);
+            function, mcpDefinition.Authorize!, mcpDefinition.AuthorizeArguments,
+            mcpDefinition.GetConfiguredArguments is null ? null : async (arguments, token) =>
+            {
+                var configured = await mcpDefinition.GetConfiguredArguments(token);
+                ApplyConfiguredArguments(remoteTool.JsonSchema, arguments, configured);
+            });
+    }
+
+    internal static void ApplyConfiguredArguments(
+        System.Text.Json.JsonElement schema,
+        AIFunctionArguments arguments,
+        IReadOnlyDictionary<string, string> configured)
+    {
+        if (configured.Count == 0)
+            return;
+
+        if (schema.ValueKind != System.Text.Json.JsonValueKind.Object ||
+            !schema.TryGetProperty("properties", out var properties) ||
+            properties.ValueKind != System.Text.Json.JsonValueKind.Object)
+            throw new InvalidOperationException("The tool does not accept project configuration.");
+
+        foreach (var (key, value) in configured)
+        {
+            if (!properties.TryGetProperty(key, out var property) ||
+                property.ValueKind != System.Text.Json.JsonValueKind.Object ||
+                !property.TryGetProperty("type", out var type) ||
+                type.ValueKind != System.Text.Json.JsonValueKind.String || type.GetString() != "string")
+                throw new InvalidOperationException("The tool does not accept a required project configuration field.");
+        }
+
+        foreach (var (key, value) in configured)
+            arguments[key] = value;
     }
 
     private static void ValidateDefinition(McpToolDefinition definition)

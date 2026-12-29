@@ -13,6 +13,12 @@ public sealed record McpToolDefinition(
     string Description,
     McpConnectionOptions Connection) : ToolDefinition(Name, Description)
 {
+    /// <summary>
+    /// Supplies trusted string arguments at invocation time. Matching model arguments are overwritten.
+    /// The runtime rejects keys absent from the remote tool's string properties.
+    /// </summary>
+    public Func<CancellationToken, Task<IReadOnlyDictionary<string, string>>>? GetConfiguredArguments { get; init; }
+
     /// <summary>Defines authorization rules for tool invocation arguments.</summary>
     public Func<IReadOnlyDictionary<string, object?>, bool>? AuthorizeArguments { get; init; }
 }

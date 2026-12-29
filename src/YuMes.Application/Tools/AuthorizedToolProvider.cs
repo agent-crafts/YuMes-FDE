@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using YuMes.Agentic.Mcp;
 using YuMes.Agentic.Tools;
 using YuMes.Domain.Enums;
+using YuMes.Domain.Services;
 using YuMes.Application.Tools.Native.AgentManagement;
 using YuMes.Domain.Repositories;
 
@@ -53,6 +54,14 @@ public sealed class AuthorizedToolProvider(
                 continue;
             }
 
+            if (definition is McpToolDefinition mcp)
+            {
+                definition = mcp with
+                {
+                    GetConfiguredArguments = ct => GetConfiguredArgumentsAsync(entry, scope, ct)
+                };
+            }
+
             result.Add(definition with
             {
                 Authorize = ct => AuthorizeAsync(entry, agentId, userId, gate, authorizeExecution, ct, scope)
@@ -60,6 +69,24 @@ public sealed class AuthorizedToolProvider(
         }
 
         return result.AsReadOnly();
+    }
+
+    private async Task<IReadOnlyDictionary<string, string>> GetConfiguredArgumentsAsync(
+        AuthorizedTool entry, Guid projectId, CancellationToken token)
+    {
+        var configuration = await catalog.GetMcpExecutionConfigurationAsync(projectId, entry, token);
+        if (configuration is null || !McpConfigurationFields.ValidValues(configuration.Fields, configuration.Values))
+        {
+            throw new UnauthorizedAccessException("Project integration configuration is unavailable.");
+        }
+
+        if (!McpConfigurationFields.TryParse(configuration.Fields, out var fields))
+        {
+            throw new UnauthorizedAccessException("Project integration configuration is unavailable.");
+        }
+
+        var values = McpConfigurationFields.ReadValues(configuration.Values);
+        return fields.Keys.ToDictionary(key => key, key => values[key], StringComparer.Ordinal);
     }
 
     private static ToolDefinition? ResolveDefinition(

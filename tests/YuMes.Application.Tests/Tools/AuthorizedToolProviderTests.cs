@@ -281,6 +281,37 @@ public sealed class AuthorizedToolProviderTests
         Assert.Equal(2, catalogChecks);
     }
 
+    [Fact]
+    public async Task Reads_project_configuration_only_when_requested()
+    {
+        var reads = 0;
+        var entry = new AuthorizedTool(Guid.NewGuid(), "read_issue", "Read an issue.", ToolType.Mcp,
+            "https://mcp.example.test", "read_issue", Guid.NewGuid(), ProjectId: ProjectId);
+        var catalog = TestProxy<IToolRepository>.Create((method, args) => method.Name switch
+        {
+            nameof(IToolRepository.ListAuthorizedForProjectAsync) =>
+                Task.FromResult<IReadOnlyList<AuthorizedTool>>([entry]),
+            nameof(IToolRepository.GetMcpExecutionConfigurationAsync) => ReadConfiguration(),
+            _ => throw new NotSupportedException(method.Name)
+        });
+
+        Task<McpExecutionConfiguration?> ReadConfiguration()
+        {
+            reads++;
+            return Task.FromResult<McpExecutionConfiguration?>(
+                new McpExecutionConfiguration("""{"repository":"Repository"}""", """{"repository":"org/repo"}"""));
+        }
+
+        var provider = new AuthorizedToolProvider(catalog, [], new RecordingLogger());
+        var tool = Assert.IsType<McpToolDefinition>(
+            Assert.Single(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId)));
+
+        Assert.Equal(0, reads);
+        var values = await tool.GetConfiguredArguments!(default);
+        Assert.Equal("org/repo", values["repository"]);
+        Assert.Equal(1, reads);
+    }
+
     private static AuthorizedToolProvider CreateProvider(
         IReadOnlyList<AuthorizedTool> authorizedTools,
         IEnumerable<IFunctionProvider> nativeTools,
