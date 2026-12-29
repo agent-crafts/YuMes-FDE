@@ -26,7 +26,7 @@ internal sealed class McpToolFactory(McpClientScope scope) : IToolFactory
 
         // Authorize before connecting to the remote server.
         if (!await mcpDefinition.Authorize!(cancellationToken))
-            throw new UnauthorizedAccessException("Tool access denied.");
+            throw new UnauthorizedAccessException(ToolMessages.AccessDenied);
 
         cancellationToken.ThrowIfCancellationRequested();
 

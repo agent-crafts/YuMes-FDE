@@ -41,7 +41,7 @@ public sealed class AgentVersion : Base
     internal void UpdateDraft(
         string instructions, string model, decimal? temperature, ModelReasoningEffort? reasoningEffort = null)
     {
-        if (Status != AgentVersionStatus.Draft) throw new InvalidOperationException("Only drafts can be edited.");
+        if (Status != AgentVersionStatus.Draft) throw new InvalidOperationException(AgentVersionMessages.DraftRequired);
         var newInstructions = Agent.ValidateText(instructions, InstructionsLimit, nameof(instructions));
         var newModel = ValidateModel(model);
         var newTemperature = ValidateTemperature(temperature);
@@ -72,11 +72,11 @@ public sealed class AgentVersion : Base
 
         if (value.Any(char.IsControl))
         {
-            throw new ArgumentException("Model identifiers cannot contain control characters.", nameof(model));
+            throw new ArgumentException(AgentVersionMessages.ModelControlCharacters, nameof(model));
         }
 
         return !string.Equals(value, UnconfiguredModel, StringComparison.OrdinalIgnoreCase) ? value
-            : throw new ArgumentException("Enter a model identifier.", nameof(model));
+            : throw new ArgumentException(AgentVersionMessages.ModelRequired, nameof(model));
     }
 
     internal static ModelReasoningEffort? ValidateReasoningEffort(ModelReasoningEffort? value) =>
@@ -90,6 +90,6 @@ public sealed class AgentVersion : Base
             return value;
         }
 
-        throw new ArgumentOutOfRangeException(nameof(value), "Use 0 to 1 with at most two decimal places.");
+        throw new ArgumentOutOfRangeException(nameof(value), AgentVersionMessages.TemperatureRange);
     }
 }

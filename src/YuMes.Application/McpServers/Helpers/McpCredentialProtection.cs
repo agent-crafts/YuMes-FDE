@@ -19,7 +19,7 @@ internal static class McpCredentialProtection
                 protector.Protect(JsonSerializer.Serialize(basic), $"{purpose}:{type}"),
             (McpAuthenticationType.ApiKey, ApiKeyCredential key) =>
                 protector.Protect(JsonSerializer.Serialize(key), $"{purpose}:{type}"),
-            _ => throw new ArgumentException("Invalid authentication settings.")
+            _ => throw new ArgumentException(McpCredentialMessages.InvalidAuthentication)
         };
     }
 }

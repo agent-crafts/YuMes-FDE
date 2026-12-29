@@ -36,7 +36,7 @@ public sealed class DiscoverMcpToolsHandler(IMcpToolDiscovery discovery)
 
         var credential = query.Credential ?? (bearerToken is null ? null : new BearerCredential(bearerToken));
         if (!McpCredentialValidation.IsValid(authenticationType, credential, expiresAtUtc))
-            throw new ArgumentException("Invalid authentication settings.");
+            throw new ArgumentException(McpCredentialMessages.InvalidAuthentication);
 
         var connection = new McpConnectionOptions(uri, "registration");
         var credentialProvider = new RegistrationCredential(connection, credential!);

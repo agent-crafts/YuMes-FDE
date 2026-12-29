@@ -109,10 +109,10 @@ public sealed class TeamDirectoryController(ListTeamDirectoryHandler directory, 
 
     private static string MemberError(TeamMemberSaveResult result) => result switch
     {
-        TeamMemberSaveResult.ConfirmationMismatch => "The name must match exactly.",
+        TeamMemberSaveResult.ConfirmationMismatch => ControllerMessages.NameMustMatch,
         TeamMemberSaveResult.NotFound => "Team member not found.",
         TeamMemberSaveResult.InvalidAgent => "Select an available agent.",
-        TeamMemberSaveResult.InvalidDiscipline => "Select an active discipline.",
+        TeamMemberSaveResult.InvalidDiscipline => ControllerMessages.ActiveDisciplineRequired,
         TeamMemberSaveResult.InvalidReportingLine => "Select a valid reporting member.",
         TeamMemberSaveResult.HasReports => "Reassign reporting members before deleting this member.",
         _ => "The team directory changed. Reload and try again."

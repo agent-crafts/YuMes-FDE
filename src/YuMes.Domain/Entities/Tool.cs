@@ -34,7 +34,7 @@ public sealed class Tool : Base
 
     public void Rename(string displayName)
     {
-        if (!IsActive) throw new InvalidOperationException("Tool is deleted.");
+        if (!IsActive) throw new InvalidOperationException(ToolMessages.Deleted);
         var validated = Agent.ValidateText(displayName, DisplayNameLimit, nameof(displayName));
         if (DisplayName == validated) return;
         DisplayName = validated;
@@ -43,7 +43,7 @@ public sealed class Tool : Base
 
     public void SetInputSchema(string inputSchema)
     {
-        if (!IsActive) throw new InvalidOperationException("Tool is deleted.");
+        if (!IsActive) throw new InvalidOperationException(ToolMessages.Deleted);
         var schema = ValidateInputSchema(inputSchema);
         if (InputSchema == schema) return;
         InputSchema = schema;
@@ -68,7 +68,7 @@ public sealed class Tool : Base
 
     public void GrantPermission(Guid agentId)
     {
-        if (!IsActive) throw new InvalidOperationException("Tool is deleted.");
+        if (!IsActive) throw new InvalidOperationException(ToolMessages.Deleted);
         if (agentId == Guid.Empty) throw new ArgumentOutOfRangeException(nameof(agentId));
         if (IsAllowed(agentId)) return;
         _permissions.Add(AgentTool.Create(Id, agentId));
@@ -77,7 +77,7 @@ public sealed class Tool : Base
 
     public void RevokePermission(Guid agentId)
     {
-        if (!IsActive) throw new InvalidOperationException("Tool is deleted.");
+        if (!IsActive) throw new InvalidOperationException(ToolMessages.Deleted);
         var permission = _permissions.SingleOrDefault(p => p.AgentId == agentId);
         if (permission is null) return;
         _permissions.Remove(permission);
@@ -89,7 +89,7 @@ public sealed class Tool : Base
 
     public void SetUserPermissions(IEnumerable<UserRole> roles)
     {
-        if (!IsActive) throw new InvalidOperationException("Tool is deleted.");
+        if (!IsActive) throw new InvalidOperationException(ToolMessages.Deleted);
         var desired = roles.ToHashSet();
         if (desired.Any(role => !Enum.IsDefined(role))) throw new ArgumentException("Invalid user role.");
         if (desired.SetEquals(_userPermissions.Select(p => p.Role))) return;

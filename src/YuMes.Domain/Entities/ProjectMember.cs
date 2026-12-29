@@ -7,7 +7,7 @@ public sealed class ProjectMember : Base
     private ProjectMember(Guid projectId, Guid userId, UserRole role)
     {
         ProjectId = projectId != Guid.Empty ? projectId : throw new ArgumentException("A project identifier is required.", nameof(projectId));
-        UserId = userId != Guid.Empty ? userId : throw new ArgumentException("A user identifier is required.", nameof(userId));
+        UserId = userId != Guid.Empty ? userId : throw new ArgumentException(ProjectMessages.UserIdRequired, nameof(userId));
         SetRole(role);
     }
 

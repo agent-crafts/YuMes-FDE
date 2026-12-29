@@ -293,7 +293,7 @@ public sealed class ProjectsController(
         Message(result switch
         {
             ProjectSaveResult.Saved => success,
-            ProjectSaveResult.ConfirmationMismatch => "The name must match exactly.",
+            ProjectSaveResult.ConfirmationMismatch => ControllerMessages.NameMustMatch,
         ProjectSaveResult.NotFound => "Project not found.",
             ProjectSaveResult.UserNotFound => "User not found.",
             ProjectSaveResult.InactiveUser => "Inactive users cannot be assigned.",
