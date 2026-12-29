@@ -4,6 +4,7 @@ using YuMes.Application.Agents.Queries;
 using YuMes.Application.Agents.Helpers;
 using YuMes.Application.Projects.Helpers;
 using YuMes.Application.ProjectAgents.Queries;
+using YuMes.Application.ProjectAgentTools.Queries;
 using YuMes.Domain.Entities;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
@@ -98,7 +99,7 @@ public sealed class GetAgentProfileTests
         Assert.Equal(expectedModel, result.Agent.ActiveVersion?.Model);
         Assert.Equal(!owner || projectVersions, result.ProjectVersions);
         Assert.Equal(fixture.Tool, Assert.Single(result.Tools));
-        Assert.Equal(owner && !projectVersions, result.AssignmentCatalog is not null);
+        Assert.NotNull(result.AssignmentCatalog);
         Assert.Equal(projectVersions ? 1 : 0, fixture.ProjectReads);
         Assert.Equal(result.Agent.ProjectId, fixture.ToolProjectId);
     }
@@ -206,6 +207,10 @@ public sealed class GetAgentProfileTests
                         ToolProjectId = tools.ProjectId;
                         ToolReads++;
                         return ValueTask.FromResult<IReadOnlyList<AgentToolSummary>>([Tool]);
+                    case GetProjectAgentToolCatalogQuery catalog:
+                        Assert.Equal(ProjectId, catalog.ProjectId);
+                        Assert.Equal(Agent.Id, catalog.AgentId);
+                        return ValueTask.FromResult<AgentToolAssignmentCatalog?>(new AgentToolAssignmentCatalog([], []));
                     case GetAgentToolAssignmentCatalogQuery catalog when owner:
                         Assert.Equal(Agent.Id, catalog.AgentId);
                         return ValueTask.FromResult(new AgentToolAssignmentCatalog([], []));

@@ -1,0 +1,38 @@
+@model YuMes.Application.Agents.Queries.AgentDetails
+@using YuMes.Application.Agents.Queries
+@using YuMes.Web.ViewModels.Shared
+@using YuMes.Domain.Enums
+@{
+    var catalog = (AgentToolAssignmentCatalog)ViewData["AgentToolAssignmentCatalog"]!;
+    var available = catalog.Tools.Where(tool => !tool.Assigned).ToArray();
+}
+<shared-modal id="agent-assign-tools" aria-labelledby="project-assign-tool-title">
+    <form class="studio-form" asp-action="AddProjectTool" asp-route-projectId="@Model.ProjectId" asp-route-id="@Model.Id" method="post">
+        <partial name="_ModalHeading" model='new ModalModel("project-assign-tool-title", "Assign tool", "tools")' />
+        <p>Assign an available workspace tool to this agent in @Model.ProjectName. The tool will be enabled for this project.</p>
+        @if (available.Length == 0)
+        {
+            <p role="status">No additional tools are available. Enable the required integration in this project to access its tools.</p>
+        }
+        else
+        {
+            <div class="studio-field">
+                <label for="project-tool-id">Tool</label>
+                <select id="project-tool-id" name="toolId" required>
+                    <option value="">Select a tool</option>
+                    @foreach (var tool in available)
+                    {
+                        <option value="@tool.Id">@tool.DisplayName @(tool.Type == ToolType.Mcp ? $"· {tool.IntegrationName}" : "· Native")</option>
+                    }
+                </select>
+            </div>
+        }
+        <modal-footer>
+            <button type="button" class="btn" data-agent-tool-remove-close>Cancel</button>
+            @if (available.Length > 0)
+            {
+                <partial name="_ActionButton" model='ActionButtonModel.Confirm("Assign tool")' />
+            }
+        </modal-footer>
+    </form>
+</shared-modal>

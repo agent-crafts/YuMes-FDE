@@ -14,7 +14,6 @@ internal sealed class ToolRepository(YuMesDbContext context, IDbContextFactory<Y
             && context.Agents.Any(a => a.Id == agentId)
             && context.ProjectAgents.Any(p => p.ProjectId == projectId && p.AgentId == agentId && p.Status == AgentStatus.Active
                 && context.ProjectAgentTools.Any(a => a.ProjectAgentId == p.Id && a.ToolId == t.Id && a.Status == ToolStatus.Active))
-            && t.Permissions.Any(p => p.AgentId == agentId)
             && context.Set<User>().Any(u => u.Id == userId && u.IsActive && t.UserPermissions.Any(p => p.Role == u.Role)
                 && (u.Role == UserRole.Owner || context.ProjectMembers.Any(m => m.ProjectId == projectId && m.UserId == userId))));
         var native = allowed.Where(t => t.Type == ToolType.Native)
@@ -39,7 +38,6 @@ internal sealed class ToolRepository(YuMesDbContext context, IDbContextFactory<Y
             && readContext.Agents.Any(a => a.Id == agentId)
             && readContext.ProjectAgents.Any(p => p.ProjectId == projectId && p.AgentId == agentId && p.Status == AgentStatus.Active
                 && readContext.ProjectAgentTools.Any(a => a.ProjectAgentId == p.Id && a.ToolId == t.Id && a.Status == ToolStatus.Active))
-            && t.Permissions.Any(p => p.AgentId == agentId)
             && readContext.Set<User>().Any(u => u.Id == userId && u.IsActive && t.UserPermissions.Any(p => p.Role == u.Role)
                 && (u.Role == UserRole.Owner || readContext.ProjectMembers.Any(m => m.ProjectId == projectId && m.UserId == userId)))
             && (t.Type == ToolType.Native || (t.Type == ToolType.Mcp

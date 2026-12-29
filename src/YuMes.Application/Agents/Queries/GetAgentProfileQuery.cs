@@ -1,5 +1,6 @@
 using Mediator;
 using YuMes.Application.ProjectAgents.Queries;
+using YuMes.Application.ProjectAgentTools.Queries;
 using YuMes.Application.Projects.Helpers;
 using YuMes.Domain.Enums;
 using YuMes.Domain.Repositories;
@@ -78,6 +79,10 @@ public sealed class GetAgentProfileHandler(
         var catalog = isOwner && !projectVersions
             ? await sender.Send(new GetAgentToolAssignmentCatalogQuery(query.AgentId), token)
             : null;
-        return new AgentProfile(details, projectVersions, tools, catalog);
+        var projectCatalog = projectVersions
+            ? await sender.Send(new GetProjectAgentToolCatalogQuery(query.ProjectId!.Value, query.AgentId), token)
+            : null;
+
+        return new AgentProfile(details, projectVersions, tools, catalog ?? projectCatalog);
     }
 }
