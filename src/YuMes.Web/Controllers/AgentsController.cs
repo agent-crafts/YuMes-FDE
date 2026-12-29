@@ -664,7 +664,8 @@ public sealed class AgentsController(
         [FromForm] AgentStatus? status,
         [FromForm] string? confirmationName,
         [FromRoute] Guid projectId,
-        CancellationToken token)
+        CancellationToken token,
+        [FromForm] bool returnToProject = false)
     {
         if (!ModelState.IsValid || status is null || !Enum.IsDefined(status.Value))
         {
@@ -672,6 +673,13 @@ public sealed class AgentsController(
         }
 
         var result = await sender.Send(new SetProjectAgentStatusCommand(projectId, id, status.Value, confirmationName), token);
+
+        if (result == AgentSaveResult.ConfirmationMismatch && returnToProject)
+        {
+            TempData["ProjectNoticeError"] = true;
+            TempData["ProjectNotice"] = "The name must match the agent’s current name exactly.";
+            return RedirectToAction("Profile", "Projects", new { id = projectId, tab = "agents" });
+        }
 
         if (result == AgentSaveResult.ConfirmationMismatch)
         {
@@ -681,6 +689,12 @@ public sealed class AgentsController(
         if (result != AgentSaveResult.Saved)
         {
             return Failure(result);
+        }
+
+        if (returnToProject)
+        {
+            TempData["ProjectNotice"] = "Agent availability updated for this project.";
+            return RedirectToAction("Profile", "Projects", new { id = projectId, tab = "agents" });
         }
 
         TempData["AgentNotice"] = "Agent availability updated for this project.";

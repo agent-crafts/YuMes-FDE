@@ -32,6 +32,11 @@
                     <span class="studio-model-badge" title="Project-enabled tool assignments, independent of agent availability and individual user permissions">Tools: @agent.ActiveToolCount</span>
                     </div>
                     <div class="studio-card-actions">
+                        <button type="button" class="btn @(agent.Status == AgentStatus.Active ? "outline-danger" : "outline-primary")"
+                                data-project-dialog="project-agent-status-@agent.Id"
+                                aria-haspopup="dialog" aria-controls="project-agent-status-@agent.Id">
+                            @(agent.Status == AgentStatus.Active ? "Disable" : "Enable")
+                        </button>
                         <button type="button" class="btn studio-icon-button"
                                 data-playground-url="@Url.Action("Playground", "Agents", new { id = agent.Id, projectId })"
                                 aria-label="Open Playground for @agent.Name" title="Open Playground"
@@ -41,6 +46,33 @@
                         </button>
                     </div>
                 </div>
+                @{
+                    var operation = agent.Status == AgentStatus.Active ? "Disable" : "Enable";
+                    var status = agent.Status == AgentStatus.Active ? AgentStatus.Disabled : AgentStatus.Active;
+                }
+                <dialog class="studio-profile-dialog" id="project-agent-status-@agent.Id"
+                        aria-labelledby="project-agent-status-title-@agent.Id">
+                    <form class="studio-form" asp-controller="Agents" asp-action="SetStatus"
+                          asp-route-projectId="@projectId" asp-route-id="@agent.Id" method="post">
+                        <input type="hidden" name="status" value="@status" />
+                        <input type="hidden" name="returnToProject" value="true" />
+                        <div class="studio-dialog-heading">
+                            <h2 id="project-agent-status-title-@agent.Id">@operation @agent.Name?</h2>
+                        </div>
+                        <p>@operation this agent in the current project. Other projects are unaffected.</p>
+                        <div class="studio-field studio-confirmation-field">
+                            <label for="project-agent-name-@agent.Id">Type the agent’s exact name to confirm</label>
+                            <input id="project-agent-name-@agent.Id" name="confirmationName" required
+                                   maxlength="100" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <div class="studio-footer">
+                            <button type="button" class="btn" data-close-project-dialog>Cancel</button>
+                            <button type="submit" class="btn @(operation == "Disable" ? "studio-danger" : "primary")">
+                                Confirm @operation.ToLowerInvariant()
+                            </button>
+                        </div>
+                    </form>
+                </dialog>
             </li>
         }
     </ul>
