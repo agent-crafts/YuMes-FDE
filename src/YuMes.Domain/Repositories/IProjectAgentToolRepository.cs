@@ -10,4 +10,5 @@ public interface IProjectAgentToolRepository
     Task<ProjectAgentTool?> GetTrackedAsync(Guid projectAgentId, Guid toolId, CancellationToken token);
     Task RemoveForToolAsync(Guid toolId, CancellationToken token);
     void Add(ProjectAgentTool tool);
+    void Remove(ProjectAgentTool tool);
 }

@@ -1,3 +1,5 @@
+@using YuMes.Domain.Repositories
+@using YuMes.Web.ViewModels.Shared
 @using YuMes.Domain.Enums
 @model IReadOnlyList<YuMes.Domain.Repositories.ProjectAgentSummary>
 @{
@@ -6,11 +8,16 @@
 <section class="panel studio-profile-panel project-integration-roster" aria-labelledby="project-agents-heading">
     <div class="studio-profile-panel-heading">
         <h2 id="project-agents-heading">Agents</h2>
+        <a class="btn primary studio-icon-button" asp-controller="Projects" asp-action="Profile"
+           asp-route-id="@projectId" asp-route-tab="agents" asp-route-assignAgents="true"
+           aria-label="Assign agents" title="Assign agents">
+            @await Html.PartialAsync("_SidebarIcon", "plus")
+        </a>
     </div>
     <p class="studio-profile-description">Manage agents available to this project and review their availability, disciplines, and tools.</p>
     @if (Model.Count == 0)
     {
-        <div class="panel studio-empty"><strong>No agents registered</strong><p>Ask the workspace owner to register an agent.</p></div>
+        <div class="panel studio-empty"><strong>No agents assigned</strong><p>Assign an agent to make it available in this project.</p></div>
     }
     else
     {
@@ -31,9 +38,58 @@
                     <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
                     <span class="studio-model-badge" title="Project-enabled tool assignments, independent of agent availability and individual user permissions">Tools: @agent.ActiveToolCount</span>
                     </div>
+                    <div class="studio-card-actions">
+                        <button type="button" class="btn studio-icon-button"
+                                data-playground-url="@Url.Action("Playground", "Agents", new { id = agent.Id, projectId })"
+                                aria-label="Open Playground for @agent.Name" title="Open Playground"
+                                aria-haspopup="dialog" aria-controls="agent-playground-dialog"
+                                disabled="@(agent.Status != AgentStatus.Active || string.IsNullOrWhiteSpace(agent.ActiveModel))">
+                            @await Html.PartialAsync("_SidebarIcon", "playground")
+                        </button>
+                    </div>
                 </div>
             </li>
         }
     </ul>
     }
 </section>
+
+@if (ViewData["OpenAssignAgents"] is true)
+{
+    var candidates = ViewData["AgentCandidates"] as IReadOnlyList<AgentSummary> ?? [];
+    <dialog class="studio-profile-dialog" data-open-on-load="true" aria-labelledby="assign-project-agents-title">
+        <form class="studio-form" asp-controller="Projects" asp-action="AssignAgents"
+              asp-route-id="@projectId" method="post">
+            <partial name="_ModalHeading" model='new ModalModel("assign-project-agents-title", "Assign agents", "agents")' />
+            <p>Select agents with a configured active version for this project.</p>
+            @if (candidates.Count == 0)
+            {
+                <p role="status">No additional agents are available to assign.</p>
+            }
+            else
+            {
+                <div class="tool-discovery-list" role="group" aria-label="Available agents">
+                    @foreach (var agent in candidates)
+                    {
+                        <label class="tool-permission-option tool-discovery-option">
+                            <span class="tool-discovery-details">
+                                <strong>@agent.Name</strong>
+                                <span class="tool-discovery-name">@agent.DisciplineName</span>
+                            </span>
+                            <input type="checkbox" name="agentIds" value="@agent.Id" />
+                        </label>
+                    }
+                </div>
+            }
+            <modal-footer>
+                <button type="button" class="btn" data-close-project-dialog>Cancel</button>
+                @if (candidates.Count > 0)
+                {
+                    <button type="submit" class="btn primary">Assign agents</button>
+                }
+            </modal-footer>
+        </form>
+    </dialog>
+}
+
+<dialog id="agent-playground-dialog" class="studio-profile-dialog studio-playground" aria-label="Agent Playground"></dialog>

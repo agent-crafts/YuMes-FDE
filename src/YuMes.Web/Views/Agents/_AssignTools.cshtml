@@ -6,9 +6,12 @@
     var catalog = (AgentToolAssignmentCatalog)ViewData["AgentToolAssignmentCatalog"]!;
 }
 <shared-modal id="agent-assign-tools" aria-labelledby="agent-assign-tools-title">
-    <form class="studio-form" asp-action="AssignTools" asp-route-id="@Model.Id" method="post" data-agent-save data-agent-tool-assign-form>
+    <form class="studio-form" asp-action="@(Model.ProjectId.HasValue ? "AddProjectTools" : "AssignTools")"
+          asp-route-projectId="@Model.ProjectId" asp-route-id="@Model.Id" method="post" data-agent-save data-agent-tool-assign-form>
         <partial name="_ModalHeading" model='new ModalModel("agent-assign-tools-title", "Assign tools", "tools")' />
-        <p>Select workspace tools to assign to this agent.</p>
+        <p>@(Model.ProjectId.HasValue
+            ? "Select workspace tools to assign to this agent in the current project."
+            : "Select workspace tools to assign to this agent.")</p>
         <div class="tool-connected-summary">
             <strong>@Model.Name</strong>
             <span>@catalog.Tools.Count(t => t.Assigned) tools assigned</span>

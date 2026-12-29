@@ -1,3 +1,4 @@
+using YuMes.Application.Agents.Queries;
 using YuMes.Application.ProjectAgents.Commands;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -58,7 +59,8 @@ public sealed class ProjectsController(
     [HttpGet]
     public async Task<IActionResult> Profile(Guid id, [FromServices] GetProjectHandler project,
         [FromServices] ListProjectMembersHandler members, [FromServices] ListUsersHandler users,
-        [FromServices] ISender sender, CancellationToken token, string search = "", int page = 1, bool assignMembers = false)
+        [FromServices] ISender sender, CancellationToken token, string search = "", int page = 1,
+        bool assignMembers = false, bool assignAgents = false)
     {
         if (id == Guid.Empty || page < 1)
         {
@@ -106,8 +108,39 @@ public sealed class ProjectsController(
             return NotFound();
         }
 
-        ViewData["ProjectAgents"] = agents.Where(agent => agent.Status == AgentStatus.Active).ToArray();
+        ViewData["ProjectAgents"] = agents;
+        ViewData["OpenAssignAgents"] = assignAgents;
+
+        if (assignAgents)
+        {
+            var assignedIds = agents.Select(agent => agent.Id).ToHashSet();
+            var catalog = await sender.Send(new ListAgentsQuery(), token);
+            ViewData["AgentCandidates"] = catalog
+                .Where(agent => !assignedIds.Contains(agent.Id) && agent.ActiveVersionNumber.HasValue &&
+                    !string.IsNullOrWhiteSpace(agent.ActiveModel))
+                .ToArray();
+        }
         return View(new ProjectProfileViewModel(item, assigned, candidates, integrations.Items.Where(integration => integration.IsEnabled).ToArray()));
+    }
+
+    [HttpPost]
+    [Authorize(Policy = YuMesAuthentication.ProjectManagementPolicy)]
+    public async Task<IActionResult> AssignAgents(
+        Guid id,
+        [FromForm] Guid[] agentIds,
+        [FromServices] ISender sender,
+        CancellationToken token)
+    {
+        var result = await sender.Send(new EnableProjectAgentsCommand(id, agentIds), token);
+        if (result != AgentSaveResult.Saved)
+        {
+            TempData["ProjectNoticeError"] = true;
+            TempData["ProjectNotice"] = "Agents could not be assigned. Check your access and the selected agents.";
+            return RedirectToAction(nameof(Profile), new { id, tab = "agents", assignAgents = true });
+        }
+
+        TempData["ProjectNotice"] = "Agents assigned to this project.";
+        return RedirectToAction(nameof(Profile), new { id, tab = "agents" });
     }
 
     [HttpPost]

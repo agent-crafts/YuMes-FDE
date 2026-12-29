@@ -100,6 +100,59 @@ public sealed class AgentsController(
         return View("Profile", profile.Agent);
     }
 
+    [HttpPost("/projects/{projectId:guid}/agents/{id:guid}/tools/add")]
+    public async Task<IActionResult> AddProjectTools(
+        [FromRoute] Guid projectId,
+        [FromRoute] Guid id,
+        [FromForm] Guid[] toolIds,
+        CancellationToken token)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest();
+        }
+
+        var result = await sender.Send(
+            new ManageProjectAgentToolCommand(projectId, id, toolIds, ProjectAgentToolOperation.Add), token);
+        return ProjectToolResult(result, projectId, id, "Tools assigned to this project agent.");
+    }
+
+    [HttpPost("/projects/{projectId:guid}/agents/{id:guid}/tools/{toolId:guid}/remove")]
+    public async Task<IActionResult> RemoveProjectTool(
+        [FromRoute] Guid projectId,
+        [FromRoute] Guid id,
+        [FromRoute] Guid toolId,
+        [FromForm] string? confirmationName,
+        CancellationToken token)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest();
+        }
+
+        var result = await sender.Send(new ManageProjectAgentToolCommand(
+            projectId, id, [toolId], ProjectAgentToolOperation.Remove, confirmationName), token);
+        return ProjectToolResult(result, projectId, id, "Tool removed from this project agent.");
+    }
+
+    private IActionResult ProjectToolResult(ToolManagementResult result, Guid projectId, Guid id, string notice)
+    {
+        if (result == ToolManagementResult.ProjectChanged || result == ToolManagementResult.NotFound ||
+            result == ToolManagementResult.AgentToolNotFound)
+        {
+            return NotFound();
+        }
+
+        TempData["AgentNoticeError"] = result != ToolManagementResult.Saved;
+        TempData["AgentNotice"] = result switch
+        {
+            ToolManagementResult.Saved => notice,
+            ToolManagementResult.ConfirmationMismatch => "The name must match the tool’s current display name exactly.",
+            _ => "The tool could not be assigned. Check the tool and its project integration, then retry."
+        };
+        return RedirectToAction(nameof(ProjectProfile), new { projectId, id, tab = "tools" });
+    }
+
     [HttpPost("/projects/{projectId:guid}/agents/{id:guid}/tools/{toolId:guid}/status")]
     public async Task<IActionResult> SetToolStatus(
         Guid id,
@@ -611,7 +664,8 @@ public sealed class AgentsController(
         [FromForm] AgentStatus? status,
         [FromForm] string? confirmationName,
         [FromRoute] Guid projectId,
-        CancellationToken token)
+        CancellationToken token,
+        [FromForm] bool returnToProject = false)
     {
         if (!ModelState.IsValid || status is null || !Enum.IsDefined(status.Value))
         {
@@ -619,6 +673,13 @@ public sealed class AgentsController(
         }
 
         var result = await sender.Send(new SetProjectAgentStatusCommand(projectId, id, status.Value, confirmationName), token);
+
+        if (result == AgentSaveResult.ConfirmationMismatch && returnToProject)
+        {
+            TempData["ProjectNoticeError"] = true;
+            TempData["ProjectNotice"] = "The name must match the agent’s current name exactly.";
+            return RedirectToAction("Profile", "Projects", new { id = projectId, tab = "agents" });
+        }
 
         if (result == AgentSaveResult.ConfirmationMismatch)
         {
@@ -628,6 +689,12 @@ public sealed class AgentsController(
         if (result != AgentSaveResult.Saved)
         {
             return Failure(result);
+        }
+
+        if (returnToProject)
+        {
+            TempData["ProjectNotice"] = "Agent availability updated for this project.";
+            return RedirectToAction("Profile", "Projects", new { id = projectId, tab = "agents" });
         }
 
         TempData["AgentNotice"] = "Agent availability updated for this project.";
@@ -779,9 +846,10 @@ public sealed class AgentsController(
         Guid id,
         Guid versionId,
         CancellationToken token,
-        [FromRoute] Guid? routeProjectId = null) =>
+        [FromRoute] Guid? routeProjectId = null,
+        [FromQuery(Name = "routeProjectId")] Guid? queryProjectId = null) =>
         ShowConfirmationAsync(id, AgentConfirmationAction.Activate, token,
-            versionId: versionId, explicitProjectId: routeProjectId);
+            versionId: versionId, explicitProjectId: routeProjectId ?? queryProjectId);
 
     [HttpPost("{id:guid}/versions/{versionId:guid}/activate", Name = "ConfirmCatalogAgentActivation")]
     [HttpPost("/projects/{routeProjectId:guid}/agents/{id:guid}/versions/{versionId:guid}/activate", Name = "ConfirmProjectAgentActivation")]

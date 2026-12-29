@@ -1,4 +1,5 @@
 @model YuMes.Application.Agents.Queries.AgentDetails
+@using YuMes.Application.Agents.Queries
 @using YuMes.Domain.Enums
 @using YuMes.Web.ViewModels.Shared
 @using YuMes.Web.ViewModels.Agents
@@ -19,6 +20,7 @@
     var isOwner = User.IsInRole("Owner");
     var projectVersions = Model.ProjectId.HasValue;
     var canManageCatalogTools = isOwner && !projectVersions;
+    var canManageProjectTools = projectVersions && ViewData["AgentToolAssignmentCatalog"] is AgentToolAssignmentCatalog;
     var tabs = isOwner || Model.ProjectId.HasValue
         ? new[] { "Overview", "Tools", "Usage", "Executions", "Versions", "About" }
         : new[] { "Overview", "Tools", "Usage", "Executions", "About" };
@@ -127,12 +129,13 @@
                             <p class="studio-profile-description">@(projectVersions ? "Manage tool availability for this agent in the selected project." : "Manage the tools assigned to this catalog agent template.")</p>
                         </div>
                         <p class="studio-card-role">@assignedTools.Count assigned</p>
-                        @if (canManageCatalogTools)
+                        @if (canManageCatalogTools || canManageProjectTools)
                         {
                             <button type="button" class="btn primary studio-icon-button" data-agent-tool-assign-open aria-haspopup="dialog" aria-controls="agent-assign-tools" aria-label="Assign tools" title="Assign tools">@await Html.PartialAsync("_SidebarIcon", "plus")</button>
                         }
                     </div>
-                    @if (canManageCatalogTools && ViewData["AgentToolAssignmentCatalog"] is YuMes.Application.Agents.Queries.AgentToolAssignmentCatalog)
+                    @if ((canManageCatalogTools || canManageProjectTools) &&
+                        ViewData["AgentToolAssignmentCatalog"] is AgentToolAssignmentCatalog)
                     {
                         <partial name="_AssignTools" model="Model" />
                     }
@@ -161,7 +164,7 @@
                                     {
                                         <span class="studio-pill" data-status="@tool.Status" title="Availability for this agent in the selected project">@(tool.Status == ToolStatus.Active ? "Enabled" : "Disabled")</span>
                                     }
-                                    @if (canManageCatalogTools || (projectVersions && tool.CanManageStatus))
+                                    @if (canManageCatalogTools || canManageProjectTools)
                                     {
                                         <div class="studio-card-footer">
                                             @if (canManageCatalogTools)
@@ -173,7 +176,7 @@
                                                 {
                                                     <button type="button" class="btn @(tool.Status == ToolStatus.Active ? "outline-danger" : "outline-primary")" data-agent-tool-remove-open aria-controls="status-agent-tool-@tool.Id" aria-haspopup="dialog">@(tool.Status == ToolStatus.Active ? "Disable" : "Enable")</button>
                                                 }
-                                                @if (canManageCatalogTools)
+                                                @if (canManageCatalogTools || canManageProjectTools)
                                                 {
                                                     <button type="button" class="btn studio-icon-button studio-danger-link" data-agent-tool-remove-open aria-controls="remove-agent-tool-@tool.Id" aria-haspopup="dialog" aria-label="Remove tool assignment" title="Remove tool assignment">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
                                                 }
@@ -214,6 +217,32 @@
                                 </form>
                             </shared-modal>
                         }
+                        @if (canManageProjectTools)
+                        {
+                            @foreach (var tool in assignedTools)
+                            {
+                                <shared-modal id="remove-agent-tool-@tool.Id" aria-labelledby="remove-agent-tool-title-@tool.Id">
+                                    <form class="studio-form" asp-action="RemoveProjectTool" asp-route-projectId="@Model.ProjectId" asp-route-id="@Model.Id" asp-route-toolId="@tool.Id" method="post">
+                                        <partial name="_ModalHeading" model='new ModalModel($"remove-agent-tool-title-{tool.Id}", $"Remove {tool.DisplayName}?", "trash")' />
+                                        <div class="studio-delete-message">
+                                            <p>This tool will be removed from this agent in this project. Other projects are unaffected.</p>
+                                            <dl class="studio-metadata studio-confirmation-details">
+                                                <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", tool.DisplayName)</dd></div>
+                                                <div><dt>Project</dt><dd>@Model.ProjectName</dd></div>
+                                            </dl>
+                                        </div>
+                                        <div class="studio-field studio-confirmation-field">
+                                            <label for="remove-agent-tool-name-@tool.Id">Type the tool’s exact name to confirm</label>
+                                            <input id="remove-agent-tool-name-@tool.Id" name="confirmationName" required maxlength="100" autocomplete="off" spellcheck="false" />
+                                        </div>
+                                        <modal-footer>
+                                            <button type="button" class="btn" data-agent-tool-remove-close>Cancel</button>
+                                            <partial name="_ActionButton" model='(ActionButtonModel.Confirm("Remove assignment") with { Variant = "studio-danger" })' />
+                                        </modal-footer>
+                                    </form>
+                                </shared-modal>
+                            }
+                        }
                         @if (canManageCatalogTools)
                         {
                             @foreach (var tool in assignedTools)
@@ -222,7 +251,7 @@
                                     <form class="studio-form" asp-action="RemoveTool" asp-route-id="@Model.Id" asp-route-toolId="@tool.Id" method="post" data-agent-save>
                                         <partial name="_ModalHeading" model='new ModalModel($"remove-agent-tool-title-{tool.Id}", $"Remove {tool.DisplayName}?", "trash")' />
                                         <div class="studio-delete-message">
-                                            <p>This tool will be unassigned from the agent across all projects and can no longer be executed by this agent. The tool and its other agent assignments are retained.</p>
+                                            <p>This tool will be removed from the catalog agent’s default assignments. Existing project assignments are retained.</p>
                                             <dl class="studio-metadata studio-confirmation-details">
                                                 <div><dt>Name</dt><dd>@await Html.PartialAsync("_CopyableConfirmationName", tool.DisplayName)</dd></div>
                                                 <div><dt>Agent</dt><dd>@Model.Name</dd></div>

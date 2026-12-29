@@ -24,7 +24,8 @@ public sealed class AgentToolManagementTests
         var fixture = new Fixture(owner: false, manager);
         if (assigned)
         {
-            fixture.Tool.GrantPermission(fixture.Agent.Id);
+            var assignment = ProjectAgentTool.Create(fixture.ProjectAgent.Id, fixture.Tool.Id);
+            fixture.Availability.Add(assignment);
         }
 
         var result = await fixture.Status.Handle(
@@ -42,11 +43,11 @@ public sealed class AgentToolManagementTests
         }
         else
         {
-            Assert.Empty(fixture.Availability);
+            Assert.Equal(assigned ? 1 : 0, fixture.Availability.Count);
             Assert.Equal(0, fixture.Work.Saves);
         }
 
-        Assert.Equal(assigned, fixture.Tool.IsAllowed(fixture.Agent.Id));
+        Assert.False(fixture.Tool.IsAllowed(fixture.Agent.Id));
     }
 
     [Theory]
@@ -74,6 +75,7 @@ public sealed class AgentToolManagementTests
     {
         var fixture = new Fixture(owner: true, manager: true);
         fixture.Tool.GrantPermission(fixture.Agent.Id);
+        fixture.Availability.Add(ProjectAgentTool.Create(fixture.ProjectAgent.Id, fixture.Tool.Id));
         var other = ProjectAgentTool.Create(fixture.OtherProjectAgent.Id, fixture.Tool.Id);
         other.Enable();
         fixture.Availability.Add(other);
@@ -88,6 +90,54 @@ public sealed class AgentToolManagementTests
         Assert.Equal(ToolStatus.Disabled, fixture.Availability.Single(
             item => item.ProjectAgentId == fixture.ProjectAgent.Id).Status);
         Assert.True(fixture.Tool.IsAllowed(fixture.Agent.Id));
+    }
+
+    [Theory]
+    [InlineData(true, false, ToolManagementResult.Saved)]
+    [InlineData(false, true, ToolManagementResult.Saved)]
+    [InlineData(false, false, ToolManagementResult.ProjectChanged)]
+    public async Task Adding_a_project_tool_requires_owner_or_project_manager(
+        bool owner, bool manager, ToolManagementResult expected)
+    {
+        var fixture = new Fixture(owner, manager);
+
+        var result = await fixture.Manage.Handle(new(fixture.Project.Id, fixture.Agent.Id,
+            [fixture.Tool.Id], ProjectAgentToolOperation.Add), default);
+
+        Assert.Equal(expected, result);
+        Assert.False(fixture.Tool.IsAllowed(fixture.Agent.Id));
+        Assert.Equal(expected == ToolManagementResult.Saved ? 1 : 0, fixture.Availability.Count);
+    }
+
+    [Theory]
+    [InlineData(true, ToolManagementResult.Saved)]
+    [InlineData(false, ToolManagementResult.Invalid)]
+    public async Task Adding_mcp_tools_checks_project_availability_in_one_batch(
+        bool available, ToolManagementResult expected)
+    {
+        var fixture = new Fixture(owner: false, manager: true, type: ToolType.Mcp, mcpAvailable: available);
+
+        var result = await fixture.Manage.Handle(new(fixture.Project.Id, fixture.Agent.Id,
+            [fixture.Tool.Id], ProjectAgentToolOperation.Add), default);
+
+        Assert.Equal(expected, result);
+        Assert.Equal(1, fixture.McpBatchReads);
+        Assert.Equal(expected == ToolManagementResult.Saved ? 1 : 0, fixture.Availability.Count);
+    }
+
+    [Fact]
+    public async Task Removing_a_project_tool_does_not_change_other_projects()
+    {
+        var fixture = new Fixture(owner: false, manager: true);
+        var current = ProjectAgentTool.Create(fixture.ProjectAgent.Id, fixture.Tool.Id);
+        var other = ProjectAgentTool.Create(fixture.OtherProjectAgent.Id, fixture.Tool.Id);
+        fixture.Availability.AddRange([current, other]);
+
+        var result = await fixture.Manage.Handle(new(fixture.Project.Id, fixture.Agent.Id,
+            [fixture.Tool.Id], ProjectAgentToolOperation.Remove, "Search"), default);
+
+        Assert.Equal(ToolManagementResult.Saved, result);
+        Assert.Same(other, Assert.Single(fixture.Availability));
     }
 
     [Theory]
@@ -145,10 +195,7 @@ public sealed class AgentToolManagementTests
 
         var result = await fixture.List.Handle(new(fixture.Agent.Id, fixture.Project.Id), default);
 
-        var tool = Assert.Single(result);
-        Assert.Equal(fixture.Tool.Id, tool.Id);
-        Assert.Equal(ToolStatus.Disabled, tool.Status);
-        Assert.Equal(fixture.ProjectAgent.Id, tool.ProjectAgentId);
+        Assert.Empty(result);
         Assert.Empty(fixture.Availability);
     }
 
@@ -158,17 +205,20 @@ public sealed class AgentToolManagementTests
         public Agent Agent { get; } = Agent.Create("Agent", null, Guid.NewGuid());
         public ProjectAgent ProjectAgent { get; }
         public ProjectAgent OtherProjectAgent { get; }
-        public Tool Tool { get; } = Tool.Create("search", "Search", "Search tool", ToolType.Native);
+        public Tool Tool { get; }
+        public int McpBatchReads { get; private set; }
         public List<ProjectAgentTool> Availability { get; } = [];
         public TestWork Work { get; } = new();
+        public ManageProjectAgentToolHandler Manage { get; }
         public SetProjectAgentToolStatusHandler Status { get; }
         public RemoveToolAgentHandler Remove { get; }
         public AssignAgentToolsHandler Assign { get; }
         public DeleteToolHandler Delete { get; }
         public GetAgentToolsHandler List { get; }
 
-        public Fixture(bool owner, bool manager)
+        public Fixture(bool owner, bool manager, ToolType type = ToolType.Native, bool mcpAvailable = true)
         {
+            Tool = YuMes.Domain.Entities.Tool.Create("search", "Search", "Search tool", type, type == ToolType.Mcp ? """{"type":"object"}""" : null);
             ProjectAgent = YuMes.Domain.Entities.ProjectAgent.Create(Project.Id, Agent.Id);
             OtherProjectAgent = YuMes.Domain.Entities.ProjectAgent.Create(Guid.NewGuid(), Agent.Id);
             var user = owner ? User.CreateOwner("owner", "owner@example.com")
@@ -214,6 +264,19 @@ public sealed class AgentToolManagementTests
                     return null;
                 }
 
+                if (method.Name == nameof(IProjectAgentToolRepository.ListTrackedForAgentsAsync))
+                {
+                    var ids = (IReadOnlyCollection<Guid>)args![0]!;
+                    return Task.FromResult<IReadOnlyList<ProjectAgentTool>>(
+                        Availability.Where(item => ids.Contains(item.ProjectAgentId)).ToArray());
+                }
+
+                if (method.Name == nameof(IProjectAgentToolRepository.Remove))
+                {
+                    Availability.Remove(Assert.IsType<ProjectAgentTool>(args![0]));
+                    return null;
+                }
+
                 if (method.Name == nameof(IProjectAgentToolRepository.ListStatusesAsync))
                 {
                     return Task.FromResult<IReadOnlyDictionary<Guid, ToolStatus>>(Availability
@@ -226,6 +289,17 @@ public sealed class AgentToolManagementTests
                     Equals(item.ProjectAgentId, args![0]) && Equals(item.ToolId, args[1])));
             });
 
+            var remoteTools = TestProxy<IMcpToolRepository>.Create((method, args) =>
+            {
+                Assert.Equal(nameof(IMcpToolRepository.ListAvailableToolIdsForProjectAsync), method.Name);
+                Assert.Equal(Project.Id, args![0]);
+                Assert.Contains(Tool.Id, (IReadOnlyCollection<Guid>)args[1]!);
+                McpBatchReads++;
+                return Task.FromResult<IReadOnlySet<Guid>>(mcpAvailable ? new HashSet<Guid> { Tool.Id } : new HashSet<Guid>());
+            });
+
+            Manage = new(new ProjectManagementAccess(context, projects, users), projectAgents, projectTools,
+                tools, remoteTools, Work);
             Status = new(projectAgents, tools, null!, null!, projectTools,
                 new ProjectManagementAccess(context, projects, users), Work);
             Remove = new(tools, agents, context, users, Work);

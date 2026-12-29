@@ -48,7 +48,8 @@ public sealed class SetProjectAgentToolStatusHandler(
             }
 
             var tool = await tools.GetByIdAsync(command.ToolId, ct);
-            if (tool is null || !tool.IsAllowed(agent.AgentId))
+            var assignment = await assignments.GetTrackedAsync(agent.Id, command.ToolId, ct);
+            if (tool is null || assignment is null)
             {
                 return ToolManagementResult.AgentToolNotFound;
             }
@@ -66,13 +67,6 @@ public sealed class SetProjectAgentToolStatusHandler(
             if (!string.Equals(tool.DisplayName, command.ConfirmationName, StringComparison.Ordinal))
             {
                 return ToolManagementResult.ConfirmationMismatch;
-            }
-
-            var assignment = await assignments.GetTrackedAsync(agent.Id, tool.Id, ct);
-            if (assignment is null)
-            {
-                assignment = ProjectAgentTool.Create(agent.Id, tool.Id);
-                assignments.Add(assignment);
             }
 
             if (command.Action == ToolManagementAction.Enable)

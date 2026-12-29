@@ -260,4 +260,9 @@
 </section>
 @section Scripts {
     <script defer src="~/js/projects.js" asp-append-version="true"></script>
+    @if (canManage)
+    {
+        <script type="module" src="~/js/playground-rich-content.js" asp-append-version="true"></script>
+        <script defer src="~/js/agent-playground.js" asp-append-version="true"></script>
+    }
 }
