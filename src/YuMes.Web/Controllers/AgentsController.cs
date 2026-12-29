@@ -101,10 +101,10 @@ public sealed class AgentsController(
     }
 
     [HttpPost("/projects/{projectId:guid}/agents/{id:guid}/tools/add")]
-    public async Task<IActionResult> AddProjectTool(
+    public async Task<IActionResult> AddProjectTools(
         [FromRoute] Guid projectId,
         [FromRoute] Guid id,
-        [FromForm] Guid toolId,
+        [FromForm] Guid[] toolIds,
         CancellationToken token)
     {
         if (!ModelState.IsValid)
@@ -113,8 +113,8 @@ public sealed class AgentsController(
         }
 
         var result = await sender.Send(
-            new ManageProjectAgentToolCommand(projectId, id, toolId, ProjectAgentToolOperation.Add), token);
-        return ProjectToolResult(result, projectId, id, "Tool assigned to this project agent.");
+            new ManageProjectAgentToolCommand(projectId, id, toolIds, ProjectAgentToolOperation.Add), token);
+        return ProjectToolResult(result, projectId, id, "Tools assigned to this project agent.");
     }
 
     [HttpPost("/projects/{projectId:guid}/agents/{id:guid}/tools/{toolId:guid}/remove")]
@@ -131,7 +131,7 @@ public sealed class AgentsController(
         }
 
         var result = await sender.Send(new ManageProjectAgentToolCommand(
-            projectId, id, toolId, ProjectAgentToolOperation.Remove, confirmationName), token);
+            projectId, id, [toolId], ProjectAgentToolOperation.Remove, confirmationName), token);
         return ProjectToolResult(result, projectId, id, "Tool removed from this project agent.");
     }
 

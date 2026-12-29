@@ -102,7 +102,7 @@ public sealed class AgentToolManagementTests
         var fixture = new Fixture(owner, manager);
 
         var result = await fixture.Manage.Handle(new(fixture.Project.Id, fixture.Agent.Id,
-            fixture.Tool.Id, ProjectAgentToolOperation.Add), default);
+            [fixture.Tool.Id], ProjectAgentToolOperation.Add), default);
 
         Assert.Equal(expected, result);
         Assert.False(fixture.Tool.IsAllowed(fixture.Agent.Id));
@@ -118,7 +118,7 @@ public sealed class AgentToolManagementTests
         fixture.Availability.AddRange([current, other]);
 
         var result = await fixture.Manage.Handle(new(fixture.Project.Id, fixture.Agent.Id,
-            fixture.Tool.Id, ProjectAgentToolOperation.Remove, "Search"), default);
+            [fixture.Tool.Id], ProjectAgentToolOperation.Remove, "Search"), default);
 
         Assert.Equal(ToolManagementResult.Saved, result);
         Assert.Same(other, Assert.Single(fixture.Availability));
@@ -244,6 +244,13 @@ public sealed class AgentToolManagementTests
                 {
                     Availability.Add(Assert.IsType<ProjectAgentTool>(args![0]));
                     return null;
+                }
+
+                if (method.Name == nameof(IProjectAgentToolRepository.ListTrackedForAgentsAsync))
+                {
+                    var ids = (IReadOnlyCollection<Guid>)args![0]!;
+                    return Task.FromResult<IReadOnlyList<ProjectAgentTool>>(
+                        Availability.Where(item => ids.Contains(item.ProjectAgentId)).ToArray());
                 }
 
                 if (method.Name == nameof(IProjectAgentToolRepository.Remove))
