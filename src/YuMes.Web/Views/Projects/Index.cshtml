@@ -42,7 +42,7 @@
                 <div class="studio-roster-controls"><span>@Model.Count @(Model.Count == 1 ? "project" : "projects")</span></div>
             </div>
             @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
-                "project-list-heading", new[] { "Name", "Agents", "Integrations", "Models" },
+                "project-list-heading", new[] { "Name", "Agents", "Integrations" },
                 "_ProjectDirectoryRow", Model.Cast<object>()))
         </section>
     }
