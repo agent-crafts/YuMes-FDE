@@ -3736,3 +3736,13 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 .project-workspace-profile .directory-table th:first-child {
     width: 45%;
 }
+
+.project-integration-roster :is([data-project-integration-status], [data-project-integration-empty], .server-grid-scroll)[hidden] {
+    display: none;
+}
+.project-integration-roster .studio-group-heading {
+    gap: 12px;
+}
+.project-integration-roster .studio-roster-controls {
+    flex-wrap: wrap;
+}
