@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 510" width="1080" height="510" role="img" aria-labelledby="comparison-title comparison-desc">
+  <title id="comparison-title">Traditional Support versus YuMes ASI</title>
+  <desc id="comparison-desc">Two equally sized columns compare manual investigation and potential knowledge loss with intelligent collaboration, verified resolution and reviewed, reusable knowledge.</desc>
+  <rect width="1080" height="510" rx="20" fill="#FFFFFF"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+    <rect x="12" y="12" width="516" height="486" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="270" y="55" fill="#334155" font-size="25" font-weight="700">Traditional Support</text>
+    <path d="M38 76H502" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="42" y="96" width="456" height="68" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="270" y="138" fill="#334155" font-size="21" font-weight="600">Incoming request</text>
+    <path d="M270 172v17m-5-5 5 5 5-5" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="42" y="197" width="456" height="68" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="270" y="239" fill="#334155" font-size="21" font-weight="600">Manual investigation</text>
+    <path d="M270 273v17m-5-5 5 5 5-5" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="42" y="298" width="456" height="68" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="270" y="340" fill="#334155" font-size="21" font-weight="600">Issue resolved</text>
+    <path d="M270 374v17m-5-5 5 5 5-5" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="42" y="399" width="456" height="68" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+    <text x="270" y="441" fill="#991B1B" font-size="21" font-weight="600">Knowledge may be lost</text>
+    <rect x="552" y="12" width="516" height="486" rx="16" fill="#F0FDF4" stroke="#A7D6B4" stroke-width="1.5"/>
+    <text x="810" y="55" fill="#14532D" font-size="25" font-weight="700">With YuMes ASI</text>
+    <path d="M578 76H1042" stroke="#A7D6B4" stroke-width="1.5"/>
+    <rect x="582" y="96" width="456" height="68" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="810" y="138" fill="#334155" font-size="21" font-weight="600">Incoming request</text>
+    <path d="M810 172v17m-5-5 5 5 5-5" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="582" y="197" width="456" height="68" rx="12" fill="#E8F0FE" stroke="#A8C2F0" stroke-width="1.5"/>
+    <text x="810" y="239" fill="#1E40AF" font-size="21" font-weight="600">Intelligent collaboration</text>
+    <path d="M810 273v17m-5-5 5 5 5-5" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="582" y="298" width="456" height="68" rx="12" fill="#E0F4E6" stroke="#A7D6B4" stroke-width="1.5"/>
+    <text x="810" y="340" fill="#166534" font-size="21" font-weight="600">Verified resolution</text>
+    <path d="M810 374v17m-5-5 5 5 5-5" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="582" y="399" width="456" height="68" rx="12" fill="#DCFCE7" stroke="#86C99E" stroke-width="1.5"/>
+    <text x="810" y="441" fill="#166534" font-size="21" font-weight="600">Reviewed, reusable knowledge</text>
+  </g>
+</svg>
