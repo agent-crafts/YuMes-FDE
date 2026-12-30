@@ -67,7 +67,10 @@ internal sealed class ProviderModelRepository(YuMesDbContext context)
                 agent.Versions
                     .Where(version => version.Model == modelId && version.Status == AgentVersionStatus.Active)
                     .Select(version => (int?)version.VersionNumber)
-                    .FirstOrDefault()))
+                    .FirstOrDefault())
+            {
+                DisciplineName = context.Disciplines.Where(d => d.Id == agent.DisciplineId).Select(d => d.Name).FirstOrDefault()
+            })
             .ToListAsync(token);
 
     public async Task<IReadOnlyList<ProviderModelProjectAgentSummary>> ListProjectAgentsUsingModelAsync(
@@ -87,6 +90,9 @@ internal sealed class ProviderModelRepository(YuMesDbContext context)
                    assignment.Versions
                        .Where(version => version.Model == modelId && version.Status == AgentVersionStatus.Active)
                        .Select(version => (int?)version.VersionNumber)
-                       .FirstOrDefault()))
+                       .FirstOrDefault())
+               {
+                   DisciplineName = context.Disciplines.Where(d => d.Id == agent.DisciplineId).Select(d => d.Name).FirstOrDefault()
+               })
             .ToListAsync(token);
 }
