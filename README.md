@@ -2,30 +2,25 @@
 
 **Application Support Intelligence — AI-native application support and maintenance workspace.**
 
-YuMes helps software support and maintenance teams understand applications, investigate and resolve requests, collaborate securely, and preserve knowledge so each resolved ticket improves future work.
+YuMes helps teams understand, support, maintain, and continuously improve software applications.
 
 ## Product definition
 
-YuMes is a human-led workspace for application support and maintenance teams. The initial market focus is software services, outsourcing, managed service providers, and enterprise teams responsible for maintaining applications.
+YuMes is a human-led workspace designed to improve support team productivity, retain application knowledge, and reduce the cost and risk of maintaining software.
 
-The product aims to improve support productivity, team collaboration, application understanding, knowledge continuity, resolution quality, and continuous application improvement. Its value is measured through business outcomes rather than the number of agents or generated outputs.
+The ticket is the primary unit of work; the supported application is the primary unit of accumulated application knowledge. Supported request types in the product vision include incidents, bug reports, service requests, change requests, and enhancements.
 
-The ticket is the primary unit of work; the supported application is the primary unit of accumulated knowledge. The intended request scope includes incidents, bugs, service requests, change requests, and enhancements.
+The [product vision](YuMes.md) describes the core product pillars, operating model, privacy and collaboration, product positioning, success criteria, and target market. Intended capabilities are not a claim of implemented functionality or a committed MVP scope.
 
-See the [product vision](YuMes.md) for the target market, commercial value hypotheses, working model, privacy principles, and success criteria. Target capabilities are not a claim of implemented functionality or a committed MVP.
+## Operating Model
 
-## Target experience
-
-| Stage | Intended support |
+| Stage | Intended experience |
 | --- | --- |
-| Understand | Clarify a request and retrieve relevant application context. |
-| Investigate | Examine authorized tickets, code, documents, and operational evidence; identify possible causes and impact. |
-| Collaborate | Share reviewed findings, coordinate investigations, and hand over work without publishing private conversations. |
-| Resolve | Prepare and perform bounded, authorized work with appropriate human accountability. |
-| Validate | Check resolution evidence against the request and flag uncertainty. |
-| Learn | Capture approved findings, decisions, verified solutions, and business knowledge for future work. |
+| Understand and investigate | Connect request context, application evidence, previous requests, and business documentation. |
+| Collaborate and resolve | Explore solutions, share findings, and delegate approved work while retaining human control. |
+| Validate and learn | Review resolutions and preserve approved findings, decisions, business rules, and verified solutions. |
 
-YuMes aims to preserve application understanding when staff change, including undocumented business rules discovered in legacy systems. Evidence, hypotheses, and verified knowledge must remain distinguishable.
+Each request follows a flexible journey. Reviewed, authorized knowledge can be reused in future investigations and handovers.
 
 ## System boundary
 
@@ -38,17 +33,15 @@ YuMes complements existing systems rather than replacing them.
 | Agent configuration, bounded delegated work and approvals | Authorized APIs, MCP tools, CI/CD and operational systems |
 | Support workflow insights and outcome evaluation | Logs, monitoring systems and business metrics |
 
-Specific integrations, ownership of synchronized records, application-to-project mapping, and detailed boundaries remain design decisions. YuMes should not recreate Jira, Azure DevOps, GitHub, a monitoring platform, or an IDE.
+Specific integrations, ownership of synchronized records, and application-to-project mapping remain design decisions.
 
 ## Product principles
 
-- Human-led, outcome-focused agentic assistance rather than unsupervised autonomy.
-- Private by default, collaborative by design: publish reviewed artifacts with explicit authorization rather than expose private conversations.
-- Enforce application, project, user, resource, and tool permissions server-side; preserve source confidentiality and tenant isolation.
+- Human-led assistance with accountability for decisions, external commitments, and sensitive actions.
+- Private by default, collaborative by design: share selected, reviewed artifacts through explicit authorization.
+- Enforce permissions, source confidentiality, and tenant isolation server-side.
 - Ground findings in attributable evidence and distinguish verified facts, assumptions, and unknowns.
-- Preserve human accountability for decisions, external commitments, production changes, and sensitive actions.
-- Reuse existing tools and engineering foundations; prefer bounded, verifiable workflows over unnecessary complexity.
-- Evaluate real outcomes such as resolution time, rework, cost, knowledge reuse, continuity, and human review burden.
+- Complement existing work systems and favor bounded, verifiable agent execution.
 
 ## Engineering architecture and progress
 
