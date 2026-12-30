@@ -1,4 +1,4 @@
-@model (string Name, string Url, string IconPartial, string Icon)
+@model YuMes.Web.ViewModels.Shared.DirectoryNameModel
 <div class="directory-name">
     <span class="directory-icon" aria-hidden="true">@await Html.PartialAsync(Model.IconPartial, Model.Icon)</span>
     <a href="@Model.Url">@Model.Name</a>
