@@ -151,7 +151,7 @@
                 ("model-confirmation-name", Model.Model.ModelId, "model identifier"))
             <modal-footer>
                 <button type="button" class="btn" data-close-model-delete>Cancel</button>
-                <partial name="_ActionButton" model='ActionButtonModel.Delete("Delete model")' />
+                <partial name="_ActionButton" model='(ActionButtonModel.Confirm("Confirm delete", "Deleting…") with { Variant = "studio-danger" })' />
             </modal-footer>
         </form>
     </shared-modal>
