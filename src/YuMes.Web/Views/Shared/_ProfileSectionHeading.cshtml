@@ -1,0 +1,8 @@
+@model YuMes.Web.ViewModels.Shared.ProfileSectionHeadingModel
+<div class="profile-workspace-section-heading">
+    <h2 id="@Model.Id">@Model.Title</h2>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p>@Model.Description</p>
+    }
+</div>
