@@ -97,7 +97,7 @@
                             .Concat(Model.ProjectAgents.Select(a => (a.AgentId, a.AgentName, (Guid?)a.ProjectId, a.ProjectName,
                                 a.ActiveVersionNumber is int v ? $"Active version {v}" : $"Used in {a.VersionCount} versions", a.DisciplineName)));
                         @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog("model-agents-heading",
-                            new[] { "Name" }, "_ModelAgentRow", rows.Cast<object>()))
+                            new[] { "Name", "Scope" }, "_ModelAgentRow", rows.Cast<object>()))
                     }
                 </section>
             </div>
