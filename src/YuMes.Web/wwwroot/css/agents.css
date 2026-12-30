@@ -3143,7 +3143,6 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 
 
 /* Integration catalog */
-.integration-catalog { max-width: 1200px; margin-inline: auto; }
 .integration-catalog .integration-catalog-header {
     display: flex; align-items: center; justify-content: space-between;
     flex-wrap: wrap; gap: 16px; padding: 16px 0 26px;

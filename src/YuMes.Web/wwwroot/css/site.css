@@ -1540,7 +1540,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 .sidebar-project-chevron { right: 12px; color: var(--muted) !important; }
 #sidebar .sidebar-project-control select {
     appearance: none;
-    padding: 8px 30px 9px 30px;
+    padding: 7px 30px 9px 30px;
     border-radius: 9px;
     border-color: var(--line);
     font-weight: 500;
@@ -1564,10 +1564,13 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     select:not([multiple]):not([size]),
     select:not([multiple]):not([size])::picker(select) {
         appearance: base-select;
+        align-items: center;
     }
+
     #sidebar .sidebar-project-control select:not([multiple]):not([size]) {
         appearance: base-select;
     }
+
     select:not([multiple]):not([size])::picker(select) {
         background: var(--surface);
         color: var(--ink);
@@ -1579,6 +1582,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
         max-height: min(320px, 55dvh);
         overflow-y: auto;
     }
+
     select:not([multiple]):not([size]) option {
         display: flex;
         align-items: center;
@@ -1588,22 +1592,26 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
         color: var(--ink);
         background: var(--surface);
     }
-    select:not([multiple]):not([size]) option:hover,
-    select:not([multiple]):not([size]) option:focus-visible {
-        background: var(--sidebar-hover);
-    }
-    select:not([multiple]):not([size]) option:checked {
-        background: var(--accent-soft);
-        color: var(--accent);
-        font-weight: 600;
-    }
-    select:not([multiple]):not([size]) option:disabled {
-        color: var(--muted);
-        opacity: .65;
-    }
-    select:not([multiple]):not([size]) option::checkmark {
-        color: var(--accent);
-    }
+
+        select:not([multiple]):not([size]) option:hover,
+        select:not([multiple]):not([size]) option:focus-visible {
+            background: var(--sidebar-hover);
+        }
+
+        select:not([multiple]):not([size]) option:checked {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        select:not([multiple]):not([size]) option:disabled {
+            color: var(--muted);
+            opacity: .65;
+        }
+
+        select:not([multiple]):not([size]) option::checkmark {
+            color: var(--accent);
+        }
 }
 
 @supports (appearance: base-select) and selector(::picker(select)) {
