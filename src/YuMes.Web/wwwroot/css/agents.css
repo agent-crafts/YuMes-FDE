@@ -111,6 +111,13 @@
 
     .studio-empty .studio-icon {
         margin-inline: auto;
+        width: 45px;
+        height: 45px;
+
+        svg {
+            width: 25px;
+            height: 25px;
+        }
     }
 
     .studio-empty h2 {
