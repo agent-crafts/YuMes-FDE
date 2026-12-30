@@ -1,6 +1,6 @@
-# YuMes
+# YuMes ASI
 
-**AI-native application support and maintenance workspace.**
+**Application Support Intelligence — AI-native application support and maintenance workspace.**
 
 YuMes helps software support and maintenance teams understand applications, investigate and resolve requests, collaborate securely, and preserve knowledge so each resolved ticket improves future work.
 
