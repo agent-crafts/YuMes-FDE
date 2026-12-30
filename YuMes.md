@@ -61,36 +61,7 @@ The ticket is the primary unit of work; the supported application is the primary
 
 Supported request types include incidents, bug reports, service requests, change requests, and enhancements.
 
-```mermaid
-flowchart LR
-    subgraph BEFORE["Traditional Support"]
-        direction TB
-        A1["Incoming request"] --> A2["Manual investigation"]
-        A2 --> A3["Issue resolved"]
-        A3 --> A4["Knowledge may be lost"]
-    end
-
-    subgraph AFTER["With YuMes ASI"]
-        direction TB
-        B1["Incoming request"] --> B2["Intelligent collaboration"]
-        B2 --> B3["Verified resolution"]
-        B3 --> B4["Reviewed, reusable knowledge"]
-    end
-
-    classDef input fill:#F1F5F9,stroke:#CBD5E1,color:#334155
-    classDef manual fill:#FFFFFF,stroke:#94A3B8,color:#334155
-    classDef risk fill:#FEE2E2,stroke:#FCA5A5,color:#991B1B
-    classDef intelligence fill:#DBEAFE,stroke:#93C5FD,color:#1E40AF
-    classDef benefit fill:#DCFCE7,stroke:#86EFAC,color:#166534
-
-    class A1,B1 input
-    class A2,A3 manual
-    class A4 risk
-    class B2 intelligence
-    class B3,B4 benefit
-    style BEFORE fill:#F8FAFC,stroke:#CBD5E1,color:#334155
-    style AFTER fill:#F0FDF4,stroke:#86EFAC,color:#14532D
-```
+![Traditional Support compared with YuMes ASI: manual investigation and potential knowledge loss versus intelligent collaboration, verified resolution and reviewed, reusable knowledge.](docs/images/agentic/yumes-support-comparison.svg)
 
 The lifecycle is illustrative, not a mandatory orchestration sequence. Work can loop, be handed over, or end with an explanation, a recommendation, an approved change, or an evidence-backed conclusion.
 
