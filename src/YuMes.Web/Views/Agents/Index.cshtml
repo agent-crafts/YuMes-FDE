@@ -16,21 +16,16 @@
     var agents = Model.OrderBy(agent => agent.DisciplineName, StringComparer.CurrentCultureIgnoreCase)
         .ThenBy(agent => agent.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(agent => agent.Id);
 }
-<section class="agent-studio" aria-labelledby="agents-heading">
-    <div class="panel studio-roster-header">
-        <div class="panelhead flex-wrap border-0">
-            <div class="flex items-center gap-[12px]">
-                <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
-                <div>
-                    <h1 id="agents-heading" class="m-0 text-[18px] tracking-tight">Agents</h1>
-                    <p class="studio-roster-description">Manage agent templates and catalog versions. Manage project agents from their project.</p>
-                </div>
-            </div>
-            @if (User.IsInRole("Owner"))
-            {
-            <a class="btn primary studio-add-agent studio-icon-button" aria-label="Add agent" title="Add agent" asp-action="Create" data-agent-dialog-link>@await Html.PartialAsync("_SidebarIcon", "plus")</a>
-            }
+<section class="agent-studio agent-catalog" aria-labelledby="agents-heading">
+    <div class="catalog-heading">
+        <div>
+            <h1 id="agents-heading">Agents</h1>
+            <p>Manage agent templates and catalog versions. Manage project agents from their project.</p>
         </div>
+        @if (User.IsInRole("Owner"))
+        {
+            <a class="btn primary studio-add-agent" asp-action="Create" data-agent-dialog-link>@await Html.PartialAsync("_SidebarIcon", "plus") Add agent</a>
+        }
     </div>
     <partial name="_AgentToast" />
     <dialog id="agent-playground-dialog" class="studio-profile-dialog studio-playground" aria-label="Agent Playground"></dialog>

@@ -1,26 +1,28 @@
-/* YuMes soft light identity. Keep operational status and third-party brand colors independent. */
+/* YuMes light workspace identity. Keep operational status and third-party brand colors independent. */
 :root {
     color-scheme: light;
     --font-sans: Inter, "Segoe UI", system-ui, Arial, sans-serif;
     --font-mono: Consolas, "Courier New", monospace;
-    --ink: #34536b;
-    --ink-secondary: #46647c;
-    --muted: #526b80;
-    --paper: #f7f9fc;
+    --ink: #243247;
+    --ink-secondary: #344054;
+    --muted: #596579;
+    --paper: #f6f8fb;
     --surface: #ffffff;
-    --sidebar: #eaf1f7;
-    --sidebar-hover: #e0ebf4;
-    --sidebar-selected: #d6e6f2;
-    --subtle: #eaf1f7;
-    --selected: #dceaf4;
-    --line: #dfe8ef;
-    --control-line: #8195a5;
-    --accent: #2d718f;
-    --accent-hover: #245d77;
-    --accent-soft: #e4f0f6;
-    --focus: #2d718f;
-    --brand-panel: #eaf1f7;
-    --inverse: #34536b;
-    --inverse-ink: #f7f9fc;
-    --inverse-muted: #dceaf4;
+    --sidebar: #f7f8fa;
+    --sidebar-hover: #edf0f5;
+    --sidebar-selected: #eeedfc;
+    --subtle: #f7f8fa;
+    --selected: #e9eaf5;
+    --line: #e3e8ef;
+    --control-line: #8490a3;
+    --accent: #5951c9;
+    --accent-hover: #4840b5;
+    --accent-soft: #eeedfc;
+    --focus: #5951c9;
+    --brand-panel: #f7f8fa;
+    --shadow-control: 0 1px 2px #2432470d;
+    --shadow-panel: 0 1px 3px #24324708;
+    --inverse: #243247;
+    --inverse-ink: #f6f8fb;
+    --inverse-muted: #e9eaf5;
 }
