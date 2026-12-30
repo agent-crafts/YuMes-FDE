@@ -1557,3 +1557,50 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     border-radius: 9px; background: var(--accent); color: #fff;
     font-size: 14px; font-weight: 500; line-height: 1; pointer-events: none;
 }
+
+/* Shared dropdown panels. Native controls remain available on unsupported browsers. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+    select:not([multiple]):not([size]),
+    select:not([multiple]):not([size])::picker(select) {
+        appearance: base-select;
+    }
+    #sidebar .sidebar-project-control select:not([multiple]):not([size]) {
+        appearance: base-select;
+    }
+    select:not([multiple]):not([size])::picker(select) {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 5px;
+        margin-block-start: 5px;
+        box-shadow: 0 6px 20px #13231d1c;
+        max-height: min(320px, 55dvh);
+        overflow-y: auto;
+    }
+    select:not([multiple]):not([size]) option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 10px;
+        border-radius: 6px;
+        color: var(--ink);
+        background: var(--surface);
+    }
+    select:not([multiple]):not([size]) option:hover,
+    select:not([multiple]):not([size]) option:focus-visible {
+        background: var(--sidebar-hover);
+    }
+    select:not([multiple]):not([size]) option:checked {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+    }
+    select:not([multiple]):not([size]) option:disabled {
+        color: var(--muted);
+        opacity: .65;
+    }
+    select:not([multiple]):not([size]) option::checkmark {
+        color: var(--accent);
+    }
+}
