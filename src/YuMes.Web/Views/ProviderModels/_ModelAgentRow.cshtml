@@ -1,0 +1,14 @@
+@model (Guid, string, Guid?, string, string)
+@{
+    var url = Model.Item3.HasValue
+        ? Url.Action("ProjectProfile", "Agents", new { id = Model.Item1, projectId = Model.Item3 })
+        : Url.Action("Profile", "Agents", new { id = Model.Item1 });
+}
+<tr>
+    <td>
+        @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(
+            Model.Item2, url!, "_SidebarIcon", "agents"))
+    </td>
+    <td>@Model.Item4</td>
+    <td>@Model.Item5</td>
+</tr>
