@@ -20,7 +20,6 @@
     <profile-header>
         @await Html.PartialAsync("_ProfileIdentity", new ProfileIdentityModel("model-heading", Model.Model.DisplayName, "Model", "server"))
         <div class="studio-row-actions">
-            <span class="studio-pill" data-status="@(Model.Model.IsEnabled ? "Active" : "Disabled")">@(Model.Model.IsEnabled ? "Enabled" : "Disabled")</span>
             <a class="btn primary profile-header-action" asp-action="Edit" asp-route-id="@Model.Model.Id"
                asp-route-returnToProfile="true" data-model-dialog aria-label="Edit model" title="Edit model"
                aria-haspopup="dialog" aria-controls="model-dialog">

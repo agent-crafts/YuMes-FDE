@@ -623,12 +623,13 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 
     .studio-metadata dt {
         color: var(--muted);
-        font-size: 12px;
+        font-size: 14px;
     }
 
     .studio-metadata dd {
         margin: 2px 0 0;
         font-weight: 600;
+        font-size: 15px;
     }
 
 .studio-instructions {
