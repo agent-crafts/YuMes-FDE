@@ -39,6 +39,6 @@
     </template>
     <div class="studio-footer">
         <button type="button" class="btn" data-field-add disabled>+ Add Field</button>
-        <button type="submit" class="btn primary" data-field-save disabled>Save fields</button>
+        <partial name="_ActionButton" model='(YuMes.Web.ViewModels.Shared.ActionButtonModel.Save() with { Label = "Save fields", Disabled = true })' />
     </div>
 </form>

@@ -3,7 +3,7 @@
         const rows = editor.querySelector('[data-project-fields-rows]');
         const json = editor.querySelector('[data-project-fields-json]');
         const add = editor.querySelector('[data-field-add]');
-        const save = editor.querySelector('[data-field-save]');
+        const save = editor.querySelector('[data-action-button]');
         const sync = () => {
             const fields = Object.create(null);
             const keys = [...rows.querySelectorAll('[data-field-key]')];
