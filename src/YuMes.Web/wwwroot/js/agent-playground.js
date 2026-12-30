@@ -160,6 +160,10 @@
                 const body = bubble.querySelector('.playground-message-body');
                 body.classList.add('playground-markdown');
                 body.innerHTML = html;
+                body.querySelectorAll('a[href]').forEach(link => {
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                });
                 window.YuMesRichContent?.render(body);
             }
             const copy = document.createElement('button');
