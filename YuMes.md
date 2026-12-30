@@ -62,38 +62,34 @@ The ticket is the primary unit of work; the supported application is the primary
 Supported request types include incidents, bug reports, service requests, change requests, and enhancements.
 
 ```mermaid
-flowchart TB
-    T["Incoming ticket<br/>Incident · Bug · Service request · Change · Enhancement"]
-    S["Authorized sources<br/>Code · Documentation · Tickets · Telemetry"]
-    K[("Application knowledge<br/>Business rules · Decisions · Verified solutions")]
-
-    subgraph WORK["YuMes ASI — Ticket workspace"]
-        direction LR
-        A["Understand<br/>& investigate"]
-        B["Collaborate<br/>& resolve"]
-        C["Validate<br/>the outcome"]
-        A --> B --> C
+flowchart LR
+    subgraph BEFORE["Traditional Support"]
+        direction TB
+        A1["Incoming request"] --> A2["Manual investigation"]
+        A2 --> A3["Issue resolved"]
+        A3 --> A4["Knowledge may be lost"]
     end
 
-    T --> WORK
-    S --> WORK
-    K -->|Reuse approved knowledge| WORK
-    WORK --> O["Resolution outcome"]
-    WORK --> P["Review & publish<br/>Findings · Evidence · Handover context"]
-    P -->|Authorized, approved artifacts only| K
+    subgraph AFTER["With YuMes ASI"]
+        direction TB
+        B1["Incoming request"] --> B2["Intelligent collaboration"]
+        B2 --> B3["Verified resolution"]
+        B3 --> B4["Reviewed, reusable knowledge"]
+    end
 
-    classDef input fill:#F1F5F9,stroke:#94A3B8,color:#243447
-    classDef stage fill:#E8F2EA,stroke:#55906A,color:#173D2A,stroke-width:1.5px
-    classDef outcome fill:#E4F3EA,stroke:#36805B,color:#173D2A,stroke-width:1.5px
-    classDef review fill:#FFF7E6,stroke:#C28A34,color:#583B14
-    classDef knowledge fill:#173D2A,stroke:#173D2A,color:#FFFFFF,stroke-width:2px
+    classDef input fill:#F1F5F9,stroke:#CBD5E1,color:#334155
+    classDef manual fill:#FFFFFF,stroke:#94A3B8,color:#334155
+    classDef risk fill:#FEE2E2,stroke:#FCA5A5,color:#991B1B
+    classDef intelligence fill:#DBEAFE,stroke:#93C5FD,color:#1E40AF
+    classDef benefit fill:#DCFCE7,stroke:#86EFAC,color:#166534
 
-    class T,S input
-    class A,B,C stage
-    class O outcome
-    class P review
-    class K knowledge
-    style WORK fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,color:#243447
+    class A1,B1 input
+    class A2,A3 manual
+    class A4 risk
+    class B2 intelligence
+    class B3,B4 benefit
+    style BEFORE fill:#F8FAFC,stroke:#CBD5E1,color:#334155
+    style AFTER fill:#F0FDF4,stroke:#86EFAC,color:#14532D
 ```
 
 The lifecycle is illustrative, not a mandatory orchestration sequence. Work can loop, be handed over, or end with an explanation, a recommendation, an approved change, or an evidence-backed conclusion.
