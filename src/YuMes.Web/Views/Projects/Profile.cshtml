@@ -121,11 +121,28 @@
     </section>
             </div>
             <div class="studio-profile-stack" data-project-profile-panel="integrations" hidden="@(selected != "Integrations")">
-                <section class="profile-workspace-section project-integration-roster" aria-labelledby="project-integrations-heading">
-                    @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel("project-integrations-heading", "Integrations", "Manage project connections, credentials, and tool availability."))
+                <section class="studio-roster directory-list project-integration-roster" aria-labelledby="project-integrations-heading">
+                    <div class="studio-group-heading">
+                        <h2 id="project-integrations-heading">Integration catalog</h2>
+                        <div class="studio-roster-controls">
+                            <span role="status" data-project-integration-count>@Model.Integrations.Count @(Model.Integrations.Count == 1 ? "integration" : "integrations")</span>
+                            @if (Model.Integrations.Count > 0)
+                            {
+                                <select class="studio-role-filter" aria-label="Filter integrations by status" data-project-integration-filter>
+                                    <option value="all">All statuses</option>
+                                    <option value="enabled">Enabled</option>
+                                    <option value="disabled">Disabled</option>
+                                </select>
+                            }
+                        </div>
+                    </div>
                     @if (Model.Integrations.Count == 0)
                     {
-                        <div class="studio-empty mcp-server-empty"><h3>No integrations registered</h3><p>Ask the workspace owner to register an integration.</p></div>
+                        <div class="studio-empty mcp-server-empty">
+                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "tool-mcp")</span>
+                            <h3>No integrations registered</h3>
+                            <p>Ask the workspace owner to register an integration.</p>
+                        </div>
                     }
                     else
                     {
@@ -135,7 +152,7 @@
                                 <tbody>
                                 @foreach (var item in Model.Integrations)
                                 {
-                                    <tr>
+                                    <tr data-project-integration-status="@(item.IsEnabled ? "enabled" : "disabled")">
                                         <td><div class="directory-name">
                                             <span class="directory-icon" aria-hidden="true">@await Html.PartialAsync("_McpServerIcon", item.Icon)</span>
                                             <div class="directory-name-copy">
@@ -150,6 +167,10 @@
                                 }
                                 </tbody>
                             </table>
+                        </div>
+                        <div class="studio-empty mcp-server-empty" data-project-integration-empty hidden>
+                            <h3>No matching integrations</h3>
+                            <button type="button" class="btn" data-project-integration-clear>Clear filter</button>
                         </div>
                     }
                 </section>
