@@ -1487,4 +1487,4 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 
 .header-ask-yumes { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-size: 13px; font-weight: 600; }
 .header-ask-yumes svg { flex-shrink: 0; }
-@media (max-width: 720px) { .header-ask-yumes { display: none; } }
+@media (max-width: 720px) { .header-ask-yumes { margin-left: auto; white-space: nowrap; } }
