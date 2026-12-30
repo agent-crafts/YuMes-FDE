@@ -6,3 +6,5 @@ public sealed record DirectoryTableModel(
     string RowPartial,
     IEnumerable<object> Rows,
     string? TableId = null);
+
+public sealed record DirectoryNameModel(string Name, string Url, string IconPartial, string Icon);
