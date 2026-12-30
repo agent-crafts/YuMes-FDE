@@ -1,7 +1,7 @@
 @model YuMes.Web.ViewModels.Shared.GridViewModel
 <div class="overflow-x-auto">
     <table class="w-full border-collapse text-left" aria-labelledby="@Model.HeadingId">
-        <thead class="bg-[#f3f6ef] text-[11px] uppercase tracking-wide text-[#526559]">
+        <thead class="bg-[var(--subtle)] text-[11px] uppercase tracking-wide text-[var(--muted)]">
             <tr>
                 @foreach (var column in Model.Columns)
                 {
@@ -30,7 +30,7 @@
         </tbody>
     </table>
 </div>
-<div class="flex flex-wrap items-center justify-between gap-[10px] bg-[#fafbf7] px-[16px] py-[12px]">
+<div class="flex flex-wrap items-center justify-between gap-[10px] bg-[var(--paper)] px-[16px] py-[12px]">
     <small>Showing @Model.FirstRow–@Model.LastRow of @Model.Total · Page @Model.Page of @Model.LastPage</small>
     @if (Model.LastPage > 1)
     {

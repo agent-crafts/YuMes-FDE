@@ -1,0 +1,25 @@
+/* YuMes monochrome identity. Keep operational status and third-party brand colors independent. */
+:root {
+    color-scheme: light;
+    --font-sans: Inter, "Segoe UI", system-ui, Arial, sans-serif;
+    --font-mono: Consolas, "Courier New", monospace;
+    --ink: #171717;
+    --ink-secondary: #404040;
+    --muted: #666666;
+    --paper: #fafafa;
+    --surface: #ffffff;
+    --sidebar: #f4f4f5;
+    --sidebar-hover: #ebebed;
+    --sidebar-selected: #e2e2e5;
+    --subtle: #f4f4f5;
+    --selected: #e8e8ea;
+    --line: #e5e5e5;
+    --control-line: #909090;
+    --accent: #0f766e;
+    --accent-hover: #115e59;
+    --accent-soft: #e6f4f1;
+    --focus: #0f766e;
+    --inverse: #171717;
+    --inverse-ink: #fafafa;
+    --inverse-muted: #d4d4d4;
+}

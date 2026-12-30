@@ -67,7 +67,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 34px;
-    color: var(--green);
+    color: var(--accent);
     font-weight: 600;
 }
 
@@ -208,7 +208,7 @@
     padding: 4px 9px;
     border: 1px solid var(--line);
     border-radius: 8px;
-    background: #f6f8f4;
+    background: var(--paper);
     color: var(--muted);
     font-size: 12px;
 }
@@ -235,8 +235,8 @@
     width: 38px;
     height: 38px;
     border-radius: 9px;
-    background: #eaf2e6;
-    color: var(--green);
+    background: var(--subtle);
+    color: var(--accent);
 }
 
     .studio-icon[data-role="Architect"] {
@@ -260,8 +260,8 @@
     gap: 6px;
     border-radius: 5px;
     padding: 1px 6px;
-    background: #edf0ed;
-    color: #495951;
+    background: var(--subtle);
+    color: var(--ink-secondary);
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
@@ -427,7 +427,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     width: 100%;
     min-width: 0;
     min-height: 42px;
-    border: 1px solid #b9c7bc;
+    border: 1px solid var(--control-line);
     border-radius: 7px;
     padding: 8px 10px;
     background: #fff;
@@ -457,7 +457,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     padding: 5px 9px;
     border: 1px solid var(--line);
     border-radius: 7px;
-    background: #f6f8f4;
+    background: var(--paper);
     color: var(--muted);
     font-size: 13px;
 }
@@ -495,12 +495,12 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 
     #model-dialog .model-effort-option:has(input:checked) {
-        border-color: #648c7b;
-        background: #edf5ef;
+        border-color: var(--accent);
+        background: var(--accent-soft);
     }
 
     #model-dialog .model-effort-option:focus-within {
-        outline: 2px solid #dfab36;
+        outline: 2px solid var(--focus);
         outline-offset: 2px;
     }
 
@@ -509,7 +509,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     width: 16px;
     height: 16px;
     margin: 0;
-    accent-color: #174b39;
+    accent-color: var(--accent);
 }
 
 #model-dialog .model-enabled-option {
@@ -540,7 +540,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     padding: 14px 16px;
     border: 1px solid var(--line);
     border-radius: 8px;
-    background: #f8faf6;
+    background: var(--paper);
 }
 
     .studio-enable-message p {
@@ -628,17 +628,17 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: 7px;
-    background: #f8faf6;
+    background: var(--paper);
 }
 
     .studio-instructions summary {
         cursor: pointer;
-        color: var(--green);
+        color: var(--accent);
         font-weight: 600;
     }
 
         .studio-instructions summary:focus-visible {
-            outline: 3px solid #dfab36;
+            outline: 3px solid var(--focus);
             outline-offset: 2px;
         }
 
@@ -692,13 +692,13 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 
     .studio-instruction-tab[aria-selected="true"] {
-        border-block-end-color: var(--green);
-        color: var(--green);
+        border-block-end-color: var(--accent);
+        color: var(--accent);
         font-weight: 650;
     }
 
     .studio-instruction-tab:focus-visible {
-        outline: 3px solid #dfab36;
+        outline: 3px solid var(--focus);
         outline-offset: 2px;
     }
 
@@ -719,7 +719,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
         width: 100%;
         min-height: 240px;
         padding: 8px 10px;
-        border: 1px solid #b9c7bc;
+        border: 1px solid var(--control-line);
         border-radius: 7px;
         background: #fff;
         color: var(--ink);
@@ -734,7 +734,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     padding: 8px;
     border: 1px solid var(--line);
     border-radius: 7px;
-    background: #f8faf6;
+    background: var(--paper);
     font: inherit;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -813,7 +813,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
         padding: 9px 12px;
         border: 1px solid var(--line);
         border-radius: 7px;
-        background: #f8faf6;
+        background: var(--paper);
     }
 
     .studio-published-stats dt {
@@ -860,7 +860,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 
     .studio-capabilities > div {
         padding: 12px;
-        background: #f8faf6;
+        background: var(--paper);
         border: 1px solid var(--line);
         border-radius: 7px;
     }
@@ -924,7 +924,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     padding: 14px;
     border: 1px solid var(--line);
     border-radius: 7px;
-    background: #f8faf6;
+    background: var(--paper);
 }
 
 .studio-playground-messages {
@@ -1058,7 +1058,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 
     .playground-welcome h2 {
         font-size: 22px;
-        color: var(--green);
+        color: var(--accent);
     }
 
 .studio-playground .studio-playground-message {
@@ -1071,7 +1071,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 
 .studio-playground .studio-playground-user {
-    background: #edf0ed;
+    background: var(--subtle);
     padding: 12px 16px;
     max-width: 85%;
 }
@@ -1088,8 +1088,8 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     place-items: center;
     width: 30px;
     height: 30px;
-    background: #eaf2e6;
-    color: var(--green);
+    background: var(--subtle);
+    color: var(--accent);
     border-radius: 8px;
 }
 
@@ -1138,7 +1138,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     }
 
     .playground-composer:focus-within {
-        outline: 1px solid var(--green);
+        outline: 1px solid var(--accent);
     }
 
 .playground-composer-actions {
@@ -1158,7 +1158,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     border-radius: 50%;
     width: 36px;
     height: 36px;
-    background: #315c40;
+    background: var(--accent);
     color: white;
     font-size: 22px;
     cursor: pointer;
@@ -1244,12 +1244,12 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 
     .playground-copy:hover {
-        background: #edf0ed;
-        color: #315c40;
+        background: var(--subtle);
+        color: var(--accent);
     }
 
     .playground-copy:focus-visible, .playground-send:focus-visible {
-        outline: 2px solid #315c40;
+        outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
 
@@ -1300,9 +1300,9 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 
     .playground-markdown pre {
         padding: 14px;
-        border: 1px solid #dce3dc;
+        border: 1px solid var(--line);
         border-radius: 10px;
-        background: #f4f6f4;
+        background: var(--subtle);
         overflow-x: auto;
         white-space: pre;
     }
@@ -1310,7 +1310,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     .playground-markdown code {
         font-family: ui-monospace, monospace;
         font-size: .9em;
-        background: #edf0ed;
+        background: var(--subtle);
         border-radius: 4px;
         padding: 2px 4px;
     }
@@ -1329,17 +1329,17 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     }
 
     .playground-markdown th, .playground-markdown td {
-        border: 1px solid #dce3dc;
+        border: 1px solid var(--line);
         padding: 8px 12px;
         text-align: left;
     }
 
     .playground-markdown th {
-        background: #f4f6f4;
+        background: var(--subtle);
     }
 
     .playground-markdown blockquote {
-        border-left: 3px solid #a5b9a7;
+        border-left: 3px solid var(--control-line);
         padding-left: 12px;
         color: var(--muted);
     }
@@ -1359,7 +1359,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #315c40;
+    background: var(--accent);
     animation: playground-responding 1.2s ease-in-out infinite;
 }
 
@@ -1458,14 +1458,14 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     top: 4px;
     right: 4px;
     padding: 4px 8px;
-    border: 1px solid #dce3dc;
+    border: 1px solid var(--line);
     border-radius: 6px;
     background: #fff;
-    color: #315c40;
+    color: var(--accent);
 }
 
 .playground-image-trigger:focus-visible {
-    outline: 2px solid #315c40;
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
 
@@ -1478,10 +1478,10 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     max-width: 96vw;
     max-height: 94dvh;
     padding: 0;
-    border: 1px solid #dce3dc;
+    border: 1px solid var(--line);
     border-radius: 16px;
     background: #fff;
-    color: #24382a;
+    color: var(--ink);
     overflow: hidden;
 }
 
@@ -1491,14 +1491,14 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     }
 
     .playground-image-viewer::backdrop {
-        background: rgba(15, 25, 18, .72);
+        background: rgba(23, 23, 23, .72);
     }
 
 .playground-image-toolbar {
     display: flex;
     justify-content: flex-end;
     padding: 12px 16px;
-    border-bottom: 1px solid #dce3dc;
+    border-bottom: 1px solid var(--line);
 }
 
     .playground-image-toolbar button {
@@ -1601,7 +1601,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 
     .tool-permission-option:hover {
-        border-color: #648c7b;
+        border-color: var(--accent);
     }
 
 .tool-inline-permissions-form {
@@ -1623,8 +1623,8 @@ dialog:not(.studio-playground) .studio-fieldset legend {
         }
 
 .tool-permission-option:has(input:checked) {
-    background: #edf5ef;
-    border-color: #648c7b;
+    background: var(--accent-soft);
+    border-color: var(--accent);
 }
 
 .tool-permission-option:focus-within {
@@ -1637,15 +1637,15 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     width: 16px;
     height: 16px;
     margin: 0;
-    accent-color: #174b39;
+    accent-color: var(--accent);
 }
 
 .tool-integration-link {
-    color: #13231d;
+    color: var(--ink);
 }
 
     .tool-integration-link:hover, .tool-integration-link:focus-visible {
-        color: #13231d;
+        color: var(--ink);
     }
 
 .tool-overview-grid {
@@ -1925,7 +1925,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
         width: 16px;
         height: 16px;
         margin: 0;
-        accent-color: #174b39;
+        accent-color: var(--accent);
     }
 /* Add Tool: segmented type selection and two-step MCP discovery. */
 :is(#add-tool-dialog, #mcp-discovered-tools, #agent-assign-tools) {
@@ -1978,12 +1978,12 @@ dialog:not(.studio-playground) .studio-fieldset legend {
         }
 
     :is(#add-tool-dialog, #mcp-discovered-tools, #agent-assign-tools) .tool-discovery-steps [aria-current="step"] {
-        color: #174b39;
+        color: var(--accent);
         font-weight: 600;
     }
 
         :is(#add-tool-dialog, #mcp-discovered-tools, #agent-assign-tools) .tool-discovery-steps [aria-current="step"] span {
-            background: #174b39;
+            background: var(--accent);
             color: white;
         }
 
@@ -1994,12 +1994,12 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     padding: 8px 10px;
     border: 1px solid var(--line);
     border-radius: 6px;
-    background: #f5f7f5;
+    background: var(--paper);
     overflow-wrap: anywhere;
 }
 
 :is(#add-tool-dialog, #mcp-discovered-tools, #agent-assign-tools) .tool-connected-status {
-    color: #174b39;
+    color: var(--accent);
     font-size: 12px;
 }
 
@@ -2036,7 +2036,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     padding: 2px 6px;
     border: 1px solid var(--line);
     border-radius: 4px;
-    background: #f5f7f5;
+    background: var(--paper);
     color: var(--muted);
     font-family: ui-monospace, monospace;
     font-size: 11px;
@@ -2151,7 +2151,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 
 @media (hover: hover) {
     .mcp-tool-row:hover {
-        background-color: #f8faf6;
+        background-color: var(--paper);
     }
 }
 
@@ -2247,7 +2247,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     }
 
     .tool-schema-table thead th {
-        background: #f5f7f5;
+        background: var(--paper);
         color: var(--muted);
         font-weight: 600;
     }
@@ -2261,7 +2261,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     padding: var(--studio-card-padding, 16px);
     border: 1px solid var(--line);
     border-radius: 8px;
-    background: #f8faf6;
+    background: var(--paper);
     max-height: 60vh;
     overflow: auto;
     font-size: 12px;
@@ -2306,8 +2306,8 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     }
 
         .schema-view-switch .btn[aria-pressed="true"] {
-            background: #e5eee7;
-            color: #174b39;
+            background: var(--selected);
+            color: var(--accent);
             font-weight: 600;
         }
 
@@ -2386,11 +2386,11 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     padding: 2px 6px;
     font-size: 11px;
     font-weight: 500;
-    color: #174b39;
+    color: var(--accent);
 }
 
 .tool-discovery-schema[open] .tool-discovery-schema-badge {
-    background: #edf5ef;
+    background: var(--accent-soft);
 }
 
 .tool-discovery-schema .tool-schema-json {
@@ -2434,7 +2434,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    color: #174b39;
+    color: var(--accent);
     cursor: pointer;
     line-height: 1;
 }
@@ -2453,7 +2453,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 .tool-discovery-schema summary > [data-schema-copy-status] {
     display: none;
     font-size: 11px;
-    color: #174b39;
+    color: var(--accent);
 }
 
 .tool-discovery-schema[open] summary > [data-schema-copy-status]:not(:empty) {
@@ -2559,12 +2559,12 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     }
 
         .integration-settings-nav a[aria-current="page"] {
-            background: #ccec98;
-            color: #173421;
+            background: var(--sidebar-selected);
+            color: var(--ink);
         }
 
         .integration-settings-nav a:hover:not([aria-current="page"]) {
-            background: rgba(100, 120, 100, .08);
+            background: var(--sidebar-hover);
         }
 
 @media (max-width: 720px) {
@@ -2716,9 +2716,9 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     }
 
         .agent-preview-tabs .btn[aria-pressed="true"] {
-            background: #eaf2e6;
-            color: var(--green);
-            border-color: var(--green);
+            background: var(--subtle);
+            color: var(--accent);
+            border-color: var(--accent);
             font-weight: 650;
         }
 
@@ -2775,7 +2775,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 
     .agent-preview-table th {
         color: var(--muted);
-        background: #f6f8f4;
+        background: var(--paper);
         font-weight: 650;
     }
 
@@ -2826,7 +2826,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 .agent-preview-bar-track {
     height: 13px;
     display: flex;
-    background: #edf0ed;
+    background: var(--subtle);
     border-radius: 4px;
     overflow: hidden;
 }
@@ -2913,7 +2913,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 
 .agent-telemetry-preview :is(button, select, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--green);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
@@ -3040,7 +3040,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 
     .studio-instruction-section > textarea:focus-visible {
-        outline: 2px solid var(--green);
+        outline: 2px solid var(--accent);
         outline-offset: 1px;
     }
 
@@ -3056,7 +3056,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     }
 
 .studio-instruction-section > summary:focus-visible {
-    outline: 2px solid var(--green);
+    outline: 2px solid var(--accent);
     outline-offset: -2px;
 }
 
@@ -3121,8 +3121,8 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 
 :is(.mcp-project-configuration, .mcp-project-credentials) .studio-field :is(input, select):disabled {
-    background: var(--paper, #f5f7f2);
-    color: var(--ink, #192923);
+    background: var(--paper);
+    color: var(--ink);
     opacity: 1;
     cursor: default;
 }

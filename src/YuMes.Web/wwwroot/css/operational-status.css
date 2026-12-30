@@ -11,7 +11,7 @@
 .yumes-status--waiting .yumes-status-dot { animation-duration: 3s; }
 .yumes-status--error .yumes-status-dot { animation-duration: 1.5s; }
 @keyframes yumes-status-pulse { 50% { box-shadow: 0 0 3px var(--status-color), 0 0 0 4px color-mix(in srgb, var(--status-color) 22%, transparent); } }
-.yumes-status-tooltip { position: absolute; z-index: 5; bottom: calc(100% + 4px); right: 0; padding: 4px 8px; border-radius: 5px; background: #193b2a; color: white; font-size: 11px; white-space: nowrap; visibility: hidden; pointer-events: none; }
+.yumes-status-tooltip { position: absolute; z-index: 5; bottom: calc(100% + 4px); right: 0; padding: 4px 8px; border-radius: 5px; background: var(--inverse); color: white; font-size: 11px; white-space: nowrap; visibility: hidden; pointer-events: none; }
 .yumes-status:hover .yumes-status-tooltip, .yumes-status:focus .yumes-status-tooltip { visibility: visible; }
-.yumes-status:focus-visible { outline: 2px solid #dfab36; border-radius: 5px; }
+.yumes-status:focus-visible { outline: 2px solid var(--focus); border-radius: 5px; }
 @media (prefers-reduced-motion: reduce) { .yumes-status .yumes-status-dot { animation: none; } }
