@@ -3262,22 +3262,22 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 
 @media (max-width: 720px) {
-    :is(.discipline-directory, .model-directory) .directory-page-header {
+    :is(.discipline-directory, .model-directory, .integration-catalog) .directory-page-header {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 5px 12px;
         align-items: flex-start;
     }
-    :is(.discipline-directory, .model-directory) .directory-heading-copy { display: contents; }
-    :is(.discipline-directory, .model-directory) .directory-eyebrow { grid-column: 1 / -1; grid-row: 1; margin: 0; }
-    :is(.discipline-directory, .model-directory) .directory-page-header h1 { grid-column: 1; grid-row: 2; margin: 0; }
-    :is(.discipline-directory, .model-directory) .directory-description { grid-column: 1 / -1; grid-row: 3; margin: 0; }
-    :is(.discipline-directory, .model-directory) .directory-header-action {
+    :is(.discipline-directory, .model-directory, .integration-catalog) .directory-heading-copy { display: contents; }
+    :is(.discipline-directory, .model-directory, .integration-catalog) .directory-eyebrow { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+    :is(.discipline-directory, .model-directory, .integration-catalog) .directory-page-header h1 { grid-column: 1; grid-row: 2; margin: 0; }
+    :is(.discipline-directory, .model-directory, .integration-catalog) .directory-description { grid-column: 1 / -1; grid-row: 3; margin: 0; }
+    :is(.discipline-directory, .model-directory, .integration-catalog) .directory-header-action {
         grid-column: 2; grid-row: 2;
         width: 40px; height: 40px; padding: 0;
         display: grid; place-items: center;
     }
-    :is(.discipline-directory, .model-directory) .directory-action-label { display: none; }
+    :is(.discipline-directory, .model-directory, .integration-catalog) .directory-action-label { display: none; }
 }
 
 .model-directory .directory-table th:nth-child(3) { width: 120px; }
@@ -3304,3 +3304,8 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
     gap: 6px;
 }
 #model-dialog .model-effort-options { gap: 6px; }
+
+.integration-catalog .directory-table th:nth-child(2) { width: 24%; }
+.integration-catalog .directory-table td:nth-child(2) .studio-pill { margin-block: 2px; }
+.integration-catalog .directory-list > .studio-group-heading { flex-wrap: wrap; }
+.integration-catalog .studio-roster-controls { margin: 0; align-items: center; }
