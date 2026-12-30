@@ -5,13 +5,13 @@ namespace YuMes.Web.ViewModels.Shared;
 public sealed record GridColumn(string Label, string? SortKey = null);
 public sealed record GridViewModel(string Url, string HeadingId, string Search, string SearchPlaceholder,
     string Sort, bool Descending, PageInfo? Pagination, IReadOnlyList<GridColumn> Columns,
-    string RowsPartial, object Rows, bool SearchEnabled = true, bool SortingEnabled = true, bool PaginationEnabled = true)
+    string RowsPartial, object Rows, bool SearchEnabled = true, bool SortingEnabled = true, bool PaginationEnabled = true, bool RowsAreIndividual = false)
 {
     public static GridViewModel ForCatalog(string headingId, string[] columns, string rowsPartial, IEnumerable<object> rows)
     {
         return new GridViewModel("", headingId, "", "", "", false, null,
             columns.Select(label => new GridColumn(label)).ToArray(), rowsPartial, rows.ToArray(),
-            SearchEnabled: false, SortingEnabled: false, PaginationEnabled: false);
+            SearchEnabled: false, SortingEnabled: false, PaginationEnabled: false, RowsAreIndividual: true);
     }
 
     public int Page => Pagination?.Page ?? 1;
