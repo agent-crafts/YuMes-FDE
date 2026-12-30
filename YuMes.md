@@ -44,6 +44,10 @@ The ticket is the primary unit of work; the supported application is the primary
 
 Supported request types include incidents, bug reports, service requests, change requests, and enhancements.
 
+**Two value streams**
+
+![Two value streams: ticket resolution creates immediate value, while approved application knowledge creates long-term value.](docs/images/agentic/yumes-two-value-streams.svg)
+
 The lifecycle is illustrative, not a mandatory orchestration sequence. Work can loop, be handed over, or end with an explanation, a recommendation, an approved change, or an evidence-backed conclusion.
 
 ### Understand and investigate
@@ -57,6 +61,12 @@ Support staff work independently or together with agents, compare options, share
 ### Validate and learn
 
 Review resolution evidence against the request and applicable acceptance criteria. Capture approved findings, decisions, verified solutions, relevant business rules, and handover context so future work starts with better information. Keep source attribution, application scope, review state, and freshness visible; do not treat unverified outputs as authoritative knowledge.
+
+**Knowledge compounds over time**
+
+![Illustrative progression across three tickets: each reviewed resolution contributes knowledge that can be reused in future work.](docs/images/agentic/yumes-knowledge-compounds.svg)
+
+The progression is illustrative. Only reviewed, authorized knowledge is retained for future work.
 
 ## Target market
 
