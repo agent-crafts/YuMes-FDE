@@ -20,6 +20,7 @@ const initializeNameConfirmation = root => root.querySelectorAll('input[data-exp
     sync();
 });
 
+window.YuMesNameConfirmation = { initialize: initializeNameConfirmation };
 initializeNameConfirmation(document);
 document.addEventListener('mcp-tools-updated', event => initializeNameConfirmation(event.detail));
 
