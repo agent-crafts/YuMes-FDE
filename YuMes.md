@@ -1,6 +1,6 @@
-# YuMes — Product Vision
+# YuMes ASI — Product Vision
 
-YuMes is an AI-native application support and maintenance workspace that helps teams understand, support, maintain, and continuously improve software applications regardless of their age, complexity, or changes in team membership.
+YuMes ASI (Application Support Intelligence) is an AI-native application support and maintenance workspace that helps teams understand, support, maintain, and continuously improve software applications regardless of their age, complexity, or changes in team membership.
 
 **Every resolved ticket should make the team more capable and the application easier to maintain.**
 
