@@ -73,7 +73,7 @@
                             </div>
                         </div>
                         @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
-                            "discipline-agents-heading", new[] { "Name", "Model", "Version" },
+                            "discipline-agents-heading", new[] { "Name", "Model" },
                             "_DisciplineAgentRow", Model.Agents.Cast<object>()))
                     </section>
                 }
