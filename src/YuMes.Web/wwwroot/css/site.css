@@ -1691,3 +1691,18 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
         margin-bottom: 5px;
     }
 }
+
+.mobile-sidebar-toggle { display: none; }
+@media (max-width: 720px) {
+    .shell > header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+    .mobile-sidebar-toggle {
+        display: grid; place-items: center; justify-self: start;
+        width: 44px; height: 44px; border: 0; border-radius: 8px;
+        background: transparent; color: var(--ink);
+    }
+    .mobile-sidebar-toggle:hover { background: var(--sidebar-hover); }
+    .shell > header .mobile-brand { justify-self: center; white-space: nowrap; }
+    .shell > header .headright { justify-self: end; margin-left: 0; }
+    .header-ask-yumes .ask-yumes-label { display: none; }
+    .header-ask-yumes { padding: 0; width: 40px; height: 40px; justify-content: center; }
+}
