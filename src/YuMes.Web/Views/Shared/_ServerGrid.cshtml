@@ -1,13 +1,13 @@
 @model YuMes.Web.ViewModels.Shared.GridViewModel
 <div class="server-grid-scroll">
-    <table class="server-grid-table" aria-labelledby="@Model.HeadingId">
+    <table class="server-grid-table @(!Model.PaginationEnabled ? "directory-table" : "")" aria-labelledby="@Model.HeadingId">
         <thead>
             <tr>
                 @foreach (var column in Model.Columns)
                 {
                     var selected = Model.Sort == column.SortKey;
                     <th scope="col" aria-sort="@(selected ? (Model.Descending ? "descending" : "ascending") : null)">
-                        @if (column.SortKey is null)
+                        @if (!Model.SortingEnabled || column.SortKey is null)
                         {
                             @column.Label
                         }
@@ -30,6 +30,8 @@
         </tbody>
     </table>
 </div>
+@if (Model.PaginationEnabled)
+{
 <div class="server-grid-footer">
     <small>Showing @Model.FirstRow–@Model.LastRow of @Model.Total · Page @Model.Page of @Model.LastPage</small>
     @if (Model.LastPage > 1)
@@ -59,4 +61,4 @@
             </form>
         </nav>
     }
-</div>
+</div>}
