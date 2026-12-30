@@ -3,7 +3,7 @@
 (() => {
     const disciplineFilter = document.querySelector('[data-agent-discipline-filter]');
     if (disciplineFilter) {
-        const cards = document.querySelectorAll('#studio-card-grid [data-agent-discipline]');
+        const cards = document.querySelectorAll('#agent-directory-grid [data-agent-discipline]');
         const rosterCount = document.querySelector('[data-agent-roster-count]');
         const filterCards = () => {
             let visible = 0;
