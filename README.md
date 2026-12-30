@@ -35,11 +35,18 @@ YuMes complements existing systems rather than replacing them.
 
 Specific integrations, ownership of synchronized records, and application-to-project mapping remain design decisions.
 
-## Engineering architecture and progress
+## Engineering architecture
 
-YuMes uses .NET 10, ASP.NET Core MVC, PostgreSQL, Microsoft Agent Framework, and Microsoft.Extensions.AI. Its reusable [YuMes.Agentic SDK](sdk/README.md) separates application-facing contracts from framework and provider details and remains independent of the product domain.
+YuMes is built with .NET 10, ASP.NET Core MVC, EF Core, and PostgreSQL. The application follows a layered architecture with CQRS and vertical slices in the Application layer.
 
-Existing engineering capabilities, including projects, agents, integrations, tools, and runtime components, remain foundations to evaluate for the new direction. The product pivot does not authorize changes to runtime or persistence contracts, or an implementation-wide rename. Detailed product scope and architecture changes require separate approval.
+- **Domain** — Entities, business rules, and repository contracts.
+- **Application** — Commands, queries, and application use cases.
+- **Infrastructure** — Persistence, repository implementations, and external integrations.
+- **Web** — MVC controllers, Razor views, authentication, and dependency composition. Controllers dispatch use cases through Mediator's `ISender`.
+
+The reusable [YuMes.Agentic SDK](sdk/README.md) builds on Microsoft Agent Framework, Microsoft.Extensions.AI, and MCP. It provides agent execution and tool integration primitives independently of the YuMes product domain. The host application owns identity, authorization, persistence, and business validation.
+
+The existing projects, agents, integrations, and runtime components provide an engineering foundation for the application support direction. Changes to runtime contracts, persistence, and product architecture require separate approval.
 
 ## Learning and engineering
 
