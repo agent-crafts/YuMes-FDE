@@ -2,14 +2,18 @@
 
 ## Product direction and scope
 
-YuMes is a human-led agentic solution designed to empower Forward Deployed Engineers (FDEs) across their work lifecycle. It combines collaborative intelligence, a specialized digital workforce, and a unified operating environment to help engineers think, learn, make informed decisions, and deliver customer value.
+YuMes is a human-led, AI-native application support and maintenance workspace. It helps teams understand, support, maintain, and continuously improve applications while preserving application knowledge across staff changes.
 
-Follow the [product vision](YuMes.md) and [product definition](README.md#product-definition). YuMes is one product centered on individual effectiveness, with capabilities that can extend naturally to shared intelligence, coordinated execution, and team collaboration.
+Follow the [product vision](YuMes.md) and [product definition](README.md#product-definition). Treat YuMes as one product focused on measurable support and maintenance outcomes, not as a generic agent builder.
 
-- Prioritize practical value for the individual FDE in the current development scope. Team collaboration and the full FDE lifecycle are part of the product vision, not automatically approved implementation requirements.
-- Keep humans accountable for decisions, commitments, and sensitive actions. Respect personal, customer, project, and shared-context boundaries; agent collaboration must not bypass authorization.
-- Distinguish collaborative intelligence, delegated execution, and the operating environment without prescribing an unapproved agent taxonomy, ownership model, orchestration pattern, or architecture.
-- Confirm material business rules and scope changes with the owner before implementation. Preserve existing behavior and contracts unless an approved change requires otherwise.
+- Prioritize support productivity, team collaboration, application intelligence, knowledge continuity, resolution assurance, and continuous improvement.
+- The ticket is the primary unit of work and the supported application is the primary unit of accumulated knowledge. Incidents, bugs, service requests, changes, and enhancements are target request types, not automatically approved implementation requirements.
+- Respect private-by-default collaboration. Private conversations are not shared context; publication of reviewed artifacts requires explicit authorization and must enforce source, user, project, application, and resource permissions.
+- Ground findings in evidence and distinguish verified facts, hypotheses, and missing information. Never treat unreviewed agent outputs as authoritative application or business knowledge.
+- Keep humans accountable for decisions, commitments, and sensitive or production actions. Agent collaboration and execution must not bypass authorization.
+- Complement existing ticketing, repository, monitoring, and execution systems rather than recreate them without an approved requirement.
+- Confirm material business rules, MVP scope, data ownership, and architectural changes with the owner before implementation. Preserve existing behavior, contracts, and reusable SDK independence unless an approved change requires otherwise.
+- The vision and commercial value hypotheses are not a specification of implemented capabilities, a validated market claim, or authorization for broad refactoring.
 
 ## Repository and architecture
 
