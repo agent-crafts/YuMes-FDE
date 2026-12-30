@@ -3466,7 +3466,7 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 }
 .profile-workspace-section {
     min-width: 0;
-    padding: 15px;
+    padding: 14px;
     border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--surface);
@@ -3476,7 +3476,7 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 }
 .profile-workspace-section-heading h2 {
     margin: 0;
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 600;
 }
 .profile-workspace-section-heading p {
