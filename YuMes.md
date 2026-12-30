@@ -27,35 +27,18 @@ The initial market hypothesis is application support and maintenance teams, part
 
 Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
 
-## Core product pillars
+## Core product pillars & business value
 
-| Pillar | Intended business value |
+| Product pillar | Business value |
 | --- | --- |
-| Support productivity | Resolve more requests with less effort and improve time to resolution. |
-| Team intelligence | Coordinate investigations, share findings, and reduce duplicated work. |
-| Application intelligence | Build an evidence-backed understanding of code, architecture, dependencies, and business rules. |
-| Knowledge continuity | Preserve decisions, investigation history, verified solutions, and handover context across staff changes. |
-| Resolution assurance | Improve resolution quality, identify change risks, and make verification evidence accessible. |
-| Continuous improvement | Identify recurring problems, technical debt, modernization priorities, and opportunities to reduce maintenance costs. |
+| Support productivity | Resolve more requests with less effort, reducing time to resolution and cost per ticket. |
+| Team intelligence | Coordinate investigations, share findings, and reduce duplicated work and coordination overhead. |
+| Application intelligence | Discover undocumented business rules, application behavior, and technical dependencies from evidence, enabling teams to understand and maintain legacy systems. |
+| Knowledge continuity | Preserve investigation history, traceable decisions, and verified solutions across staff changes; reduce dependency on individuals and accelerate handover and onboarding. |
+| Resolution assurance | Assess change impact and effort, verify solutions against request requirements, and reduce rework and maintenance risks. |
+| Continuous improvement | Identify recurring problems, technical debt, modernization priorities, and cost drivers across applications to improve reliability, maintainability, and long-term maintenance costs. |
 
-## Commercial value hypotheses
-
-| Value proposition | Intended outcome |
-| --- | --- |
-| Faster resolution and lower support cost | Reduce time and effort per request. |
-| Team collaboration | Reduce duplicated investigations and coordination overhead. |
-| Knowledge retention and business continuity | Reduce dependency on individuals and preserve institutional knowledge. |
-| Intelligent handover and faster onboarding | Help new or reassigned engineers resume work without reconstructing context. |
-| Application intelligence and business discovery | Recover application behavior, business rules, and dependencies from available evidence, even when documentation is incomplete. |
-| Decision traceability | Preserve who made a decision, why, when, and the evidence available at the time. |
-| Change impact analysis and estimation | Understand potentially affected behavior and estimate work with relevant historical context. |
-| Recurring problem detection | Find related issues and investigate common causes rather than repeatedly addressing symptoms. |
-| Resolution quality | Verify proposed fixes against request requirements and reduce avoidable rework. |
-| Technical debt and modernization intelligence | Identify improvements that could reduce maintenance effort and risk. |
-| Support portfolio intelligence | Understand effort and cost drivers across applications. |
-| Continuous application improvement | Turn individual support outcomes into opportunities to improve maintainability and reliability. |
-
-These propositions are hypotheses to validate, not claims of proven benefits or unique features.
+These business values are hypotheses to validate, not claims of proven benefits or unique features.
 
 ## Target work model
 
