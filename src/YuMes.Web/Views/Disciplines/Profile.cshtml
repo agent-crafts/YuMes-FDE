@@ -20,9 +20,9 @@
     <profile-header>
         @await Html.PartialAsync("_ProfileIdentity", new ProfileIdentityModel("discipline-heading", Model.Name, "Discipline", "shapes"))
         <div class="studio-row-actions">
-            <button type="button" class="btn primary" data-discipline-dialog="discipline-edit"
-                    aria-haspopup="dialog" aria-controls="discipline-edit">
-                @await Html.PartialAsync("_SidebarIcon", "edit") Edit discipline
+            <button type="button" class="btn primary profile-header-action" data-discipline-dialog="discipline-edit"
+                    aria-label="Edit discipline" title="Edit discipline" aria-haspopup="dialog" aria-controls="discipline-edit">
+                @await Html.PartialAsync("_SidebarIcon", "edit") <span class="profile-action-label">Edit discipline</span>
             </button>
         </div>
     </profile-header>

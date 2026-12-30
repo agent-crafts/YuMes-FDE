@@ -3567,3 +3567,37 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
         padding-inline: 12px;
     }
 }
+
+/* Keep profile actions beside the identity on small screens. */
+@media (max-width: 720px) {
+    .profile-workspace .studio-profile-hero:has(.profile-header-action) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+    }
+    .profile-workspace .studio-profile-hero .studio-row-actions {
+        flex-wrap: nowrap;
+        justify-self: end;
+    }
+    .profile-workspace .profile-header-action {
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: 40px;
+        min-width: 40px;
+        height: 40px;
+        padding: 0;
+    }
+    .profile-workspace .profile-action-label {
+        display: none;
+    }
+}
+@media (max-width: 720px) and (pointer: coarse) {
+    .profile-workspace .profile-header-action {
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        min-height: 44px;
+    }
+}
