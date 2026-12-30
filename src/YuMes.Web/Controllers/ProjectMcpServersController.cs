@@ -23,22 +23,9 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
     }
 
     [HttpGet("{serverId:guid}")]
-    public async Task<IActionResult> Profile(Guid projectId, Guid serverId, CancellationToken token)
+    public IActionResult Profile(Guid projectId, Guid serverId, string? tab)
     {
-        var result = await sender.Send(new GetProjectIntegrationPageQuery(projectId, serverId), token);
-        return result is null ? NotFound() : View(result);
-    }
-
-    [HttpPost("{serverId:guid}/status")]
-    public async Task<IActionResult> Status(
-        Guid projectId, Guid serverId, bool enabled, string confirmationName, CancellationToken token)
-    {
-        var result = await sender.Send(new SetProjectMcpServerStatusCommand(
-            projectId, serverId, enabled, confirmationName, ModelState.IsValid), token);
-        if (result == YuMes.Application.McpServers.Commands.IntegrationManagementResult.NotFound) return NotFound();
-        var success = result == YuMes.Application.McpServers.Commands.IntegrationManagementResult.Saved;
-        return ConfigurationResponse(projectId, serverId, new ProjectMcpOperationResult(success,
-            success ? "Integration availability updated." : "Check the integration credentials and try again."), "overview");
+        return RedirectToAction("Profile", "McpServers", new { id = serverId, projectId, tab });
     }
 
     [HttpPost("{serverId:guid}")]
@@ -65,7 +52,7 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
         var result = await sender.Send(new TestProjectMcpConnectionCommand(projectId, serverId), token);
         if (result.NotFound) return NotFound();
         if (Request.Headers["X-Requested-With"] == "XMLHttpRequest") return Ok(new { success = result.Success, message = result.Message });
-        return ConfigurationResponse(projectId, serverId, result, "connection-test");
+        return ConfigurationResponse(projectId, serverId, result, "playground");
     }
 
     [HttpPost("{serverId:guid}/credential")]
@@ -84,6 +71,6 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
         if (result.NotFound) return NotFound();
         TempData["ProjectMcpServerCredentialNoticeError"] = !result.Success;
         TempData["ProjectMcpServerCredentialNotice"] = result.Message;
-        return RedirectToAction(nameof(Profile), new { serverId, projectId, tab });
+        return RedirectToAction("Profile", "McpServers", new { id = serverId, projectId, tab });
     }
 }
