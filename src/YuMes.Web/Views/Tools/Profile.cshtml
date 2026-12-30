@@ -39,7 +39,7 @@
 
 <profile-layout data-profile-tabs>
     @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Tool profile sections", tabs.Select(tab => new ProfileNavigationItem(tab == "Manage Agents" ? "Agents" : tab == "Manage Permissions" ? "Permissions" : tab, tab switch { "Overview" => "overview", "Manage Agents" => "agents", "Manage Permissions" => "shield-check", "About" => "directory", _ => "tools" }, Url.Action("Profile", new { id = tool.Id, projectId = project?.Id, tab = tab.ToLowerInvariant().Replace(' ', '-') })!, selected == tab)).ToArray()))
-    <div>
+    <div class="profile-workspace-content">
         <div data-profile-panel="overview" hidden="@(selected != "Overview")">
             <section class="profile-workspace-section" aria-labelledby="information-heading">
                 @await Html.PartialAsync("_ProfileSectionHeading", new YuMes.Web.ViewModels.Shared.ProfileSectionHeadingModel("information-heading", "Tool information"))
@@ -75,17 +75,14 @@
         @if (owner || project is not null)
         {
             <div data-profile-panel="manage-agents" hidden="@(selected != "Manage Agents")">
-                <section class="panel studio-profile-panel studio-roster" aria-labelledby="agents-heading">
-                    <div class="studio-profile-panel-heading">
-                        <div class="studio-profile-heading-copy">
-                            <h2 id="agents-heading">Agents</h2>
-                            <p class="studio-profile-description">@(project is null ? "Agents assigned to this tool." : "Assigned agents registered in this project.")</p>
-                        </div>
-
+                <section class="studio-roster directory-list profile-agent-directory" aria-labelledby="agents-heading">
+                    <div class="studio-group-heading">
+                        <h2 id="agents-heading">Agents</h2>
+                        <div class="studio-roster-controls"><span>@assigned.Length assigned</span></div>
                     </div>
                     @if (assigned.Length == 0)
                     {
-                        <div class="panel studio-empty">
+                        <div class="studio-empty mcp-server-empty">
                             <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
                             <h2>No agents assigned</h2>
                             <p>No agents have access to this tool.</p>
@@ -118,13 +115,9 @@
         @if (owner)
         {
             <div data-profile-panel="manage-permissions" hidden="@(selected != "Manage Permissions")">
-                <section class="panel studio-profile-panel" aria-labelledby="user-permissions-heading">
-                    <div class="studio-profile-panel-heading">
-                        <div class="studio-profile-heading-copy">
-                            <h2 id="user-permissions-heading">Permissions</h2>
-                            <p class="studio-profile-description">Choose which user roles can use this tool, then save your changes.</p>
-                        </div>
-                    </div>
+                <section class="profile-workspace-section" aria-labelledby="user-permissions-heading">
+                    @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel(
+                        "user-permissions-heading", "Permissions", "Choose which user roles can use this tool, then save your changes."))
                     <form class="studio-form tool-inline-permissions-form" asp-action="UserPermissions" asp-route-id="@tool.Id" asp-route-projectId="@project?.Id" asp-route-tab="manage-permissions" method="post" data-user-role-save>
                         <fieldset class="studio-fieldset">
                             <legend class="tool-secondary-legend">Authorized user roles</legend>
@@ -151,10 +144,9 @@
             <partial name="_ToolSchema" model="tool" />
         </div>
         <div data-profile-panel="about" hidden="@(selected != "About")">
-            <section class="panel studio-profile-panel" aria-labelledby="about-heading">
-                <h2 id="about-heading">About</h2>
-                <p class="studio-profile-description">Details and catalog metadata for this tool.</p>
-                <p>@tool.Description</p>
+            <section class="profile-workspace-section" aria-labelledby="about-heading">
+                @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel("about-heading", "About", "Details and catalog metadata for this tool."))
+                <p class="profile-workspace-facts">@tool.Description</p>
                 <dl class="studio-metadata">
                     <div><dt>Created (UTC)</dt><dd><time datetime="@tool.CreatedAtUtc.ToString("O")">@tool.CreatedAtUtc.ToString("MMM d, yyyy")</time></dd></div>
                     @if (tool.UpdatedAtUtc is { } updated)
