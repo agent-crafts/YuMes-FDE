@@ -4,5 +4,4 @@
         @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(
             Model.Name, Url.Action("Profile", "Agents", new { id = Model.Id })!, "_SidebarIcon", "agents", ViewData["AgentDisciplineName"] as string))
     </td>
-    <td>@(Model.ActiveModel ?? "None")</td>
 </tr>
