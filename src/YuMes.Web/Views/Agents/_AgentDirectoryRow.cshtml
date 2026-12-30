@@ -13,6 +13,7 @@
             "_SidebarIcon", "agents", Model.DisciplineName, Model.Description))
     </td>
     <td>@(Model.ActiveModel ?? "None")</td>
+    <td>@Model.ToolCount</td>
     @if (statuses is not null)
     {
         <td><span class="studio-pill" data-status="@status" title="Availability in @ViewData["StatusProjectName"]">@(status == AgentStatus.Active ? "Enabled" : "Disabled")</span></td>
