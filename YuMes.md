@@ -68,12 +68,6 @@ As teams resolve support requests, YuMes turns verified findings, decisions, and
 
 The progression is illustrative. Only reviewed, authorized knowledge is retained for future work.
 
-## Target market
-
-The initial market hypothesis is application support and maintenance teams, particularly software services companies, outsourcing companies, managed service providers, and enterprise teams supporting multiple applications.
-
-Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
-
 ## Privacy and collaboration
 
 **Private by default, collaborative by design.**
@@ -87,6 +81,12 @@ Sharing should focus on useful artifacts rather than exposing entire conversatio
 A user may request publication directly or an agent may propose a draft artifact. The user reviews its content and intended audience before publication. Publication must honor source permissions, confidentiality, and explicit authorization; summaries must not leak restricted information. A manager's role alone does not grant access to personal conversations.
 
 Artifacts should support ownership, provenance, visibility, review status, and revision history. The detailed data model, approval policy, and user experience require separate decisions.
+
+## Target market
+
+The initial market hypothesis is application support and maintenance teams, particularly software services companies, outsourcing companies, managed service providers, and enterprise teams supporting multiple applications.
+
+Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
 
 ## Product positioning and boundaries
 
