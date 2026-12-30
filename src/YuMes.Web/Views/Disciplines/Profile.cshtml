@@ -68,23 +68,27 @@
                 </section>
             </div>
             <div data-profile-panel="agents" hidden="@(selected != "agents")">
-                <section class="profile-workspace-section" aria-labelledby="discipline-agents-heading">
-                    @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel(
-                        "discipline-agents-heading", "Agents", "Agents associated with this discipline."))
-                    @if (Model.Agents.Count == 0)
-                    {
-                        <div class="studio-empty mcp-server-empty">
-                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
-                            <h3>No agents assigned</h3>
+                @if (Model.Agents.Count == 0)
+                {
+                    <div class="studio-empty mcp-server-empty">
+                        <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
+                        <h2>No agents assigned</h2>
+                    </div>
+                }
+                else
+                {
+                    <section class="studio-roster directory-list profile-agent-directory" aria-labelledby="discipline-agents-heading">
+                        <div class="studio-group-heading">
+                            <h2 id="discipline-agents-heading">Assigned agents</h2>
+                            <div class="studio-roster-controls">
+                                <span>@Model.Agents.Count @(Model.Agents.Count == 1 ? "agent" : "agents")</span>
+                            </div>
                         </div>
-                    }
-                    else
-                    {
-                        @await Html.PartialAsync("_ServerGrid", YuMes.Web.ViewModels.Shared.GridViewModel.ForCatalog(
+                        @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
                             "discipline-agents-heading", new[] { "Name", "Model", "Version" },
                             "_DisciplineAgentRow", Model.Agents.Cast<object>()))
-                    }
-                </section>
+                    </section>
+                }
             </div>
         </div>
     </profile-layout>

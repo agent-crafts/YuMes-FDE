@@ -3551,3 +3551,22 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
     }
     .profile-workspace-section { padding: 14px; }
 }
+
+/* Profile agent directories reuse the catalog table and toolbar. */
+.profile-agent-directory .directory-table {
+    min-width: 460px;
+}
+.profile-agent-directory .directory-table th:first-child {
+    width: 46%;
+}
+.profile-agent-directory .directory-table th:last-child {
+    width: 18%;
+}
+.profile-agent-directory .directory-table :is(th, td) {
+    padding-inline: 16px;
+}
+@media (max-width: 600px) {
+    .profile-agent-directory .directory-table :is(th, td) {
+        padding-inline: 12px;
+    }
+}
