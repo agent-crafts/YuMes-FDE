@@ -71,13 +71,13 @@
                     {
                         <h2>No tools registered for this integration</h2>
                         <p>Open the integration profile to discover and manage its tools.</p>
-                        <a class="btn" asp-controller="McpServers" asp-action="Profile" asp-route-id="@selected.Id" asp-route-projectId="@project?.Id" asp-route-tab="tools">Open integration tools</a>
+                        <a class="btn primary" asp-controller="McpServers" asp-action="Profile" asp-route-id="@selected.Id" asp-route-projectId="@project?.Id" asp-route-tab="tools">Open integration tools</a>
                     }
                     else if (type == YuMes.Domain.Enums.ToolType.Mcp)
                     {
                         <h2>No integrations registered</h2>
                         <p>Register an integration to discover its MCP tools.</p>
-                        <a class="btn" asp-controller="McpServers" asp-action="Index" asp-route-projectId="@project?.Id">Manage integrations</a>
+                        <a class="btn primary" asp-controller="McpServers" asp-action="Index" asp-route-projectId="@project?.Id">Manage integrations</a>
                     }
                     else
                     {
@@ -99,7 +99,7 @@
             <p>@(owner ? "Add a native tool or discover tools from an integration." : "Ask the workspace owner to register tools.")</p>
             @if (owner)
             {
-                <a class="btn" asp-controller="McpServers" asp-action="Index" asp-route-projectId="@project?.Id">Manage integrations</a>
+                <a class="btn primary" asp-controller="McpServers" asp-action="Index" asp-route-projectId="@project?.Id">Manage integrations</a>
             }
         </div>
     }
