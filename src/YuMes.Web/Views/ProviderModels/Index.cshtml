@@ -1,17 +1,12 @@
 @model IReadOnlyList<YuMes.Application.ProviderModels.Queries.ProviderModelDetails>
 @{ ViewData["Title"] = "Models"; }
-<section class="agent-studio" aria-labelledby="models-heading">
-    <div class="panel studio-roster-header">
-        <div class="panelhead flex-wrap border-0">
-            <div class="flex items-center gap-[12px]">
-                <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "server")</span>
-                <div>
-                    <h1 id="models-heading" class="m-0 text-[18px] tracking-tight">Models</h1>
-                    <p class="studio-roster-description">Manage models, capabilities, and availability.</p>
-                </div>
-            </div>
-            <a class="btn primary studio-add-agent studio-icon-button" asp-action="Edit" data-model-dialog aria-label="Add model" title="Add model" aria-haspopup="dialog" aria-controls="model-dialog">@await Html.PartialAsync("_SidebarIcon", "plus")</a>
-        </div>
+<section class="agent-studio model-directory" aria-labelledby="models-heading">
+    <div class="directory-page-header">
+        @await Html.PartialAsync("_DirectoryHeading", new YuMes.Web.ViewModels.Shared.DirectoryHeadingModel(
+            "models-heading", "Models", "Administration", "Manage models, capabilities, and availability."))
+        <a class="btn primary directory-header-action" asp-action="Edit" data-model-dialog aria-label="Add model" title="Add model" aria-haspopup="dialog" aria-controls="model-dialog">
+            @await Html.PartialAsync("_SidebarIcon", "plus") <span class="directory-action-label">Add model</span>
+        </a>
     </div>
     @if (TempData["ModelNotice"] is string notice)
     {
