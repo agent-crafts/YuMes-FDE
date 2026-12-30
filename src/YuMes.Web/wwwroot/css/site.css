@@ -721,9 +721,9 @@ h3 {
 
 dialog {
     --modal-width: 460px;
-    --modal-padding: 16px;
-    --modal-control-height: 34px;
-    --modal-gap: 8px;
+    --modal-padding: 24px;
+    --modal-control-height: 42px;
+    --modal-gap: 16px;
     color: var(--ink);
     width: min(var(--modal-width), calc(100% - 24px));
     max-height: 86vh;
@@ -750,8 +750,8 @@ dialog p {
 
 dialog:not(.studio-playground) .btn:not(.grid-page-button) {
     min-height: var(--modal-control-height);
-    padding: 5px 10px;
-    font-size: 13px;
+    padding: 8px 14px;
+    font-size: 14px;
     font-weight: 500;
 }
 
@@ -762,8 +762,8 @@ dialog:not(.studio-playground) .btn.studio-icon-button {
 
 dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
     min-height: var(--modal-control-height);
-    padding: 5px 9px;
-    font-size: 13px;
+    padding: 9px 12px;
+    font-size: 15px;
 }
 
 dialog:not(.studio-playground) form label {
