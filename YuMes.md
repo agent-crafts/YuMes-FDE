@@ -54,7 +54,7 @@ Build a clear understanding of each request by connecting information from the a
 
 ### Collaborate and resolve
 
-Support staff work independently or together with agents, compare options, share useful findings, prepare resolution plans, and delegate bounded authorized work. Humans retain responsibility for decisions, external commitments, and sensitive actions.
+Support teams collaborate with AI agents to explore solutions, share findings, and plan resolutions. Team members can delegate approved tasks to agents while retaining control over decisions, external commitments, and sensitive actions.
 
 ### Validate and learn
 
