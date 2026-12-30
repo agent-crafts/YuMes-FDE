@@ -3140,3 +3140,56 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 .agent-catalog .studio-icon { background:var(--accent-soft); color:var(--accent); }
 .agent-catalog .studio-person h3 { font-size:14px; font-weight:600; }
 .agent-catalog .studio-person a:hover { color:var(--accent); }
+
+
+/* Integration catalog */
+.integration-catalog { max-width: 1200px; margin-inline: auto; }
+.integration-catalog .integration-catalog-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px; padding: 16px 0 26px;
+}
+.integration-catalog .integration-eyebrow {
+    color: var(--accent); font-size: 12px; font-weight: 600; margin: 0 0 6px;
+}
+.integration-catalog h1 {
+    margin: 0; font-size: clamp(28px, 3vw, 38px); font-weight: 650;
+    line-height: 1.15; letter-spacing: -.035em;
+}
+.integration-catalog .integration-description { color: var(--muted); margin: 7px 0 0; font-size: 15px; }
+.integration-catalog .integration-add { min-height: 40px; padding-inline: 16px; gap: 8px; }
+.integration-catalog .integration-list {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; overflow: hidden; padding: 0;
+}
+.integration-catalog .studio-group-heading {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px; padding: 18px 22px; margin: 0;
+}
+.integration-catalog .studio-group-heading h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.integration-catalog .studio-roster-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.integration-catalog .studio-roster-controls > span { color: var(--muted); font-size: 13px; }
+.integration-catalog .studio-role-filter { width: auto; min-height: 36px; }
+.integration-catalog .integration-rows { list-style: none; padding: 0; margin: 0; }
+.integration-catalog .integration-row {
+    display: flex; align-items: center; gap: 16px; padding: 18px 22px;
+    border-top: 1px solid var(--line); flex-wrap: wrap;
+}
+.integration-catalog .integration-identity { display: flex; align-items: center; gap: 14px; flex: 1 1 220px; min-width: 0; }
+.integration-catalog .integration-icon {
+    width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center;
+    background: var(--subtle); border: 1px solid var(--line); border-radius: 11px;
+}
+.integration-catalog .mcp-server-identity { min-width: 0; }
+.integration-catalog .integration-identity h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.integration-catalog .integration-identity a { color: var(--ink); text-decoration: none; }
+.integration-catalog .integration-identity a:hover { color: var(--accent); text-decoration: underline; }
+.integration-catalog .studio-card-role { margin: 3px 0 0; overflow-wrap: anywhere; font-size: 13px; }
+.integration-catalog .integration-details { display: flex; align-items: center; }
+.integration-catalog .mcp-card-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.integration-catalog .studio-model-badge { background: var(--subtle); border: 0; border-radius: 6px; padding: 4px 8px; }
+.integration-catalog .mcp-server-empty { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 32px 22px; }
+@media (max-width: 600px) {
+    .integration-catalog .integration-catalog-header { padding-top: 8px; }
+    .integration-catalog .studio-group-heading, .integration-catalog .integration-row { padding: 14px 16px; }
+    .integration-catalog .integration-details { flex-basis: 100%; padding-left: 58px; }
+}
