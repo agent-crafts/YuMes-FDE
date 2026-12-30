@@ -1522,7 +1522,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     flex-shrink: 0;
 }
 #sidebar .navlabel { font-size: 10px; margin-bottom: 7px; }
-#sidebar .sidebar-project-selector select { min-height: 42px; font-size: 14px; }
+#sidebar .sidebar-project-selector select { min-height: 35px; font-size: 13px; }
 #sidebar .identity { gap: 12px; padding-top: 14px; }
 #sidebar .identity strong { font-size: 15px; }
 #sidebar .identity small { font-size: 12px; }
@@ -1538,8 +1538,13 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 .sidebar-project-icon svg { width: 19px; height: 19px; }
 .sidebar-project-chevron { right: 12px; color: var(--muted) !important; }
 #sidebar .sidebar-project-control select {
-    appearance: none; padding: 10px 36px 10px 40px; border-radius: 9px;
-    border-color: var(--line); font-weight: 600; cursor: pointer;
+    appearance: none;
+    padding: 8px 30px 9px 30px;
+    border-radius: 9px;
+    border-color: var(--line);
+    font-weight: 500;
+    cursor: pointer;
+    padding-left: 37px;
 }
 #sidebar .sidebar-project-control select:focus-visible {
     outline: 2px solid var(--focus); outline-offset: 2px;
@@ -1548,8 +1553,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 
 .sidebar-project-initial {
     position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
-    display: grid; place-items: center; width: 28px; height: 28px;
-    border-radius: 50%; background: var(--accent); color: #fff;
-    font-size: 14px; font-weight: 600; line-height: 1; pointer-events: none;
+    display: grid; place-items: center; width: 23px; height: 23px;
+    border-radius: 9px; background: var(--accent); color: #fff;
+    font-size: 14px; font-weight: 500; line-height: 1; pointer-events: none;
 }
-#sidebar .sidebar-project-control select { padding-left: 44px; }
