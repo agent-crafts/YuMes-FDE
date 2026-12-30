@@ -20,7 +20,7 @@
     var isModels = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ProviderModels", StringComparison.OrdinalIgnoreCase);
     var isDisciplines = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Disciplines", StringComparison.OrdinalIgnoreCase);
     var isTeamDirectory = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "TeamDirectory", StringComparison.OrdinalIgnoreCase);
-    const string navLink = "mb-[4px] flex flex-row flex-nowrap items-center whitespace-nowrap gap-[12px] rounded-[7px] font-medium hover:bg-[#23382b] aria-[current=page]:bg-[var(--lime)] aria-[current=page]:text-[#213629] motion-safe:transition-colors min-[721px]:gap-[9px]";
+    const string navLink = "mb-[4px] flex flex-row flex-nowrap items-center whitespace-nowrap gap-[12px] rounded-[7px] font-medium motion-safe:transition-colors min-[721px]:gap-[9px]";
     var isComingSoon = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "ComingSoon", StringComparison.OrdinalIgnoreCase);
     var comingSoonAction = ViewContext.RouteData.Values["action"]?.ToString();
     var isAdministration = isUsers || isModels || isDisciplines;
@@ -39,9 +39,10 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#13231d" />
+    <meta name="theme-color" content="#f4f4f5" />
     <title>@(ViewData["BrowserTitle"] as string ?? title) · YuMes ASI</title>
     <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/utilities.css" asp-append-version="true" />
     @if (isUsers || isAgents || isTools || isIntegrations || isProjects || isDisciplines || isModels || isTeamDirectory || isHome)

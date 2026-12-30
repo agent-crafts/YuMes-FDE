@@ -9,9 +9,9 @@ This repository-local profile adapts the owner-supplied Gapalytics guidance to Y
 
 ## Start with the approved system
 
-Read root AGENTS.md, the owning work item or approved scope, the affected Razor views and src/YuMes.Web/Styles/README.md. Reuse Views/Shared, the shared layout, site.css, agents.css, team-directory.css, operational-status.css and existing browser scripts where relevant. Preserve YuMes's light workspace, dark green navigation, existing typography, spacing, icons, status indicators and semantic CSS variables. Existing approved patterns take precedence over generic advice.
+Read root AGENTS.md, the owning work item or approved scope, the affected Razor views and src/YuMes.Web/Styles/README.md. Reuse Views/Shared, the shared layout, site.css, agents.css, team-directory.css, operational-status.css and existing browser scripts where relevant. Preserve YuMes's monochrome light workspace, soft-gray navigation, restrained Deep Teal interaction accent, semantic tokens, spacing, icons, and independent status indicators. Follow the visual identity documented in src/YuMes.Web/Styles/README.md. Existing approved patterns take precedence over generic advice.
 
-Keep MVC controllers thin, preserve authorization and antiforgery, and do not change API contracts or persistence for presentation work. Use synthetic data only for explicitly approved previews, label it clearly, and never imply simulated execution is real. Do not introduce frameworks, paid dependencies or a replacement theme.
+Keep MVC controllers thin, preserve authorization and antiforgery, and do not change API contracts or persistence for presentation work. Use synthetic data only for explicitly approved previews, label it clearly, and never imply simulated execution is real. Do not introduce frameworks, paid dependencies or an unapproved replacement theme.
 
 ## Design and implementation
 

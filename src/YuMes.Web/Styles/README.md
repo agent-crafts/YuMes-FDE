@@ -4,6 +4,10 @@ The shared Razor layout uses local Tailwind utilities for sidebar navigation. Th
 
 From this web project directory, run `npm ci` and then `npm run css:watch` while editing Razor classes. For a one-time production build, run `npm run css:build`. Keep the generated `wwwroot/css/utilities.css` alongside the sources so a normal .NET build or publish does not require Node.js. Use complete utility class names in Razor so the scanner can find them.
 
+## Visual identity
+
+The workspace uses a monochrome foundation with a soft-gray sidebar and a restrained Deep Teal accent. `wwwroot/css/theme.css` defines shared semantic tokens and is loaded by both authenticated and authentication layouts. Use `--paper`, `--surface`, `--subtle`, `--line`, and the ink tokens for neutral surfaces and text; reserve `--accent` for primary actions and meaningful interaction. Use visible labels in addition to color for statuses. Existing role, operational, validation, syntax-highlight, and connector-brand colors remain independent of the brand palette. Use the existing YuMes mark with `currentColor` for inline branding and the monochrome SVG/PNG variants for standalone assets. Keep the current navigation, routes, permissions, and responsive behavior intact. The light-mode refresh does not introduce a new application-wide dark mode.
+
 ## Compact dialogs
 
 Use the shared native `dialog` styles and `--modal-*` tokens in `site.css` for form and confirmation dialogs. Default width is 460px, padding 16px, controls 34px (44px for coarse pointers), and gap 8px. Keep wide draft editors and the Playground workspace at their existing specialized dimensions. Avoid duplicating control sizing in individual features; keep feature CSS for layout and behavior only.
