@@ -1,17 +1,15 @@
 @model IReadOnlyList<YuMes.Domain.Repositories.DisciplineSummary>
 @{ ViewData["Title"] = "Disciplines"; }
-<section class="agent-studio" aria-labelledby="disciplines-heading">
-    <div class="panel studio-roster-header">
-        <div class="panelhead flex-wrap border-0">
-            <div class="flex items-center gap-[12px]">
-                <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "shapes")</span>
-                <div>
-                    <h1 id="disciplines-heading" class="m-0 text-[18px] tracking-tight">Disciplines</h1>
-                    <p class="studio-roster-description">Manage disciplines and their assigned agents.</p>
-                </div>
-            </div>
-            <button class="btn primary studio-add-agent studio-icon-button" aria-label="Add discipline" title="Add discipline" type="button" data-discipline-dialog="discipline-create" aria-haspopup="dialog" aria-controls="discipline-create">@await Html.PartialAsync("_SidebarIcon", "plus")</button>
+<section class="agent-studio discipline-directory" aria-labelledby="disciplines-heading">
+    <div class="directory-page-header">
+        <div>
+            <p class="directory-eyebrow">Administration</p>
+            <h1 id="disciplines-heading">Disciplines</h1>
+            <p class="directory-description">Manage disciplines and their assigned agents.</p>
         </div>
+        <button class="btn primary" type="button" data-discipline-dialog="discipline-create" aria-haspopup="dialog" aria-controls="discipline-create">
+            @await Html.PartialAsync("_SidebarIcon", "plus") Add discipline
+        </button>
     </div>
     @if (TempData["DisciplineNotice"] is string notice)
     {
@@ -29,33 +27,14 @@
     }
     else
     {
-        <section class="studio-roster" aria-labelledby="disciplines-heading">
+        <section class="studio-roster directory-list" aria-labelledby="discipline-list-heading">
             <div class="studio-group-heading">
-                <h2>Manage Disciplines</h2>
+                <h2 id="discipline-list-heading">Discipline directory</h2>
                 <div class="studio-roster-controls"><span>@Model.Count @(Model.Count == 1 ? "discipline" : "disciplines")</span></div>
             </div>
-            <ul class="studio-card-grid" role="list">
-                @foreach (var discipline in Model)
-                {
-                    <li class="panel studio-agent-card">
-                        <div class="studio-person">
-                            <span class="studio-icon">@await Html.PartialAsync("_SidebarIcon", "shapes")</span>
-                            <div class="discipline-card-copy">
-                                <h3><a asp-action="Profile" asp-route-id="@discipline.Id">@discipline.Name</a></h3>
-                                @if (!string.IsNullOrWhiteSpace(discipline.Description))
-                                {
-                                    <p title="@discipline.Description">@discipline.Description</p>
-                                }
-                            </div>
-                        </div>
-                        <div class="studio-card-footer">
-                            <div class="mcp-card-badges">
-                                <span class="studio-model-badge">Agents: @discipline.AgentCount</span>
-                            </div>
-                        </div>
-                    </li>
-                }
-            </ul>
+            @await Html.PartialAsync("_DirectoryTable", new YuMes.Web.ViewModels.Shared.DirectoryTableModel(
+                "discipline-list-heading", new[] { "Name", "Description", "Agents" },
+                "_DisciplineDirectoryRow", Model))
         </section>
     }
     <shared-modal id="discipline-create" aria-labelledby="discipline-create-title">
