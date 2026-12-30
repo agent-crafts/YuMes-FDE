@@ -16,7 +16,7 @@
         : new[] { "Overview", "Configurations", "Playground" };
     var selected = tabs.FirstOrDefault(tab => string.Equals(tab, (ViewData["SelectedTab"] as string ?? Context.Request.Query["tab"].ToString()), StringComparison.OrdinalIgnoreCase)) ?? "Overview";
 }
-<section class="agent-studio studio-profile tool-profile" aria-labelledby="server-heading">
+<section class="agent-studio studio-profile tool-profile profile-workspace integration-profile" aria-labelledby="server-heading">
     @if (TempData["McpToolsNotice"] is string toolsNotice)
     {
         <partial name="_Toast" model='(toolsNotice, TempData["McpToolsNoticeError"] is true)' />
@@ -29,22 +29,31 @@
     {
         <partial name="_Toast" model='("Integration configuration saved.", false)' />
     }
-    <div class="panel">
-        <profile-header>
-            <div class="studio-profile-identity">
-                <span class="studio-icon">@await Html.PartialAsync("_McpServerIcon", Model.Icon)</span>
-                <div>
-                    <h1 id="server-heading">@Model.Name</h1>
-                    <div class="studio-profile-labels">
-                        <span>Integration</span>
-                        @if (projectItem is not null && projectId.HasValue)
-                        {
-                            <span class="studio-pill" data-status="@(projectItem.IsEnabled ? "Active" : "Disabled")">@(projectItem.IsEnabled ? "Enabled" : "Disabled")</span>
-                        }
-                    </div>
+    <profile-header>
+        <div class="studio-profile-identity">
+            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_McpServerIcon", Model.Icon)</span>
+            <div>
+                <h1 id="server-heading">@Model.Name</h1>
+                <div class="studio-profile-labels">
+                    <span>Integration</span>
+                    @if (projectItem is not null && projectId.HasValue)
+                    {
+                        <span class="studio-pill" data-status="@(projectItem.IsEnabled ? "Active" : "Disabled")">@(projectItem.IsEnabled ? "Enabled" : "Disabled")</span>
+                    }
                 </div>
             </div>
-            @if (User.IsInRole("Owner") && !projectId.HasValue)
+        </div>
+        @if (User.IsInRole("Owner") && !projectId.HasValue)
+        {
+            <div class="studio-row-actions">
+                <button type="button" class="btn primary profile-header-action" data-mcp-dialog-open aria-haspopup="dialog"
+                        aria-controls="mcp-edit-dialog" aria-label="Edit integration" title="Edit integration">
+                    @await Html.PartialAsync("_SidebarIcon", "edit") <span class="profile-action-label">Edit integration</span>
+                </button>
+            </div>
+        }
+    </profile-header>
+    @if (User.IsInRole("Owner") && !projectId.HasValue)
             {
                 <div class="studio-row-actions">
                     <button type="button" class="btn studio-icon-button" data-mcp-dialog-open aria-haspopup="dialog" aria-controls="mcp-edit-dialog" aria-label="Edit integration" title="Edit integration">@await Html.PartialAsync("_SidebarIcon", "edit")</button>
@@ -195,26 +204,24 @@
                         }
                         else
                         {
-                            <ul class="studio-card-grid" role="list" aria-label="Assigned agents list">
-                                @foreach (var agent in assignedAgents)
-                                {
-                                    <li class="panel studio-agent-card mcp-server-card">
-                                        <div class="studio-person">
-                                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
-                                            <div class="mcp-server-identity">
-                                                <h3><a asp-controller="Agents" asp-action="@(projectId is null ? "Profile" : "ProjectProfile")" asp-route-id="@agent.Id" asp-route-projectId="@projectId">@agent.Name</a></h3>
-                                                <p class="studio-card-role">@agent.DisciplineName</p>
-                                            </div>
-                                        </div>
-                                        <div class="studio-card-footer">
-                                            <div class="mcp-card-badges">
-                                                <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
-                                                <span class="studio-model-badge">@(agent.ActiveVersionNumber is int version ? $"Version: {version}" : "Version: None")</span>
-                                            </div>
-                                        </div>
-                                    </li>
-                                }
-                            </ul>
+                            <div class="server-grid-scroll">
+                                <table class="server-grid-table directory-table" aria-labelledby="integration-agents-heading">
+                                    <thead><tr><th scope="col">Name</th><th scope="col">Model</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var agent in assignedAgents)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(
+                                                        agent.Name, Url.Action(projectId is null ? "Profile" : "ProjectProfile", "Agents",
+                                                            new { id = agent.Id, projectId })!, "_SidebarIcon", "agents", agent.DisciplineName))
+                                                </td>
+                                                <td>@(agent.ActiveModel ?? "None")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
                         }
                     </section>
                 </div>
