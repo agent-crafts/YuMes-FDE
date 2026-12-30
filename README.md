@@ -1,88 +1,64 @@
-# YuMes . FDE
+# YuMes
 
-**The agentic solution for Forward Deployed Engineers (FDEs).**
+**AI-native application support and maintenance workspace.**
 
-YuMes helps FDEs turn customer problems into measurable business outcomes through collaborative intelligence, a coordinated workforce of specialized AI agents, and an integrated work environment.
+YuMes helps software support and maintenance teams understand applications, investigate and resolve requests, collaborate securely, and preserve knowledge so each resolved ticket improves future work.
 
 ## Product definition
 
-The first version is designed for an individual FDE working with customers. The long-term product scope spans the full customer engagement lifecycle. Support for FDE teams and organizations may evolve later; it is not a V1 commitment.
+YuMes is a human-led workspace for application support and maintenance teams. The initial market focus is software services, outsourcing, managed service providers, and enterprise teams responsible for maintaining applications.
 
-YuMes combines three complementary capabilities:
+The product aims to improve support productivity, team collaboration, application understanding, knowledge continuity, resolution quality, and continuous application improvement. Its value is measured through business outcomes rather than the number of agents or generated outputs.
 
-- **Intelligence:** research, analyze, challenge assumptions, compare alternatives and support decisions.
-- **Digital workforce:** coordinate specialized agents to plan and perform delegated work using authorized tools.
-- **Operating environment:** organize customer context, engagements, projects, knowledge, decisions, workflows and deliverables.
+The ticket is the primary unit of work; the supported application is the primary unit of accumulated knowledge. The intended request scope includes incidents, bugs, service requests, change requests, and enhancements.
 
-The FDE sets objectives, collaborates on plans, delegates bounded work, reviews evidence and retains accountability for decisions and commitments. Agents can propose alternatives and execute approved work within explicit permissions, budgets and stopping conditions. Sensitive actions, external commitments and production changes require appropriate human approval.
+See the [product vision](YuMes.md) for the target market, commercial value hypotheses, working model, privacy principles, and success criteria. Target capabilities are not a claim of implemented functionality or a committed MVP.
 
-> Think with me. Challenge me. Work for me. Never replace my judgment.
+## Target experience
 
-## End-to-end professional scope
-
-The following are target product capabilities, not a list of implemented features or V1 commitments.
-
-| Lifecycle | Intended support |
+| Stage | Intended support |
 | --- | --- |
-| Customer intelligence | Company, industry, domain, stakeholder and technology research |
-| Discovery and consulting | Meeting preparation, problem framing, requirements, constraints and open questions |
-| Business and strategy | Opportunity analysis, feasibility, cost-benefit assumptions, baseline, success metrics and business case |
-| Product and solution design | Prioritization, scope, alternatives, acceptance criteria and solution proposals |
-| Architecture | System and AI design, integration, security, trade-offs and decision records |
-| Engineering | Prototypes, implementation, integration, tests and independent review |
-| Deployment and operations | Production readiness, approved rollout, reliability and operational feedback |
-| Production Engineering | Post-deployment monitoring, incident triage, troubleshooting, root cause analysis, performance optimization, reliability improvements and continuous production support |
-| Adoption and value realization | Adoption, feedback, measured outcomes and next opportunities |
+| Understand | Clarify a request and retrieve relevant application context. |
+| Investigate | Examine authorized tickets, code, documents, and operational evidence; identify possible causes and impact. |
+| Collaborate | Share reviewed findings, coordinate investigations, and hand over work without publishing private conversations. |
+| Resolve | Prepare and perform bounded, authorized work with appropriate human accountability. |
+| Validate | Check resolution evidence against the request and flag uncertainty. |
+| Learn | Capture approved findings, decisions, verified solutions, and business knowledge for future work. |
 
-Knowledge, communication, delivery coordination, security, governance, quality and evidence management apply across the lifecycle.
-
-### Detailed FDE lifecycle
-
-![End-to-end FDE lifecycle: discover and strategize, design and architect, build and deploy, operate and realize value, with YuMes supporting every phase](docs/images/agentic/yumes-fde-lifecycle.svg)
-
-The lifecycle is iterative: production findings and customer feedback can reopen discovery or solution design. YuMes supports each stage, while the FDE retains responsibility for decisions and approvals.
+YuMes aims to preserve application understanding when staff change, including undocumented business rules discovered in legacy systems. Evidence, hypotheses, and verified knowledge must remain distinguishable.
 
 ## System boundary
 
-YuMes is a hybrid solution: it owns the FDE work experience, context and agent coordination while integrating with specialized systems for execution.
+YuMes complements existing systems rather than replacing them.
 
 | YuMes-owned target capabilities | External systems of record and execution |
 | --- | --- |
-| Customer and engagement context, knowledge and memory | CRM, approved documents and customer data sources |
-| Agent configuration, delegated missions and workflow state | External services exposed through authorized APIs and MCP |
-| Decision, approval, evidence and artifact tracking | Repositories, issue trackers and document systems |
-| FDE work overview and value assessment | CI/CD, cloud environments, operational telemetry and business metrics |
+| Support work experience, investigation context, collaboration and handover | Ticketing and service management systems |
+| Reviewed artifacts, application knowledge, decisions and evidence | Repositories, approved documents and knowledge sources |
+| Agent configuration, bounded delegated work and approvals | Authorized APIs, MCP tools, CI/CD and operational systems |
+| Support workflow insights and outcome evaluation | Logs, monitoring systems and business metrics |
 
-Specific integrations and the exact ownership of synchronized records remain design decisions. YuMes should not recreate GitHub, Jira, a full CRM, an IDE or a cloud management platform.
+Specific integrations, ownership of synchronized records, application-to-project mapping, and detailed boundaries remain design decisions. YuMes should not recreate Jira, Azure DevOps, GitHub, a monitoring platform, or an IDE.
 
 ## Product principles
 
-- Human-led, collaborative intelligence rather than unsupervised autonomy.
-- Customer outcomes before agent activity or generated output volume.
-- Evidence-backed findings: distinguish verified facts, assumptions and missing information.
-- Explicit authorization, customer/project data isolation, least privilege and auditability; permissions are enforced by the application, not merely by prompts.
-- Reuse existing tools and engineering foundations; prefer bounded, verifiable workflows over unnecessary multi-agent complexity.
-- Evaluate usefulness against simpler alternatives through outcome quality, time-to-deliverable, rework, cost and human review burden.
+- Human-led, outcome-focused agentic assistance rather than unsupervised autonomy.
+- Private by default, collaborative by design: publish reviewed artifacts with explicit authorization rather than expose private conversations.
+- Enforce application, project, user, resource, and tool permissions server-side; preserve source confidentiality and tenant isolation.
+- Ground findings in attributable evidence and distinguish verified facts, assumptions, and unknowns.
+- Preserve human accountability for decisions, external commitments, production changes, and sensitive actions.
+- Reuse existing tools and engineering foundations; prefer bounded, verifiable workflows over unnecessary complexity.
+- Evaluate real outcomes such as resolution time, rework, cost, knowledge reuse, continuity, and human review burden.
 
-## Component interaction architecture
+## Engineering architecture and progress
 
-YuMes uses .NET 10, ASP.NET Core MVC, PostgreSQL, Microsoft Agent Framework, and Microsoft.Extensions.AI. Its reusable agent runtime separates application-facing contracts from framework and provider implementation details.
+YuMes uses .NET 10, ASP.NET Core MVC, PostgreSQL, Microsoft Agent Framework, and Microsoft.Extensions.AI. Its reusable [YuMes.Agentic SDK](sdk/README.md) separates application-facing contracts from framework and provider details and remains independent of the product domain.
 
-The following diagram represents the earlier engineering-runtime target. It remains a foundation for the FDE product, not the complete FDE solution or a claim of implemented capabilities.
-
-![Conceptual YuMes component interactions: FDE, operating environment, agent coordination, reusable runtime and external tools, with cross-cutting governance](docs/images/agentic/yumes-component-interaction.svg)
-
-The FDE operating environment is a conceptual product layer. The named agents are earlier engineering examples, not an approved FDE agent taxonomy. The diagram does not establish an approved implementation architecture.
-
-## Engineering progress
-
-The reusable [YuMes.Agentic SDK](sdk/README.md) remains independent of the FDE product. The new product definition does not authorize changes to the runtime, persistence model or existing engineering milestones.
+Existing engineering capabilities, including projects, agents, integrations, tools, and runtime components, remain foundations to evaluate for the new direction. The product pivot does not authorize changes to runtime or persistence contracts, or an implementation-wide rename. Detailed product scope and architecture changes require separate approval.
 
 ## Learning and engineering
 
-YuMes also serves as a practical project for Developing in Agentic AI Systems. Concepts are translated into reusable engineering capabilities rather than relying on repeated manual agent handoffs.
-
-See the [Agentic AI Engineering Handbook](learning-hub/handbook/README.md) for detailed study material, the [21-day progress tracker](learning-hub/handbook/outline.md), and [repository engineering instructions](AGENTS.md) for contribution and validation requirements.
+See the [Agentic AI Engineering Handbook](learning-hub/handbook/README.md), [progress tracker](learning-hub/handbook/outline.md), and [repository engineering instructions](AGENTS.md).
 
 ## Development
 
