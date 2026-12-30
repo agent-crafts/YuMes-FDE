@@ -1,15 +1,6 @@
 @using YuMes.Domain.Entities
 @using YuMes.Domain.Enums
-@using YuMes.Domain.Services
 @model YuMes.Web.ViewModels.Integrations.McpIntegrationFieldsModel
-@{
-    McpConfigurationFields.TryParse(Model.ConfigurationFields, out var configurationFields);
-    var displayFields = configurationFields.ToList();
-    if (Model.RequireConfigurationField && displayFields.Count == 0)
-    {
-        displayFields.Add(new KeyValuePair<string, string>("", ""));
-    }
-}
 <div class="mcp-integration-fields">
     <div class="icon-picker-row">
         <div class="studio-field icon-picker-name"><label for="@(Model.IdPrefix)-name">Integration name</label><input id="@(Model.IdPrefix)-name" name="name" required maxlength="@McpServer.NameLimit" value="@Model.Name" /></div>
@@ -26,32 +17,4 @@
         </select>
     </div>
 
-    <div class="studio-field" data-mcp-field-editor data-mcp-min-fields="@(Model.RequireConfigurationField ? 1 : 0)">
-        <span>Project configuration fields</span>
-        <input type="hidden" name="configurationFields" value="@Model.ConfigurationFields" data-mcp-field-json />
-        <div class="mcp-configuration-row mcp-configuration-row-header" aria-hidden="true">
-            <span>Key</span>
-            <span>Label</span>
-        </div>
-        <div class="mcp-configuration-rows" data-mcp-field-rows>
-            @foreach (var field in displayFields)
-            {
-                <div class="mcp-configuration-row" data-mcp-field-row>
-                    <input type="text" data-mcp-field-key aria-label="Field key" placeholder="key" required maxlength="64"
-                           pattern="[A-Za-z][A-Za-z0-9_]{0,63}" value="@field.Key" />
-                    <input type="text" data-mcp-field-label aria-label="Field label" placeholder="Label" required maxlength="100" value="@field.Value" />
-                    <button type="button" class="btn studio-icon-button studio-danger-link" data-mcp-field-remove disabled="@(Model.RequireConfigurationField && displayFields.Count == 1)" aria-label="Remove field" title="Remove field">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
-                </div>
-            }
-        </div>
-        <template data-mcp-field-template>
-            <div class="mcp-configuration-row" data-mcp-field-row>
-                <input type="text" data-mcp-field-key aria-label="Field key" placeholder="key" required maxlength="64"
-                       pattern="[A-Za-z][A-Za-z0-9_]{0,63}" />
-                <input type="text" data-mcp-field-label aria-label="Field label" placeholder="Label" required maxlength="100" />
-                <button type="button" class="btn studio-icon-button studio-danger-link" data-mcp-field-remove aria-label="Remove field" title="Remove field">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
-            </div>
-        </template>
-        <button type="button" class="btn" data-mcp-field-add disabled="@(displayFields.Count >= 20)">+ Add field</button>
-    </div>
 </div>

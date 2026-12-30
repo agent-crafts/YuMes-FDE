@@ -65,5 +65,5 @@ public sealed class GetConversationHandler(
     }
 
     private static ConversationVersionInfo ToInfo(Domain.Entities.ProjectAgentVersion version) =>
-        new(version.VersionNumber, version.HasConfiguredModel ? version.Model : string.Empty);
+        new(version.VersionNumber, version.HasConfiguredModel ? version.Model : string.Empty, version.ReasoningEffort);
 }

@@ -1,4 +1,7 @@
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
+using YuMes.Agentic.Context;
+using YuMes.Domain.Services;
 using YuMes.Agentic.Mcp;
 using YuMes.Agentic.Tools;
 using YuMes.Domain.Enums;
@@ -11,8 +14,60 @@ namespace YuMes.Application.Tools;
 public sealed class AuthorizedToolProvider(
     IToolRepository catalog,
     IEnumerable<IFunctionProvider> nativeTools,
-    ILogger<AuthorizedToolProvider> logger)
+    ILogger<AuthorizedToolProvider> logger,
+    IProjectMcpServerRepository? integrations = null)
 {
+    /// <summary>Adds non-secret configuration for integrations used by this agent in the selected project.</summary>
+    public async Task<AgentContext> AddProjectIntegrationContextAsync(
+        AgentContext context, Guid projectId, Guid agentId, Guid userId, CancellationToken token)
+    {
+        if (integrations is null)
+        {
+            return context;
+        }
+
+        var allowed = await catalog.ListAuthorizedForProjectAsync(projectId, agentId, userId, token);
+        var serverIds = allowed.Where(tool => tool.ProjectId == projectId && tool.Type == ToolType.Mcp)
+            .Select(tool => tool.ServerId).Where(id => id.HasValue).Select(id => id!.Value).ToHashSet();
+        if (serverIds.Count == 0)
+        {
+            return context;
+        }
+
+        var items = context.Items.ToList();
+        var totalLength = items.Sum(item => item.Name.Length + item.Content.Length);
+        foreach (var integration in await integrations.ListAsync(projectId, token))
+        {
+            if (!integration.IsEnabled || !serverIds.Contains(integration.ServerId) ||
+                !McpConfigurationFields.TryParseDefinitions(integration.ConfigurationFields, out var fields))
+            {
+                continue;
+            }
+
+            var values = McpConfigurationFields.ReadValues(integration.ConfigurationValues)
+                .Where(value => fields.ContainsKey(value.Key) && !string.IsNullOrWhiteSpace(value.Value))
+                .ToDictionary(value => value.Key, value => value.Value, StringComparer.Ordinal);
+            if (values.Count == 0)
+            {
+                continue;
+            }
+
+            var name = $"project.integration.{integration.ServerId:D}";
+            var content = JsonSerializer.Serialize(new { integration.Name, Values = values });
+            // Keep the host context within the SDK's default limits.
+            if (items.Count >= 32 || content.Length > 8000 || totalLength + name.Length + content.Length > 32000)
+            {
+                logger.LogWarning("Project integration context exceeded the runtime context limit.");
+                continue;
+            }
+
+            items.Add(new ContextItem(name, content));
+            totalLength += name.Length + content.Length;
+        }
+
+        return context with { Items = items };
+    }
+
     /// <summary>Returns the tools available to the specified agent and user.</summary>
     public async Task<IReadOnlyList<ToolDefinition>> ResolveAsync(
         Guid agentId, Guid userId, CancellationToken token,

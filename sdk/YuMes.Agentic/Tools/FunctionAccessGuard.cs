@@ -6,7 +6,8 @@ namespace YuMes.Agentic.Tools;
 internal sealed class FunctionAccessGuard(
     AIFunction inner,
     Func<CancellationToken, Task<bool>> authorize,
-    Func<IReadOnlyDictionary<string, object?>, bool>? authorizeArguments = null)
+    Func<IReadOnlyDictionary<string, object?>, bool>? authorizeArguments = null,
+    Func<AIFunctionArguments, CancellationToken, Task>? configureArguments = null)
     : DelegatingAIFunction(inner)
 {
     protected override async ValueTask<object?> InvokeCoreAsync(
@@ -17,6 +18,9 @@ internal sealed class FunctionAccessGuard(
 
         if (!await authorize(cancellationToken))
             throw new UnauthorizedAccessException("Tool access denied.");
+
+        if (configureArguments is not null)
+            await configureArguments(arguments, cancellationToken);
 
         if (!AreArgumentsAuthorized(arguments))
             throw new UnauthorizedAccessException("Tool access denied.");

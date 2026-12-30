@@ -23,10 +23,9 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
     }
 
     [HttpGet("{serverId:guid}")]
-    public async Task<IActionResult> Profile(Guid projectId, Guid serverId, CancellationToken token)
+    public IActionResult Profile(Guid projectId, Guid serverId, string? tab)
     {
-        if (!await sender.Send(new CanManageProjectMcpServersQuery(projectId), token)) return NotFound();
-        return RedirectToAction("Profile", "McpServers", new { id = serverId, projectId });
+        return RedirectToAction("Profile", "McpServers", new { id = serverId, projectId, tab });
     }
 
     [HttpPost("{serverId:guid}")]
@@ -41,7 +40,8 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
         Guid projectId, Guid serverId, Dictionary<string, string> values, CancellationToken token)
     {
         var result = await sender.Send(new SaveProjectMcpServerCommand(
-            projectId, serverId, false, JsonSerializer.Serialize(values), ModelState.IsValid,
+            projectId, serverId, false, JsonSerializer.Serialize(values.Where(pair => !string.IsNullOrWhiteSpace(pair.Value))
+                .ToDictionary(pair => pair.Key, pair => pair.Value)), ModelState.IsValid,
             PreserveAvailability: true), token);
         return ConfigurationResponse(projectId, serverId, result);
     }
@@ -52,7 +52,7 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
         var result = await sender.Send(new TestProjectMcpConnectionCommand(projectId, serverId), token);
         if (result.NotFound) return NotFound();
         if (Request.Headers["X-Requested-With"] == "XMLHttpRequest") return Ok(new { success = result.Success, message = result.Message });
-        return ConfigurationResponse(projectId, serverId, result);
+        return ConfigurationResponse(projectId, serverId, result, "playground");
     }
 
     [HttpPost("{serverId:guid}/credential")]
@@ -65,11 +65,12 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
         return ConfigurationResponse(projectId, serverId, result);
     }
 
-    private IActionResult ConfigurationResponse(Guid projectId, Guid serverId, ProjectMcpOperationResult result)
+    private IActionResult ConfigurationResponse(
+        Guid projectId, Guid serverId, ProjectMcpOperationResult result, string tab = "configurations")
     {
         if (result.NotFound) return NotFound();
         TempData["ProjectMcpServerCredentialNoticeError"] = !result.Success;
         TempData["ProjectMcpServerCredentialNotice"] = result.Message;
-        return RedirectToAction("Profile", "McpServers", new { id = serverId, projectId, tab = "configurations" });
+        return RedirectToAction("Profile", "McpServers", new { id = serverId, projectId, tab });
     }
 }

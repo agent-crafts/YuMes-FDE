@@ -6,10 +6,9 @@ namespace YuMes.Application.Tests.McpServers;
 public sealed class RegisterMcpServerTests
 {
     [Theory]
-    [InlineData("{}")]
     [InlineData("[]")]
     [InlineData("{\"repository\":\"\"}")]
-    public async Task Registration_requires_at_least_one_valid_configuration_field(string fields)
+    public async Task Registration_rejects_invalid_configuration_fields(string fields)
     {
         var handler = new RegisterMcpServerHandler(null!, null!);
         var command = new RegisterMcpServerCommand(

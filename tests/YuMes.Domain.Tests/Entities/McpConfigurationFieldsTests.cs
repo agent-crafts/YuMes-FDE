@@ -30,12 +30,34 @@ public sealed class McpConfigurationFieldsTests
     }
 
     [Fact]
+    public void Definitions_can_be_cleared()
+    {
+        var server = McpServer.Create("GitHub", "https://example.com/mcp", icon: "github");
+        server.SetConfigurationFields("{\"repository\":\"Repository\"}");
+        server.SetConfigurationFields("{}");
+
+        Assert.True(McpConfigurationFields.TryParseDefinitions(server.ConfigurationFields, out var fields));
+        Assert.Empty(fields);
+    }
+
+    [Fact]
+    public void Definitions_preserve_labels_and_placeholders()
+    {
+        var server = McpServer.Create("GitHub", "https://example.com/mcp");
+        server.SetConfigurationFields("""{"repository":{"label":"Repository","placeholder":"owner/repo"}}""");
+
+        Assert.True(McpConfigurationFields.TryParseDefinitions(server.ConfigurationFields, out var fields));
+        Assert.Equal(new McpConfigurationField("Repository", "owner/repo"), fields["repository"]);
+    }
+
+    [Fact]
     public void Invalid_definitions_do_not_change_the_server()
     {
         var server = McpServer.Create("GitHub", "https://example.com/mcp");
         server.SetConfigurationFields("{\"repository\":\"Repository\"}");
 
         Assert.Throws<ArgumentException>(() => server.SetConfigurationFields("[]"));
-        Assert.Equal("{\"repository\":\"Repository\"}", server.ConfigurationFields);
+        Assert.True(McpConfigurationFields.TryParseDefinitions(server.ConfigurationFields, out var fields));
+        Assert.Equal("Repository", fields["repository"].Label);
     }
 }
