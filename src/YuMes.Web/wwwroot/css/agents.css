@@ -3631,3 +3631,46 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 @media (max-width: 720px) {
     .model-management-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.integration-profile .integration-settings-layout > div {
+    padding-top: 20px;
+    min-width: 0;
+}
+.integration-profile .studio-profile-stack {
+    gap: 12px;
+}
+.integration-profile .studio-profile-panel {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: none;
+    padding: 15px;
+    min-width: 0;
+}
+.integration-profile .studio-profile-panel h2 {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0;
+}
+.integration-profile .studio-profile-description {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 4px 0 12px;
+}
+.integration-profile .studio-profile-panel:has(#integration-agents-heading) {
+    padding: 0;
+    overflow: hidden;
+}
+.integration-profile .studio-profile-panel:has(#integration-agents-heading) .studio-profile-panel-heading {
+    padding: 14px;
+}
+.integration-profile .directory-table th:first-child { width: 60%; }
+.integration-profile .mcp-management-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+@media (max-width: 720px) {
+    .integration-profile .mcp-management-grid { grid-template-columns: minmax(0, 1fr); }
+    .integration-profile .studio-profile-panel { padding: 14px; }
+}
