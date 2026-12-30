@@ -11,15 +11,27 @@
 {
     <partial name="_Toast" model='(notice, TempData["McpToolsNoticeError"] is true)' />
 }
-<section class="agent-studio" aria-labelledby="integrations-heading">
-    @await Html.PartialAsync("_StudioCatalogHeader", "Integrations")
+<section class="agent-studio integration-catalog" aria-labelledby="integrations-heading">
+    <div class="integration-catalog-header">
+        <div>
+            <p class="integration-eyebrow">Agent Studio</p>
+            <h1 id="integrations-heading">Integrations</h1>
+            <p class="integration-description">Manage connections and discover tools for your agents.</p>
+        </div>
+        @if (User.IsInRole("Owner"))
+        {
+            <button type="button" class="btn primary integration-add" aria-haspopup="dialog" aria-controls="add-tool-dialog" data-add-tool>
+                @await Html.PartialAsync("_SidebarIcon", "plus") Add integration
+            </button>
+        }
+    </div>
     @if (User.IsInRole("Owner"))
     {
         @await Html.PartialAsync("_AddToolDialog", true)
     }
-    <section class="studio-roster" aria-labelledby="server-list-heading">
+    <section class="studio-roster integration-list" aria-labelledby="server-list-heading">
         <div class="studio-group-heading">
-            <h2 id="server-list-heading">Integration Catalog</h2>
+            <h2 id="server-list-heading">Integration catalog</h2>
             <form class="studio-roster-controls" asp-action="Index" method="get" data-mcp-filter-form>
                 <span role="status">@Model.Count integrations</span>
                 <select name="enabled" class="studio-role-filter" aria-label="Filter integrations by project status" data-mcp-status-filter disabled="@(!projectId.HasValue)">
@@ -32,12 +44,12 @@
         </div>
         @if (Model.Count > 0)
         {
-            <ul id="mcp-server-card-grid" class="studio-card-grid mcp-server-grid" role="list">
+            <ul id="mcp-server-card-grid" class="integration-rows" role="list">
                 @foreach (var server in Model)
                 {
-                    <li class="panel studio-agent-card mcp-server-card">
-                        <div class="studio-person">
-                            <span class="studio-icon">@await Html.PartialAsync("_McpServerIcon", server.Icon)</span>
+                    <li class="integration-row">
+                        <div class="studio-person integration-identity">
+                            <span class="studio-icon integration-icon">@await Html.PartialAsync("_McpServerIcon", server.Icon)</span>
                             <div class="mcp-server-identity">
                                 <h3><a asp-action="Profile" asp-route-id="@server.Id">@server.Name</a></h3>
                                 <p class="studio-card-role">@(new Uri(server.Endpoint).Host)</p>
@@ -48,7 +60,7 @@
                             var active = statuses.GetValueOrDefault(server.Id);
                             <span class="studio-pill" data-status="@(active ? "Active" : "Disabled")">@(active ? "Enabled" : "Disabled")</span>
                         }
-                        <div class="studio-card-footer">
+                        <div class="integration-details">
                             <div class="mcp-card-badges">
                                 @if (counts.TryGetValue(server.Id, out var count))
                                 {
