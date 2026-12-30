@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "YuMes FDE",
-  "short_name": "YuMes",
-  "description": "AI engineering workspace",
+  "name": "YuMes ASI",
+  "short_name": "YuMes ASI",
+  "description": "Application Support Intelligence workspace",
   "start_url": "./hq",
   "scope": "./",
   "display": "standalone",

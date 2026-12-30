@@ -32,7 +32,7 @@ The first discipline, [Agent Foundation](01-agent-foundation/README.md), contain
 | [Structured Output And Validation](01-agent-foundation/structured-output-and-validation/README.md) · [Practice](01-agent-foundation/structured-output-and-validation/Lab.md) | Not started | Not started |
 | [Guardrails And Security](01-agent-foundation/guardrails-and-security/README.md) · [Practice](01-agent-foundation/guardrails-and-security/Lab.md) | Not started | Not started |
 
-The next two topics are a proposed learning sequence, not a commitment to new YuMes architecture. Refine it against the [product roadmap](../../ROADMAP.md) and verified business needs.
+The next two topics are a proposed learning sequence, not a commitment to new YuMes architecture. Refine it against the [product milestones](../../MILESTONES.md) and verified business needs.
 
 ## Detailed topic tracking
 
@@ -118,7 +118,9 @@ The next two topics are a proposed learning sequence, not a commitment to new Yu
 
 
 
-## YuMes milestone tracking
+## Historical engineering milestone tracking
+
+This table preserves earlier engineering implementation records. The current product release milestones are defined in [MILESTONES.md](../../MILESTONES.md). The historical M1–M10 identifiers below are separate from the current M01–M10 release plan.
 
 | Milestone | Status |
 |---|---|

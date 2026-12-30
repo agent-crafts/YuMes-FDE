@@ -1,88 +1,58 @@
-# YuMes . FDE
+# YuMes ASI
 
-**The agentic solution for Forward Deployed Engineers (FDEs).**
+**Application Support Intelligence — AI-native application support and maintenance workspace.**
 
-YuMes helps FDEs turn customer problems into measurable business outcomes through collaborative intelligence, a coordinated workforce of specialized AI agents, and an integrated work environment.
+YuMes helps teams understand, support, maintain, and continuously improve software applications.
 
 ## Product definition
 
-The first version is designed for an individual FDE working with customers. The long-term product scope spans the full customer engagement lifecycle. Support for FDE teams and organizations may evolve later; it is not a V1 commitment.
+YuMes is a human-led workspace designed to improve support team productivity, retain application knowledge, and reduce the cost and risk of maintaining software.
 
-YuMes combines three complementary capabilities:
+The ticket is the primary unit of work; the supported application is the primary unit of accumulated application knowledge. Supported request types in the product vision include incidents, bug reports, service requests, change requests, and enhancements.
 
-- **Intelligence:** research, analyze, challenge assumptions, compare alternatives and support decisions.
-- **Digital workforce:** coordinate specialized agents to plan and perform delegated work using authorized tools.
-- **Operating environment:** organize customer context, engagements, projects, knowledge, decisions, workflows and deliverables.
+![Traditional Support versus YuMes ASI](docs/images/agentic/yumes-support-comparison.svg)
 
-The FDE sets objectives, collaborates on plans, delegates bounded work, reviews evidence and retains accountability for decisions and commitments. Agents can propose alternatives and execute approved work within explicit permissions, budgets and stopping conditions. Sensitive actions, external commitments and production changes require appropriate human approval.
+The [product vision](YuMes.md) describes the core product pillars, operating model, privacy and collaboration, product positioning, success criteria, and target market. Intended capabilities are not a claim of implemented functionality or a committed MVP scope.
 
-> Think with me. Challenge me. Work for me. Never replace my judgment.
+## Operating Model
 
-## End-to-end professional scope
+- **Understand and investigate** — Connect request context, application evidence, previous requests, and business documentation.
+- **Collaborate and resolve** — Explore solutions, share findings, and delegate approved work while retaining human control.
+- **Validate and learn** — Review resolutions and preserve approved findings, decisions, business rules, and verified solutions.
 
-The following are target product capabilities, not a list of implemented features or V1 commitments.
-
-| Lifecycle | Intended support |
-| --- | --- |
-| Customer intelligence | Company, industry, domain, stakeholder and technology research |
-| Discovery and consulting | Meeting preparation, problem framing, requirements, constraints and open questions |
-| Business and strategy | Opportunity analysis, feasibility, cost-benefit assumptions, baseline, success metrics and business case |
-| Product and solution design | Prioritization, scope, alternatives, acceptance criteria and solution proposals |
-| Architecture | System and AI design, integration, security, trade-offs and decision records |
-| Engineering | Prototypes, implementation, integration, tests and independent review |
-| Deployment and operations | Production readiness, approved rollout, reliability and operational feedback |
-| Production Engineering | Post-deployment monitoring, incident triage, troubleshooting, root cause analysis, performance optimization, reliability improvements and continuous production support |
-| Adoption and value realization | Adoption, feedback, measured outcomes and next opportunities |
-
-Knowledge, communication, delivery coordination, security, governance, quality and evidence management apply across the lifecycle.
-
-### Detailed FDE lifecycle
-
-![End-to-end FDE lifecycle: discover and strategize, design and architect, build and deploy, operate and realize value, with YuMes supporting every phase](docs/images/agentic/yumes-fde-lifecycle.svg)
-
-The lifecycle is iterative: production findings and customer feedback can reopen discovery or solution design. YuMes supports each stage, while the FDE retains responsibility for decisions and approvals.
+Each request follows a flexible journey. Reviewed, authorized knowledge can be reused in future investigations and handovers.
 
 ## System boundary
 
-YuMes is a hybrid solution: it owns the FDE work experience, context and agent coordination while integrating with specialized systems for execution.
+YuMes complements existing systems rather than replacing them.
 
 | YuMes-owned target capabilities | External systems of record and execution |
 | --- | --- |
-| Customer and engagement context, knowledge and memory | CRM, approved documents and customer data sources |
-| Agent configuration, delegated missions and workflow state | External services exposed through authorized APIs and MCP |
-| Decision, approval, evidence and artifact tracking | Repositories, issue trackers and document systems |
-| FDE work overview and value assessment | CI/CD, cloud environments, operational telemetry and business metrics |
+| Support work experience, investigation context, collaboration and handover | Ticketing and service management systems |
+| Reviewed artifacts, application knowledge, decisions and evidence | Repositories, approved documents and knowledge sources |
+| Agent configuration, bounded delegated work and approvals | Authorized APIs, MCP tools, CI/CD and operational systems |
+| Support workflow insights and outcome evaluation | Logs, monitoring systems and business metrics |
 
-Specific integrations and the exact ownership of synchronized records remain design decisions. YuMes should not recreate GitHub, Jira, a full CRM, an IDE or a cloud management platform.
+Specific integrations, ownership of synchronized records, and application-to-project mapping remain design decisions.
 
-## Product principles
+## Engineering architecture
 
-- Human-led, collaborative intelligence rather than unsupervised autonomy.
-- Customer outcomes before agent activity or generated output volume.
-- Evidence-backed findings: distinguish verified facts, assumptions and missing information.
-- Explicit authorization, customer/project data isolation, least privilege and auditability; permissions are enforced by the application, not merely by prompts.
-- Reuse existing tools and engineering foundations; prefer bounded, verifiable workflows over unnecessary multi-agent complexity.
-- Evaluate usefulness against simpler alternatives through outcome quality, time-to-deliverable, rework, cost and human review burden.
+YuMes is built with .NET 10, ASP.NET Core MVC, EF Core, and PostgreSQL. The application follows a clean architecture with CQRS and vertical slices in the Application layer.
 
-## Component interaction architecture
+- **Domain** — Entities, business rules, and repository contracts.
+- **Application** — Commands, queries, and application use cases.
+- **Infrastructure** — Persistence, repository implementations, and external integrations.
+- **Web** — MVC controllers, Razor views, authentication, and dependency composition. Controllers dispatch use cases through Mediator's `ISender`.
 
-YuMes uses .NET 10, ASP.NET Core MVC, PostgreSQL, Microsoft Agent Framework, and Microsoft.Extensions.AI. Its reusable agent runtime separates application-facing contracts from framework and provider implementation details.
+The reusable [YuMes.Agentic SDK](sdk/README.md) builds on Microsoft Agent Framework, Microsoft.Extensions.AI, and MCP. It provides agent execution and tool integration primitives independently of the YuMes product domain. The host application owns identity, authorization, persistence, and business validation.
 
-The following diagram represents the earlier engineering-runtime target. It remains a foundation for the FDE product, not the complete FDE solution or a claim of implemented capabilities.
+The existing projects, agents, integrations, and runtime components provide an engineering foundation for the application support direction. Changes to runtime contracts, persistence, and product architecture require separate approval.
 
-![Conceptual YuMes component interactions: FDE, operating environment, agent coordination, reusable runtime and external tools, with cross-cutting governance](docs/images/agentic/yumes-component-interaction.svg)
+## Product milestones, learning and engineering
 
-The FDE operating environment is a conceptual product layer. The named agents are earlier engineering examples, not an approved FDE agent taxonomy. The diagram does not establish an approved implementation architecture.
+See [MILESTONES.md](MILESTONES.md) for incremental product releases and engineering mastery criteria.
 
-## Engineering progress
-
-The reusable [YuMes.Agentic SDK](sdk/README.md) remains independent of the FDE product. The new product definition does not authorize changes to the runtime, persistence model or existing engineering milestones.
-
-## Learning and engineering
-
-YuMes also serves as a practical project for Developing in Agentic AI Systems. Concepts are translated into reusable engineering capabilities rather than relying on repeated manual agent handoffs.
-
-See the [Agentic AI Engineering Handbook](learning-hub/handbook/README.md) for detailed study material, the [21-day progress tracker](learning-hub/handbook/outline.md), and [repository engineering instructions](AGENTS.md) for contribution and validation requirements.
+See the [Agentic AI Engineering Handbook](learning-hub/handbook/README.md), [progress tracker](learning-hub/handbook/outline.md), and [repository engineering instructions](AGENTS.md).
 
 ## Development
 

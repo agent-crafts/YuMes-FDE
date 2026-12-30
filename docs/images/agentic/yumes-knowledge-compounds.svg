@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="466" viewBox="0 0 1080 466" role="img" aria-labelledby="title desc">
+  <title id="title">Knowledge Compounds Over Time</title>
+  <desc id="desc">Illustrative progression across three tickets. Each reviewed resolution can add useful application knowledge and make accumulated knowledge available to later requests. Blocks represent example knowledge contributions, not measured performance.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#64748B"/></marker></defs>
+  <rect width="1080" height="466" rx="20" fill="#FFFFFF"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <rect x="12" y="12" width="336" height="442" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="28" y="28" width="304" height="77" rx="10" fill="#EFF6FF" stroke="#A8C2F0" stroke-width="1.5"/>
+    <text x="180" y="58" text-anchor="middle" font-size="23" font-weight="700" fill="#1E40AF">Ticket 1</text>
+    <text x="180" y="84" text-anchor="middle" font-size="17" font-weight="400" fill="#475569">First investigation</text>
+    <path d="M180 105V125" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <rect x="28" y="128" width="304" height="50" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="180" y="160" text-anchor="middle" font-size="19" font-weight="600" fill="#334155">Resolve &amp; Review</text>
+    <path d="M180 178V336" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <rect x="28" y="340" width="304" height="48" rx="8" fill="#166534" stroke="#166534" stroke-width="1.5"/>
+    <text x="180" y="370" text-anchor="middle" font-size="17" font-weight="600" fill="#FFFFFF">New approved knowledge</text>
+    <text x="180" y="430" text-anchor="middle" font-size="17" font-weight="600" fill="#14532D">Application knowledge</text>
+    <rect x="372" y="12" width="336" height="442" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="388" y="28" width="304" height="77" rx="10" fill="#EFF6FF" stroke="#A8C2F0" stroke-width="1.5"/>
+    <text x="540" y="58" text-anchor="middle" font-size="23" font-weight="700" fill="#1E40AF">Ticket 2</text>
+    <text x="540" y="84" text-anchor="middle" font-size="17" font-weight="400" fill="#475569">Reuse prior findings</text>
+    <path d="M540 105V125" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <rect x="388" y="128" width="304" height="50" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="540" y="160" text-anchor="middle" font-size="19" font-weight="600" fill="#334155">Resolve &amp; Review</text>
+    <path d="M540 178V280" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <rect x="388" y="340" width="304" height="48" rx="8" fill="#DCFCE7" stroke="#A7D6B4" stroke-width="1.5"/>
+    <text x="540" y="370" text-anchor="middle" font-size="17" font-weight="600" fill="#166534">Retained knowledge</text>
+    <rect x="388" y="284" width="304" height="48" rx="8" fill="#166534" stroke="#166534" stroke-width="1.5"/>
+    <text x="540" y="314" text-anchor="middle" font-size="17" font-weight="600" fill="#FFFFFF">New approved knowledge</text>
+    <text x="540" y="430" text-anchor="middle" font-size="17" font-weight="600" fill="#14532D">Application knowledge</text>
+    <rect x="732" y="12" width="336" height="442" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="748" y="28" width="304" height="77" rx="10" fill="#EFF6FF" stroke="#A8C2F0" stroke-width="1.5"/>
+    <text x="900" y="58" text-anchor="middle" font-size="23" font-weight="700" fill="#1E40AF">Ticket 3</text>
+    <text x="900" y="84" text-anchor="middle" font-size="17" font-weight="400" fill="#475569">Build on experience</text>
+    <path d="M900 105V125" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <rect x="748" y="128" width="304" height="50" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="900" y="160" text-anchor="middle" font-size="19" font-weight="600" fill="#334155">Resolve &amp; Review</text>
+    <path d="M900 178V224" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <rect x="748" y="340" width="304" height="48" rx="8" fill="#DCFCE7" stroke="#A7D6B4" stroke-width="1.5"/>
+    <text x="900" y="370" text-anchor="middle" font-size="17" font-weight="600" fill="#166534">Retained knowledge</text>
+    <rect x="748" y="284" width="304" height="48" rx="8" fill="#DCFCE7" stroke="#A7D6B4" stroke-width="1.5"/>
+    <text x="900" y="314" text-anchor="middle" font-size="17" font-weight="600" fill="#166534">Retained knowledge</text>
+    <rect x="748" y="228" width="304" height="48" rx="8" fill="#166534" stroke="#166534" stroke-width="1.5"/>
+    <text x="900" y="258" text-anchor="middle" font-size="17" font-weight="600" fill="#FFFFFF">New approved knowledge</text>
+    <text x="900" y="430" text-anchor="middle" font-size="17" font-weight="600" fill="#14532D">Application knowledge</text>
+  </g>
+</svg>

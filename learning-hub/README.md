@@ -95,4 +95,4 @@ Foundational topics are authored under `handbook/01-agent-foundation/`; Other to
 
 ## Roadmap-aligned curriculum
 
-The handbook defines nine learning disciplines aligned with the product roadmap. Existing lesson IDs remain stable; sidebar groups represent disciplines rather than chronological order. Discipline indexes may include planned topics without projecting them as completed lessons. Knowledge & Context Engineering has no dedicated existing lesson yet; its index links related material. Physical migration remains incremental.
+The handbook defines nine learning disciplines aligned with the [product milestones](../MILESTONES.md). Existing lesson IDs remain stable; sidebar groups represent disciplines rather than chronological order. Discipline indexes may include planned topics without projecting them as completed lessons. Knowledge & Context Engineering has no dedicated existing lesson yet; its index links related material. Physical migration remains incremental.
