@@ -26,7 +26,7 @@
         </thead>
         <tbody>
             @if (Model.Total == 0) { <tr><td colspan="@Model.Columns.Count" class="padded text-center">@(Model.Search.Length == 0 ? "No records yet." : "No records match your search.")</td></tr> }
-            else if (!Model.PaginationEnabled)
+            else if (Model.RowsAreIndividual)
             {
                 foreach (var row in (IEnumerable<object>)Model.Rows)
                 {
