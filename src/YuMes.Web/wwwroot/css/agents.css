@@ -1141,10 +1141,6 @@ dialog:not(.studio-playground) .studio-fieldset legend {
         outline: none;
     }
 
-    .playground-composer textarea:focus-visible {
-        background: color-mix(in srgb, var(--green) 5%, transparent);
-    }
-
 .playground-composer-actions {
     display: flex;
     align-items: center;
