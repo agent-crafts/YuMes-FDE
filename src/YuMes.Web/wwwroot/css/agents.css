@@ -3147,6 +3147,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 .integration-catalog .integration-catalog-header {
     display: flex; align-items: center; justify-content: space-between;
     flex-wrap: wrap; gap: 16px; padding: 16px 0 26px;
+    border-bottom: 1px solid var(--line); margin-bottom: 24px;
 }
 .integration-catalog .integration-eyebrow {
     color: var(--accent); font-size: 12px; font-weight: 600; margin: 0 0 6px;
