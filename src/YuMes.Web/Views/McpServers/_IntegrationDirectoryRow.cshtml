@@ -9,8 +9,7 @@
 }
 <tr>
     <td>
-        @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(Model.Name, Url.Action("Profile", "McpServers", new { id = Model.Id })!, "_McpServerIcon", Model.Icon))
-        <span class="directory-subtext">@(new Uri(Model.Endpoint).Host)</span>
+        @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(Model.Name, Url.Action("Profile", "McpServers", new { id = Model.Id })!, "_McpServerIcon", Model.Icon, new Uri(Model.Endpoint).Host))
     </td>
     <td>
         @if (projectId.HasValue)
