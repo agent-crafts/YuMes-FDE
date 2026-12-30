@@ -32,7 +32,16 @@ Each milestone has two separately tracked outcomes.
 - **Product delivery.** Implement the agreed capabilities, validate the complete user journey and access boundaries, and release a usable increment to an authorized environment. Record the release version, deployment environment and evidence from a post-deployment smoke test or pilot. Deployment requires owner authorization.
 - **Engineering mastery.** Understand the concepts, design with explicit trade-offs, implement in YuMes or a representative lab, validate behavior and demonstrate competency through assessment and reproducible evidence. Record theory, implementation, verification and mastery independently in the [learning tracker](learning-hub/handbook/outline.md).
 
-A milestone is complete when both outcomes have verified evidence and agreed acceptance criteria are met. Each release also extends the evaluation suite, execution tracing and durable runtime behavior from the previous release at a level appropriate to its capabilities. Record the evaluation cases, expected results, actual results, configuration identifiers, trace references and recovery test evidence. Reuse earlier regression cases and agree on measurable thresholds incrementally. These are planned requirements; implementation status is recorded separately. Durable runtime means recoverable execution state and safe continuation at explicit boundaries. Execution logs, conversation history and a complete durable workflow address different needs. Deliverable scope, quality thresholds and deployment cadence are agreed incrementally. Security, privacy, human authorization and evaluation apply to every release. Establish usability and outcome baselines early, and measure subsequent releases against them.
+A milestone is complete when both outcomes meet the agreed acceptance criteria and have verified evidence.
+
+Each release must advance the following capabilities at an appropriate level.
+
+- **Evaluation** — Extend the regression suite and record results against agreed baselines and quality thresholds.
+- **Tracing** — Record execution and configuration references to support reproducible evaluation and diagnosis.
+- **Durable runtime** — Verify recovery and safe continuation at the boundaries defined for the release.
+- **Governance** — Agree on scope and deployment cadence. Enforce security, privacy and human authorization.
+
+Implementation status is tracked separately.
 
 ## Milestone details
 
