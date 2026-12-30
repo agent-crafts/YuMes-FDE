@@ -50,7 +50,7 @@ Each support request follows a flexible journey shaped by its complexity and the
 
 ### Understand and investigate
 
-Use authorized sources to understand the request, recover relevant context, inspect related tickets, code, documentation, telemetry, and applicable business rules. Distinguish verified observations, hypotheses, uncertainty, and missing evidence. Do not assume that historical decisions or inferred rules are correct.
+Build a clear understanding of each request by connecting information from the application, previous requests, and business documentation. Highlight confirmed findings, uncertainties, and missing information to support informed decisions.
 
 ### Collaborate and resolve
 
