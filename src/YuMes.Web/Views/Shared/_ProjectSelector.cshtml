@@ -7,6 +7,8 @@
 }
 <form asp-controller="ProjectContext" asp-action="Select" method="post" class="sidebar-project-selector">
     <input type="hidden" name="returnUrl" value="@(isProjectProfile && !User.IsInRole("Owner") ? Url.Action("Current", "Projects") : Context.Request.PathBase.ToString() + Context.Request.Path.ToString() + Context.Request.QueryString.ToString())" />
+    <div class="sidebar-project-control">
+        <span class="sidebar-project-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "overview")</span>
     <select id="sidebar-project" name="projectId" disabled="@(projects.Count == 0)" aria-label="Current project">
         @if (projects.Count == 0)
         {
@@ -17,4 +19,6 @@
             <option value="@project.Id" selected="@(selected == project.Id)">@project.Name</option>
         }
     </select>
+        <svg class="sidebar-project-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </div>
 </form>
