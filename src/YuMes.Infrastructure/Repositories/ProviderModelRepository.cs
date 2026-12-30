@@ -78,8 +78,7 @@ internal sealed class ProviderModelRepository(YuMesDbContext context)
         await (from assignment in context.ProjectAgents.IgnoreQueryFilters().AsNoTracking()
                join agent in context.Agents.IgnoreQueryFilters().AsNoTracking() on assignment.AgentId equals agent.Id
                join project in context.Projects.IgnoreQueryFilters().AsNoTracking() on assignment.ProjectId equals project.Id
-               where assignment.Versions.Any(version =>
-                   version.Model == modelId && version.Status == AgentVersionStatus.Active)
+               where assignment.Versions.Any(version => version.Model == modelId)
                orderby project.Name, agent.Name, assignment.Id
                select new ProviderModelProjectAgentSummary(
                    agent.Id,
