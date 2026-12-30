@@ -67,7 +67,10 @@ internal sealed class AgentRepository(YuMesDbContext context) : GenericRepositor
                 a.Versions
                     .Where(v => v.Status == AgentVersionStatus.Active)
                     .Select(v => v.Model)
-                    .FirstOrDefault(), a.Description))
+                    .FirstOrDefault(), a.Description)
+            {
+                ToolCount = context.Tools.Count(tool => tool.Permissions.Any(permission => permission.AgentId == a.Id))
+            })
             .ToListAsync(token);
 
     public async Task<bool> ExistAllAsync(IReadOnlyCollection<Guid> ids, CancellationToken token = default)
