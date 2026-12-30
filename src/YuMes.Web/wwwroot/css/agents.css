@@ -3716,3 +3716,23 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
     min-width: 0;
     padding-top: 20px;
 }
+
+/* Project profiles share the workspace sections and directory tables. */
+.project-workspace-profile .integration-settings-layout > .profile-workspace-content {
+    min-width: 0;
+    padding-top: 20px;
+}
+.project-workspace-profile .studio-profile-identity .studio-icon img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+.project-workspace-profile .project-integration-roster .server-grid-scroll {
+    margin-top: 14px;
+}
+.project-workspace-profile .directory-table {
+    min-width: 460px;
+}
+.project-workspace-profile .directory-table th:first-child {
+    width: 45%;
+}
