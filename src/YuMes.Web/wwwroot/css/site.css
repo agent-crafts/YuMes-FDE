@@ -1507,3 +1507,23 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     background: var(--surface);
     box-sizing: border-box;
 }
+
+/* Sidebar readability and spacing */
+#sidebar > .brand { font-size: 20px; gap: 10px; }
+#sidebar .sidebar-navigation nav > :is(a, span[role="link"]) {
+    font-size: 15px;
+    min-height: 42px;
+    padding: 9px 12px;
+    gap: 12px;
+    box-sizing: border-box;
+}
+#sidebar .sidebar-navigation nav > :is(a, span[role="link"]) svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+#sidebar .navlabel { font-size: 11px; margin-bottom: 8px; }
+#sidebar .sidebar-project-selector select { min-height: 42px; font-size: 14px; }
+#sidebar .identity { gap: 12px; padding-top: 14px; }
+#sidebar .identity strong { font-size: 15px; }
+#sidebar .identity small { font-size: 12px; }
