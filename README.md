@@ -10,6 +10,8 @@ YuMes is a human-led workspace designed to improve support team productivity, re
 
 The ticket is the primary unit of work; the supported application is the primary unit of accumulated application knowledge. Supported request types in the product vision include incidents, bug reports, service requests, change requests, and enhancements.
 
+![Traditional Support versus YuMes ASI](docs/images/agentic/yumes-support-comparison.svg)
+
 The [product vision](YuMes.md) describes the core product pillars, operating model, privacy and collaboration, product positioning, success criteria, and target market. Intended capabilities are not a claim of implemented functionality or a committed MVP scope.
 
 ## Operating Model
