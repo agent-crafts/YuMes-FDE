@@ -30,6 +30,8 @@
     {
         <partial name="_Toast" model="(notice, false)" />
     }
+    @if (Model.Tools.Count > 0)
+    {
     <section class="studio-roster directory-list" aria-labelledby="tool-roster-heading">
             <div class="studio-group-heading">
                 <h2 id="tool-roster-heading">Tool Catalog</h2>
@@ -61,9 +63,11 @@
                 @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
                     "tool-roster-heading", columns, "_ToolDirectoryRow", Model.Tools.Cast<object>()))
             }
-            @if (Model.Tools.Count == 0)
-            {
-                <div class="panel studio-empty mcp-server-empty">
+    </section>
+    }
+    else
+    {
+                <div class="studio-empty mcp-server-empty">
                     <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", type == YuMes.Domain.Enums.ToolType.Mcp ? "tool-mcp" : "tools")</span>
                     @if (type == YuMes.Domain.Enums.ToolType.Mcp && selected is null)
                     {
@@ -90,8 +94,7 @@
                         }
                     }
                 </div>
-            }
-        </section>
+    }
 </section>
 
 @section Scripts { <script defer src="~/js/tool-schema.js" asp-append-version="true"></script>
