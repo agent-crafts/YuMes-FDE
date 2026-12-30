@@ -46,7 +46,7 @@ Supported request types include incidents, bug reports, service requests, change
 
 ![Two value streams: ticket resolution creates immediate value, while approved application knowledge creates long-term value.](docs/images/agentic/yumes-two-value-streams.svg)
 
-The lifecycle is illustrative, not a mandatory orchestration sequence. Work can loop, be handed over, or end with an explanation, a recommendation, an approved change, or an evidence-backed conclusion.
+Each support request follows a flexible journey shaped by its complexity and the team's findings. The outcome may include a verified resolution, an approved change, or a recommendation for further action.
 
 ### Understand and investigate
 
