@@ -154,3 +154,35 @@ if (sidebarNavigation) {
         attributeFilter: ['aria-label']
     });
 })();
+
+/* Desktop sidebar preference */
+(() => {
+    const toggle = sidebar.querySelector('.sidebar-toggle');
+    if (!toggle) return;
+    const desktop = window.matchMedia('(min-width: 721px)');
+    let collapsed = false;
+    try { collapsed = localStorage.getItem('yumes.sidebar.collapsed') === 'true'; } catch {}
+    const links = sidebar.querySelectorAll('.sidebar-navigation nav > :is(a, span[role="link"])');
+    links.forEach(link => {
+        const name = link.querySelector('span')?.textContent.trim();
+        if (name) {
+            link.setAttribute('aria-label', name);
+            link.setAttribute('title', name);
+        }
+    });
+    const render = () => {
+        const compact = desktop.matches && collapsed;
+        document.body.classList.toggle('sidebar-collapsed', compact);
+        toggle.setAttribute('aria-expanded', String(!compact));
+        const label = compact ? 'Expand sidebar' : 'Collapse sidebar';
+        toggle.setAttribute('aria-label', label);
+        toggle.title = label;
+    };
+    toggle.addEventListener('click', () => {
+        collapsed = !collapsed;
+        try { localStorage.setItem('yumes.sidebar.collapsed', String(collapsed)); } catch {}
+        render();
+    });
+    desktop.addEventListener('change', render);
+    render();
+})();
