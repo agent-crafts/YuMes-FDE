@@ -1608,3 +1608,38 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 @supports (appearance: base-select) and selector(::picker(select)) {
     #sidebar .sidebar-project-control select::picker-icon { display: none; }
 }
+
+/* Desktop sidebar collapse */
+.sidebar-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+#sidebar .sidebar-brand-row .brand { margin: 0; min-width: 0; }
+.sidebar-toggle {
+    display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted);
+}
+.sidebar-toggle:hover { background: var(--sidebar-hover); color: var(--accent); }
+.sidebar-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (min-width: 721px) {
+    body.sidebar-collapsed #sidebar { width: 64px; padding-inline: 8px; }
+    body.sidebar-collapsed .shell { margin-left: 64px; }
+    body.sidebar-collapsed .sidebar-brand-row { flex-direction: column; gap: 10px; }
+    body.sidebar-collapsed .sidebar-brand-text,
+    body.sidebar-collapsed .sidebar-brand-row .os,
+    body.sidebar-collapsed #sidebar .navlabel,
+    body.sidebar-collapsed #sidebar .sidebar-navigation nav > :is(a, span[role="link"]) > span,
+    body.sidebar-collapsed #sidebar .identity > div,
+    body.sidebar-collapsed #sidebar .sidebar-project-selector label { display: none; }
+    body.sidebar-collapsed #sidebar .sidebar-navigation { padding: 0; }
+    body.sidebar-collapsed #sidebar .sidebar-navigation nav > :is(a, span[role="link"]) {
+        justify-content: center; padding: 9px 0; gap: 0;
+    }
+    body.sidebar-collapsed #sidebar .sidebar-navigation > div { padding-top: 8px; }
+    body.sidebar-collapsed #sidebar .sidebar-project-control select {
+        width: 44px; height: 40px; min-height: 40px; padding: 0; opacity: 0; cursor: pointer;
+    }
+    body.sidebar-collapsed #sidebar .sidebar-project-initial { left: 8px; }
+    body.sidebar-collapsed #sidebar .sidebar-project-chevron { display: none; }
+    body.sidebar-collapsed #sidebar .sidebar-project-control:focus-within { outline: 2px solid var(--focus); border-radius: 8px; }
+    body.sidebar-collapsed #sidebar .identity { flex-direction: column; gap: 6px; padding-inline: 0; }
+    body.sidebar-collapsed #sidebar .sidebar-signout { margin: 0; width: 36px; height: 36px; }
+}
+@media (max-width: 720px) { .sidebar-toggle { display: none; } }
