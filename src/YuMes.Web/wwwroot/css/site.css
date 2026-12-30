@@ -1258,7 +1258,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     height: 150px;
     margin-top: 24px;
     border-radius: 12px;
-    background: radial-gradient(#525252 1px, transparent 1px) 0 0 / 13px 13px;
+    background: radial-gradient( #8195a5 1px, transparent 1px) 0 0 / 13px 13px;
 }
 
 .coming-soon-ring,
@@ -1445,3 +1445,10 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
         grid-row: 1;
     }
 }
+
+/* Light brand surfaces retain readable foregrounds without dark panels. */
+.brand .yumes-brand-mark { color: var(--accent); }
+.hero, .coming-soon-intro { background: var(--brand-panel); color: var(--ink); border: 1px solid var(--line); }
+.hero .micro, .hero p, .coming-soon-description { color: var(--muted); }
+.hero button { color: var(--accent); }
+.coming-soon-intro .tile, .coming-soon-center { background: var(--selected); color: var(--accent); border-color: var(--line); }

@@ -5,19 +5,19 @@ a { color: inherit; text-decoration: none; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .skip { position: absolute; top: 8px; left: 8px; transform: translateY(-160%); background: white; padding: 8px; z-index: 1; }
 .skip:focus { transform: none; }
-.entry { width: min(100%, 940px); min-height: 540px; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 16px 48px #17171710; }
+.entry { width: min(100%, 940px); min-height: 540px; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 16px 48px #34536b10; }
 .studio, .access { padding: clamp(24px, 3.5vw, 40px); }
-.studio { display: flex; flex-direction: column; align-items: flex-start; color: var(--inverse-ink); background: var(--inverse); }
+.studio { display: flex; flex-direction: column; align-items: flex-start; color: var(--ink); background: var(--brand-panel); }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 22px; line-height: 1; }
-.brand svg, .studio .eyebrow { color: var(--inverse-ink); }
-.brand small { color: var(--inverse-ink); font: 600 10px var(--font-sans); border: 1px solid var(--inverse-ink); padding: 3px; border-radius: 4px; }
+.brand svg, .studio .eyebrow { color: var(--accent); }
+.brand small { color: var(--accent); font: 600 10px var(--font-sans); border: 1px solid var(--accent); padding: 3px; border-radius: 4px; }
 .studio-copy { margin-top: clamp(40px, 5vw, 64px); }
 .eyebrow, .plate { font: 600 11px/1.5 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; }
 .studio h2, .access h1 {  line-height: 1.1; margin: 12px 0; }
 .studio h2 { font-size: clamp(24px, 2.5vw, 32px); }
-.studio p { font-size: 14px; max-width: 36ch; color: var(--inverse-muted); margin: 0; }
-.floorplan { display: block; width: 100%; max-width: 300px; color: var(--inverse-muted); margin: 32px 0 12px; }
-.plate { color: var(--inverse-muted); font-size: 9px; }
+.studio p { font-size: 14px; max-width: 36ch; color: var(--muted); margin: 0; }
+.floorplan { display: block; width: 100%; max-width: 300px; color: var(--muted); margin: 32px 0 12px; }
+.plate { color: var(--muted); font-size: 9px; }
 .access { display: grid; align-items: center; }
 .access-inner { width: 100%; max-width: 320px; margin: auto; }
 .access .eyebrow { color: var(--muted); }
