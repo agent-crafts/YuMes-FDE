@@ -1,5 +1,7 @@
 # YuMes ASI — Product Vision
 
+![Traditional Support compared with YuMes ASI: manual investigation and potential knowledge loss versus intelligent collaboration, verified resolution and reviewed, reusable knowledge.](docs/images/agentic/yumes-support-comparison.svg)
+
 YuMes ASI (Application Support Intelligence) is an AI-native application support and maintenance workspace that helps teams understand, support, maintain, and continuously improve software applications regardless of their age, complexity, or changes in team membership.
 
 **Every resolved ticket should make the team more capable and the application easier to maintain.**
@@ -60,8 +62,6 @@ These propositions are hypotheses to validate, not claims of proven benefits or 
 The ticket is the primary unit of work; the supported application is the primary unit of accumulated application knowledge.
 
 Supported request types include incidents, bug reports, service requests, change requests, and enhancements.
-
-![Traditional Support compared with YuMes ASI: manual investigation and potential knowledge loss versus intelligent collaboration, verified resolution and reviewed, reusable knowledge.](docs/images/agentic/yumes-support-comparison.svg)
 
 The lifecycle is illustrative, not a mandatory orchestration sequence. Work can loop, be handed over, or end with an explanation, a recommendation, an approved change, or an evidence-backed conclusion.
 
