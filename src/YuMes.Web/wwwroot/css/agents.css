@@ -3294,3 +3294,13 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 #model-dialog .model-provider-value { font-size: 14px; padding: 7px 10px; }
 #model-dialog .model-effort-options { gap: 8px; }
 #model-dialog .model-effort-option { padding: 8px 10px; font-size: 14px; }
+
+#model-dialog .model-effort-fieldset legend { font-size: 14px; padding-bottom: 6px; margin-bottom: 6px; }
+#model-dialog .model-effort-fieldset .studio-help { font-size: 13px; }
+#model-dialog .model-effort-option {
+    min-height: var(--modal-control-height);
+    padding: 6px 9px;
+    font-size: 13px;
+    gap: 6px;
+}
+#model-dialog .model-effort-options { gap: 6px; }
