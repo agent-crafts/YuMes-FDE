@@ -21,4 +21,4 @@ public sealed record ConversationMessageDetail(
     DateTimeOffset CreatedAtUtc);
 
 /// <summary>The version a conversation is pinned to, for display only.</summary>
-public sealed record ConversationVersionInfo(int Number, string Model);
+public sealed record ConversationVersionInfo(int Number, string Model, ModelReasoningEffort? ReasoningEffort = null);

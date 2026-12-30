@@ -31,8 +31,10 @@ public sealed class GetIntegrationProfileHandler(
     {
         var server = await sender.Send(new GetMcpServerQuery(query.ServerId), token);
         if (server is null) return null;
-        var project = await sender.Send(new GetManageableProjectQuery(query.ProjectId), token);
-        if (project is null && query.ProjectId.HasValue && !query.IsOwner) return null;
+        var project = query.ProjectId.HasValue
+            ? await sender.Send(new GetManageableProjectQuery(query.ProjectId), token)
+            : null;
+        if (project is null && query.ProjectId.HasValue) return null;
         var integration = project is null ? null
             : await sender.Send(new GetProjectMcpServerQuery(project.Id, server.Id), token);
         var sync = McpToolSyncAvailability.Evaluate(server, project?.Id, application.ProjectId, integration, query.IsOwner);

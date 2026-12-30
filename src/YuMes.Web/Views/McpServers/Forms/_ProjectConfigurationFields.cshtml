@@ -1,0 +1,44 @@
+@using YuMes.Domain.Services
+@model YuMes.Domain.Entities.McpServer
+@{
+    McpConfigurationFields.TryParseDefinitions(Model.ConfigurationFields, out var fields);
+    if (fields.Count == 0)
+    {
+        fields = new Dictionary<string, McpConfigurationField> { [""] = new("", "") };
+    }
+}
+<form class="studio-form" asp-controller="McpServers" asp-action="ConfigurationFields"
+      asp-route-id="@Model.Id" asp-route-projectId="@(ViewData["SelectedProjectId"])" method="post"
+      data-project-fields-editor>
+    <input type="hidden" name="fields" value="@Model.ConfigurationFields" data-project-fields-json />
+    <div class="project-fields-header" aria-hidden="true">
+        <span>Key</span><span>Label Name</span><span>Placeholder</span><span></span>
+    </div>
+    <div class="project-fields-rows" data-project-fields-rows>
+        @foreach (var field in fields)
+        {
+            <div class="project-fields-row" data-project-field-row>
+                <input aria-label="Key" data-field-key maxlength="64" pattern="[A-Za-z][A-Za-z0-9_]{0,63}" placeholder="Key" value="@field.Key" />
+                <input aria-label="Label Name" data-field-label maxlength="100" placeholder="Label Name" value="@field.Value.Label" />
+                <input aria-label="Placeholder" data-field-placeholder maxlength="200" placeholder="Placeholder" value="@field.Value.Placeholder" />
+                <button type="button" class="btn studio-icon-button studio-danger-link" data-field-delete aria-label="Delete field" title="Delete field">
+                    @await Html.PartialAsync("_SidebarIcon", "trash")
+                </button>
+            </div>
+        }
+    </div>
+    <template data-project-field-template>
+        <div class="project-fields-row" data-project-field-row>
+            <input aria-label="Key" data-field-key maxlength="64" pattern="[A-Za-z][A-Za-z0-9_]{0,63}" placeholder="Key" />
+            <input aria-label="Label Name" data-field-label maxlength="100" placeholder="Label Name" />
+            <input aria-label="Placeholder" data-field-placeholder maxlength="200" placeholder="Placeholder" />
+            <button type="button" class="btn studio-icon-button studio-danger-link" data-field-delete aria-label="Delete field" title="Delete field">
+                @await Html.PartialAsync("_SidebarIcon", "trash")
+            </button>
+        </div>
+    </template>
+    <div class="studio-footer">
+        <button type="button" class="btn" data-field-add disabled>+ Add Field</button>
+        <partial name="_ActionButton" model='(YuMes.Web.ViewModels.Shared.ActionButtonModel.Save() with { Label = "Save fields", Disabled = true })' />
+    </div>
+</form>

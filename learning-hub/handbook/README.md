@@ -10,7 +10,7 @@ See the [Learning Hub specification and agent handoff](../README.md) and [Agenti
 
 ## Learning disciplines
 
-| Discipline | Roadmap |
+| Discipline | Product milestone |
 | --- | --- |
 | [Agent Foundation](01-agent-foundation/README.md) | M01 |
 | [Execution & Observability](02-execution-and-observability/README.md) | M02 |
@@ -21,6 +21,8 @@ See the [Learning Hub specification and agent handoff](../README.md) and [Agenti
 | [Multi-Agent Collaboration](07-multi-agent-collaboration/README.md) | M07 |
 | [Missions & Workflows](08-missions-and-workflows/README.md) | M08 |
 | [Forward Deployed Engineering](09-forward-deployed-engineering/README.md) | M09 |
+
+See the [product milestones](../../MILESTONES.md) for deployable releases and practical mastery criteria. M10 integrates the nine disciplines and the capstone.
 
 Topics are organized by discipline. Existing lesson identifiers and progress remain stable during the incremental migration.
 

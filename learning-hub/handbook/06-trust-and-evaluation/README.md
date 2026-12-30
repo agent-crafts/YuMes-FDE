@@ -1,6 +1,6 @@
 # Trust & Evaluation
 
-Aligned with [M06 in the product roadmap](../../../ROADMAP.md). Learning progress is independent of product implementation status.
+Aligned with [M06 in the product milestones](../../../MILESTONES.md). Learning progress is independent of product implementation status.
 
 ## Existing topics
 

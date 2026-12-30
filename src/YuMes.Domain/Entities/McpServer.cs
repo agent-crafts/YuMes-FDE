@@ -55,7 +55,7 @@ public sealed class McpServer : Base
 
     public void SetConfigurationFields(string fields)
     {
-        if (!McpConfigurationFields.TryParse(fields, out var parsed))
+        if (!McpConfigurationFields.TryParseDefinitions(fields, out var parsed))
         {
             throw new ArgumentException("Invalid configuration fields.", nameof(fields));
         }

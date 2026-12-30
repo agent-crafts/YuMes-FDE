@@ -2,6 +2,7 @@ using Mediator;
 using YuMes.Application.Conversations.Enums;
 using YuMes.Application.Conversations.Helpers;
 using YuMes.Domain.Entities;
+using YuMes.Domain.Enums;
 using YuMes.Domain.Extensions;
 using YuMes.Domain.Repositories;
 using YuMes.Domain.Services;
@@ -23,7 +24,8 @@ public sealed record UpgradeConversationResult(
     Guid? ConversationId = null,
     Guid? ProjectAgentVersionId = null,
     int? VersionNumber = null,
-    string? Model = null);
+    string? Model = null,
+    ModelReasoningEffort? ReasoningEffort = null);
 
 public sealed class UpgradeConversationHandler(
     IConversationRepository conversations,
@@ -81,7 +83,7 @@ public sealed class UpgradeConversationHandler(
             token);
 
         return status == ConversationStatus.Succeeded && created is not null && target is not null
-            ? new UpgradeConversationResult(status, created.Id, target.Id, target.VersionNumber, target.Model)
+            ? new UpgradeConversationResult(status, created.Id, target.Id, target.VersionNumber, target.Model, target.ReasoningEffort)
             : new UpgradeConversationResult(status);
     }
 }

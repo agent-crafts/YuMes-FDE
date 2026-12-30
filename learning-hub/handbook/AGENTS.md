@@ -8,7 +8,7 @@ Write an English professional reference for engineers, architects, technical lea
 
 ## Roadmap alignment
 
-Organize learning topics under the nine disciplines aligned with [ROADMAP.md](../../ROADMAP.md). Track learning competency independently of product status. Use Understand, Design, Implement, Validate and Demonstrate as the learning method. Preserve existing lesson identifiers, assessments and evidence during incremental migration. Planned topics are not completed lessons.
+Organize learning topics under the nine disciplines aligned with [MILESTONES.md](../../MILESTONES.md). Track learning competency independently of product status. Use Understand, Design, Implement, Validate and Demonstrate as the learning method. Preserve existing lesson identifiers, assessments and evidence during incremental migration. Planned topics are not completed lessons.
 
 ## Chapter structure
 

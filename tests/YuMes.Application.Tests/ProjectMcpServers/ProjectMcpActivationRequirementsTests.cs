@@ -9,11 +9,12 @@ namespace YuMes.Application.Tests.ProjectMcpServers;
 public sealed class ProjectMcpActivationRequirementsTests
 {
     [Theory]
-    [InlineData(false, false, false, IntegrationManagementResult.ConfigurationRequired)]
+    [InlineData(false, false, false, IntegrationManagementResult.CredentialsRequired)]
     [InlineData(true, false, false, IntegrationManagementResult.CredentialsRequired)]
     [InlineData(true, true, true, IntegrationManagementResult.CredentialsRequired)]
     [InlineData(true, true, false, IntegrationManagementResult.Saved)]
-    public void Authenticated_integrations_require_configuration_and_unexpired_credentials(
+    [InlineData(false, true, false, IntegrationManagementResult.Saved)]
+    public void Authenticated_integrations_require_only_unexpired_credentials(
         bool configured, bool hasCredential, bool expired, IntegrationManagementResult expected)
     {
         var server = McpServer.Create("GitHub", "https://example.org/mcp", McpAuthenticationType.BearerToken);

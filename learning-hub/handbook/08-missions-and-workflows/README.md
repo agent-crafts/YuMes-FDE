@@ -1,6 +1,6 @@
 # Missions & Workflows
 
-Aligned with [M08 in the product roadmap](../../../ROADMAP.md). Learning progress is independent of product implementation status.
+Aligned with [M08 in the product milestones](../../../MILESTONES.md). Learning progress is independent of product implementation status.
 
 ## Existing topics
 

@@ -40,7 +40,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f4f4f5" />
-    <title>@(ViewData["BrowserTitle"] as string ?? title) · YuMes</title>
+    <title>@(ViewData["BrowserTitle"] as string ?? title) · YuMes ASI</title>
     <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -87,7 +87,7 @@
     <a href="#main" class="skip">Skip to workspace</a>
     <div id="sidebar-backdrop"><button type="button" id="sidebar-close" aria-label="Close workspace navigation" aria-controls="sidebar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <aside id="sidebar">
-        <a class="brand -translate-y-[6px]" asp-controller="Home" asp-action="Index" aria-label="YuMes home">@await Html.PartialAsync("_YuMesMark", 33)YuMes<span class="os">FDE</span></a>
+        <a class="brand -translate-y-[6px]" asp-controller="Home" asp-action="Index" aria-label="YuMes ASI home">@await Html.PartialAsync("_YuMesMark", 33)YuMes<span class="os">ASI</span></a>
         @await Html.PartialAsync("_ProjectSelector")
         <div class="sidebar-navigation">
         <div id="workspace-heading" class="navlabel">WORKSPACE</div>
@@ -167,7 +167,7 @@
     </aside>
     <div class="shell">
         <header>
-            <a class="mobile-brand brand" asp-controller="Home" asp-action="Index" aria-label="YuMes FDE home">@await Html.PartialAsync("_YuMesMark", 28)<span class="mobile-brand-copy"><span class="mobile-brand-name">YuMes<span class="os">FDE</span></span></span></a>
+            <a class="mobile-brand brand" asp-controller="Home" asp-action="Index" aria-label="YuMes ASI home">@await Html.PartialAsync("_YuMesMark", 28)<span class="mobile-brand-copy"><span class="mobile-brand-name">YuMes<span class="os">ASI</span></span></span></a>
             <nav class="crumb" aria-label="Breadcrumb">
                 @if (isAdministration)
                 {
@@ -223,7 +223,7 @@
                 }
                 <b aria-current="page">@title</b>
             </nav>
-            <div class="headright"><span class="header-date">ENGINEERING FDE</span>
+            <div class="headright"><span class="header-date">ASI WORKSPACE</span>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <button type="button" id="open-signout" class="btn" aria-label="Sign out" aria-haspopup="dialog" aria-controls="signout-dialog"><span class="desktop-signout">Sign out</span><span class="mobile-account"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></span></button>

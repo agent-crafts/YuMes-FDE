@@ -438,6 +438,7 @@ public sealed class AgentsController(
                 versionId = item.ProjectAgentVersionId,
                 versionNumber = item.Version?.Number,
                 model = item.Version?.Model,
+                reasoningEffort = item.Version?.ReasoningEffort?.ToString(),
                 messageCount = item.MessageCount,
                 createdAtUtc = item.CreatedAtUtc,
                 firstMessagePreview = item.FirstMessagePreview
@@ -485,7 +486,8 @@ public sealed class AgentsController(
                 conversationId = result.ConversationId,
                 versionId = result.ProjectAgentVersionId,
                 versionNumber = result.VersionNumber,
-                model = result.Model
+                model = result.Model,
+                reasoningEffort = result.ReasoningEffort?.ToString()
             }),
             ConversationStatus.ProjectChanged => Conflict(new { error = ProjectChangedMessage }),
             ConversationStatus.NotFound => NotFound(new { error = "Conversation not found." }),
@@ -521,6 +523,7 @@ public sealed class AgentsController(
             versionId = result.Conversation.ProjectAgentVersionId,
             versionNumber = result.Conversation.Version.Number,
             model = result.Conversation.Version.Model,
+            reasoningEffort = result.Conversation.Version.ReasoningEffort?.ToString(),
             newerVersion = result.Conversation.NewerVersion is null ? null : new
             {
                 number = result.Conversation.NewerVersion.Number,

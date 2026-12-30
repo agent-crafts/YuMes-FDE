@@ -61,7 +61,7 @@ public sealed class ListConversationsHandler(
                 version is null
                     ? null
                     : new ConversationVersionInfo(version.VersionNumber,
-                        version.HasConfiguredModel ? version.Model : string.Empty));
+                        version.HasConfiguredModel ? version.Model : string.Empty, version.ReasoningEffort));
         }).ToArray();
 
         return new ListConversationsResult(ConversationStatus.Succeeded, itemsWithVersions);
