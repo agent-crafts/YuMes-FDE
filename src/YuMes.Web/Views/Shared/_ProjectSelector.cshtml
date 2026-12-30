@@ -7,7 +7,6 @@
 }
 <form asp-controller="ProjectContext" asp-action="Select" method="post" class="sidebar-project-selector">
     <input type="hidden" name="returnUrl" value="@(isProjectProfile && !User.IsInRole("Owner") ? Url.Action("Current", "Projects") : Context.Request.PathBase.ToString() + Context.Request.Path.ToString() + Context.Request.QueryString.ToString())" />
-    <label class="navlabel" for="sidebar-project">PROJECT</label>
     <select id="sidebar-project" name="projectId" disabled="@(projects.Count == 0)" aria-label="Current project">
         @if (projects.Count == 0)
         {
