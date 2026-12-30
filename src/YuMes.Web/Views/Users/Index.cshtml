@@ -13,21 +13,21 @@
         [new("Account", "account"), new("Email", "email"), new("Role", "role"), new("Status", "status"), new("Actions")],
         "~/Views/Users/_UserRows.cshtml", Model.Results.Items);
 }
-<section class="panel" aria-labelledby="accounts-heading">
-    <div class="panelhead flex-wrap border-0">
-        <div class="flex items-center gap-[12px]">
-            <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "users")</span>
-            <div>
-                <h1 id="accounts-heading" class="m-0 text-[18px] tracking-tight">Members</h1>
-                <p class="studio-roster-description">Manage user accounts, roles, and access permissions.</p>
-            </div>
-        </div>
-        <partial name="_ServerGridSearch" model="grid" />
+<section class="agent-studio users-directory" aria-labelledby="accounts-heading">
+    <div class="directory-page-header">
+        @await Html.PartialAsync("_DirectoryHeading", new DirectoryHeadingModel(
+            "accounts-heading", "Members", "Administration", "Manage user accounts, roles, and access permissions."))
     </div>
+    <div class="studio-roster directory-list users-grid">
+        <div class="studio-group-heading">
+            <h2>Member registry</h2>
+            <partial name="_ServerGridSearch" model="grid" />
+        </div>
     @if (TempData["AccessNotice"] is string notice)
     {
         var error = TempData["AccessNoticeError"] is true;
         <partial name="_Toast" model="(notice, error)" />
     }
     <partial name="_ServerGrid" model="grid" />
+    </div>
 </section>
