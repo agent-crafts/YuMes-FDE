@@ -58,6 +58,8 @@ internal sealed class ToolRepository(YuMesDbContext context, IDbContextFactory<Y
         return referenced.ToHashSet();
     }
 
+    public Task<bool> HasAnyToolsAsync(CancellationToken token) => context.Tools.AnyAsync(token);
+
     public async Task<IReadOnlyList<Tool>> ListAsync(CancellationToken token) =>
         await context.Tools.Include(t => t.Permissions).Include(t => t.UserPermissions).AsSplitQuery().AsNoTracking().OrderBy(tool => tool.Name).ThenBy(tool => tool.Id).ToListAsync(token);
 
