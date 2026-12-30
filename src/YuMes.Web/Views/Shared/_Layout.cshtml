@@ -186,55 +186,55 @@
             <nav class="crumb" aria-label="Breadcrumb">
                 @if (isAdministration)
                 {
-                    <span>Administration</span><em aria-hidden="true">/</em>
+                    <span>Administration</span><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 else if (isAgentStudio)
                 {
-                    <span>Agent Studio</span><em aria-hidden="true">/</em>
+                    <span>Agent Studio</span><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 else
                 {
-                    <span>Workspace</span><em aria-hidden="true">/</em>
+                    <span>Workspace</span><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 @if (ViewData["ShowToolsBreadcrumb"] is true)
                 {
-                    <a asp-controller="Tools" asp-action="Index" asp-route-name="">Tools</a><em aria-hidden="true">/</em>
+                    <a asp-controller="Tools" asp-action="Index" asp-route-name="">Tools</a><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 @if (ViewData["ShowIntegrationsBreadcrumb"] is true)
                 {
-                    <a asp-controller="McpServers" asp-action="Index" asp-route-id="">Integrations</a><em aria-hidden="true">/</em>
+                    <a asp-controller="McpServers" asp-action="Index" asp-route-id="">Integrations</a><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 @if (projectAgent is not null)
                 {
                     @if (isOwner)
                     {
-                        <a asp-controller="Projects" asp-action="Index" asp-route-id="">Projects</a><em aria-hidden="true">/</em>
+                        <a asp-controller="Projects" asp-action="Index" asp-route-id="">Projects</a><span class="crumb-separator" aria-hidden="true"></span>
                     }
-                    <a asp-controller="Projects" asp-action="Profile" asp-route-id="@projectAgent.ProjectId">@projectAgent.ProjectName</a><em aria-hidden="true">/</em>
+                    <a asp-controller="Projects" asp-action="Profile" asp-route-id="@projectAgent.ProjectId">@projectAgent.ProjectName</a><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 @if (ViewData["ShowAgentsBreadcrumb"] is true)
                 {
-                    <a asp-controller="Agents" asp-action="Index" asp-route-id="">Agents</a><em aria-hidden="true">/</em>
+                    <a asp-controller="Agents" asp-action="Index" asp-route-id="">Agents</a><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 @if (ViewData["AgentProfileBreadcrumb"] is YuMes.Application.Agents.Queries.AgentDetails agent)
                 {
-                    <a asp-controller="Agents" asp-action="Profile" asp-route-id="@agent.Id">@agent.Name</a><em aria-hidden="true">/</em>
+                    <a asp-controller="Agents" asp-action="Profile" asp-route-id="@agent.Id">@agent.Name</a><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 @if (ViewData["ShowDisciplinesBreadcrumb"] is true)
                 {
-                    <a asp-controller="Disciplines" asp-action="Index" asp-route-id="">Disciplines</a><em aria-hidden="true">/</em>
+                    <a asp-controller="Disciplines" asp-action="Index" asp-route-id="">Disciplines</a><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 @if (ViewData["ShowProviderModelsBreadcrumb"] is true)
                 {
-                    <a asp-controller="ProviderModels" asp-action="Index">Models</a><em aria-hidden="true">/</em>
+                    <a asp-controller="ProviderModels" asp-action="Index">Models</a><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 @if (ViewData["ShowProjectsBreadcrumb"] is true && isOwner)
                 {
-                    <a asp-controller="Projects" asp-action="Index" asp-route-id="">Projects</a><em aria-hidden="true">/</em>
+                    <a asp-controller="Projects" asp-action="Index" asp-route-id="">Projects</a><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 @if (ViewData["ProjectProfileBreadcrumb"] is YuMes.Domain.Entities.Project project)
                 {
-                    <a asp-controller="Projects" asp-action="Profile" asp-route-id="@project.Id">@project.Name</a><em aria-hidden="true">/</em>
+                    <a asp-controller="Projects" asp-action="Profile" asp-route-id="@project.Id">@project.Name</a><span class="crumb-separator" aria-hidden="true"></span>
                 }
                 <b aria-current="page">@title</b>
             </nav>
