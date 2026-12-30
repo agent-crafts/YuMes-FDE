@@ -30,7 +30,7 @@
     {
         <partial name="_Toast" model="(notice, false)" />
     }
-    @if (Model.Tools.Count > 0)
+    @if (Model.HasAnyTools || Model.Tools.Count > 0)
     {
     <section class="studio-roster directory-list" aria-labelledby="tool-roster-heading">
             <div class="studio-group-heading">
@@ -62,6 +62,32 @@
                 var columns = showAgents ? new[] { "Name", "Type", "Agents" } : new[] { "Name", "Type" };
                 @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
                     "tool-roster-heading", columns, "_ToolDirectoryRow", Model.Tools.Cast<object>()))
+            }
+            else
+            {
+                <div class="studio-empty mcp-server-empty">
+                    <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", type == YuMes.Domain.Enums.ToolType.Mcp ? "tool-mcp" : "tools")</span>
+                    @if (type == YuMes.Domain.Enums.ToolType.Mcp && selected is not null)
+                    {
+                        <h2>No tools registered for this integration</h2>
+                        <p>Open the integration profile to discover and manage its tools.</p>
+                        <a class="btn" asp-controller="McpServers" asp-action="Profile" asp-route-id="@selected.Id" asp-route-projectId="@project?.Id" asp-route-tab="tools">Open integration tools</a>
+                    }
+                    else if (type == YuMes.Domain.Enums.ToolType.Mcp)
+                    {
+                        <h2>No integrations registered</h2>
+                        <p>Register an integration to discover its MCP tools.</p>
+                        <a class="btn" asp-controller="McpServers" asp-action="Index" asp-route-projectId="@project?.Id">Manage integrations</a>
+                    }
+                    else
+                    {
+                        <h2>No native tools registered</h2>
+                        @if (owner)
+                        {
+                            <button type="button" class="btn primary" data-add-tool aria-haspopup="dialog" aria-controls="add-tool-dialog">Add native tool</button>
+                        }
+                    }
+                </div>
             }
     </section>
     }
