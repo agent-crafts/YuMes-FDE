@@ -99,7 +99,7 @@ select:focus-visible {
 .os {
     align-self: center;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 9px;
     letter-spacing: 1px;
     border: 1px solid var(--line);
     border-radius: 4px;
@@ -255,8 +255,6 @@ svg.icon {
 
 header {
     height: 63px;
-    border-bottom: 1px solid var(--line);
-    background: var(--surface);
     padding: 0 clamp(18px, 3vw, 48px);
     display: flex;
     align-items: center;
@@ -476,7 +474,6 @@ h3 {
 .metric,
 .panel {
     background: #fff;
-    border: 1px solid var(--line);
     border-radius: 11px
 }
 
@@ -1130,7 +1127,7 @@ html.yumes-loading #yumes-page-loader { display:flex; position:fixed; inset:0; z
 }
 
 /* Sidebar sizing is owned here, not by Razor utility classes. */
-#sidebar > .brand { font-size: 23px; gap: 8px; }
+#sidebar > .brand { font-size: 17px; gap: 8px; }
 #sidebar > .brand .yumes-brand-mark { flex-shrink: 0; }
 #sidebar .sidebar-navigation nav > :is(a, span[role="link"]) {
     font-size: 13px;
@@ -1454,7 +1451,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 .coming-soon-intro .tile, .coming-soon-center { background: var(--selected); color: var(--accent); border-color: var(--line); }
 
 /* Workspace shell and shared control refinements. */
-#sidebar > .brand { margin-bottom: 20px; letter-spacing: -.04em; }
+#sidebar > .brand { letter-spacing: -.04em; }
 #sidebar .navlabel { letter-spacing: .045em; font-weight: 600; }
 #sidebar .sidebar-navigation nav > a[aria-current="page"] { color: var(--accent); }
 #sidebar .sidebar-navigation nav > a[aria-current="page"] svg { color: var(--accent); }
