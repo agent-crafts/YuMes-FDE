@@ -25,6 +25,15 @@ Use .NET 10 and the root solution `YuMes.slnx`. Follow the existing Clean Archit
 
 Keep the [YuMes.Agentic SDK](sdk/README.md) independent of product-specific concerns. Preserve existing behavior and contracts unless the approved scope requires a change.
 
+## Architectural Thinking
+
+- Approach every solution from a system design perspective.
+- Evaluate applicable architectural patterns, design patterns, engineering principles, and best practices.
+- Proactively propose improvements to maintainability, scalability, reliability, security, and extensibility.
+- Explain significant design decisions, alternatives, and trade-offs before implementation.
+- Prefer proven, practical solutions that fit the existing architecture and business requirements.
+- Apply patterns where they provide measurable value and avoid unnecessary complexity or overengineering.
+
 ## Implementation
 
 - Review relevant code, requirements, and applicable `AGENTS.md` files before changing anything.
