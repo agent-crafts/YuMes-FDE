@@ -1495,3 +1495,12 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 .crumb a { color: var(--muted); text-decoration: none; }
 .crumb a:hover { color: var(--accent); text-decoration: underline; }
 .crumb b { font-weight: 600; }
+
+.header-ask-yumes {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-height: 36px;
+    background: var(--surface);
+    box-sizing: border-box;
+}
