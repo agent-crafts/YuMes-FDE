@@ -1545,3 +1545,11 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     outline: 2px solid var(--focus); outline-offset: 2px;
 }
 #sidebar .sidebar-project-control select:disabled { cursor: default; color: var(--muted); }
+
+.sidebar-project-initial {
+    position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+    display: grid; place-items: center; width: 28px; height: 28px;
+    border-radius: 50%; background: var(--accent); color: #fff;
+    font-size: 14px; font-weight: 600; line-height: 1; pointer-events: none;
+}
+#sidebar .sidebar-project-control select { padding-left: 44px; }
