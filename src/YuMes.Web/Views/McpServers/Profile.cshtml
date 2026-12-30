@@ -54,14 +54,6 @@
         }
     </profile-header>
     @if (User.IsInRole("Owner") && !projectId.HasValue)
-            {
-                <div class="studio-row-actions">
-                    <button type="button" class="btn studio-icon-button" data-mcp-dialog-open aria-haspopup="dialog" aria-controls="mcp-edit-dialog" aria-label="Edit integration" title="Edit integration">@await Html.PartialAsync("_SidebarIcon", "edit")</button>
-                </div>
-            }
-        </profile-header>
-    </div>
-    @if (User.IsInRole("Owner") && !projectId.HasValue)
     {
         <partial name="~/Views/McpServers/Forms/_McpEditDialog.cshtml" model="Model" />
     }
