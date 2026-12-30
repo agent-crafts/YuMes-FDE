@@ -1484,3 +1484,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 @media (pointer: coarse) {
     .sidebar-signout { width: 44px; height: 44px; }
 }
+
+.header-ask-yumes { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-size: 13px; font-weight: 600; }
+.header-ask-yumes svg { flex-shrink: 0; }
+@media (max-width: 720px) { .header-ask-yumes { display: none; } }
