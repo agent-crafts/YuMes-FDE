@@ -162,9 +162,24 @@
                     <strong>@sidebarName</strong>
                     @if (role is not null) { <small>@role</small> }
                 </div>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <button type="button" id="open-signout" class="sidebar-signout" aria-label="Sign out" title="Sign out" aria-haspopup="dialog" aria-controls="signout-dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button>
+                }
             </div>
         </div>
     </aside>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+            <dialog id="signout-dialog" aria-labelledby="signout-title" aria-describedby="signout-description">
+                <h2 id="signout-title">Sign out of YuMes?</h2>
+                <p id="signout-description">You’ll return to the sign-in page.</p>
+                <div class="actions">
+                    <form method="dialog"><button class="btn" autofocus>Cancel</button></form>
+                    <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="btn primary">Sign out</button></form>
+                </div>
+            </dialog>
+    }
     <div class="shell">
         <header>
             <a class="mobile-brand brand" asp-controller="Home" asp-action="Index" aria-label="YuMes ASI home">@await Html.PartialAsync("_YuMesMark", 28)<span class="mobile-brand-copy"><span class="mobile-brand-name">YuMes<span class="os">ASI</span></span></span></a>
@@ -224,19 +239,10 @@
                 <b aria-current="page">@title</b>
             </nav>
             <div class="headright"><span class="header-date">ASI WORKSPACE</span>
-                @if (User.Identity?.IsAuthenticated == true)
+                @if (User.Identity?.IsAuthenticated != true)
                 {
-                    <button type="button" id="open-signout" class="btn" aria-label="Sign out" aria-haspopup="dialog" aria-controls="signout-dialog"><span class="desktop-signout">Sign out</span><span class="mobile-account"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></span></button>
-                    <dialog id="signout-dialog" aria-labelledby="signout-title" aria-describedby="signout-description">
-                        <h2 id="signout-title">Sign out of YuMes?</h2>
-                        <p id="signout-description">You’ll return to the sign-in page.</p>
-                        <div class="actions">
-                            <form method="dialog"><button class="btn" autofocus>Cancel</button></form>
-                            <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="btn primary">Sign out</button></form>
-                        </div>
-                    </dialog>
+                    <a class="btn" asp-controller="Account" asp-action="Login">Sign in</a>
                 }
-                else { <a class="btn" asp-controller="Account" asp-action="Login">Sign in</a> }
             </div>
         </header>
         <main id="main" class="@(isAgents || isTools || isIntegrations || isProjects || isDisciplines || isModels || isTeamDirectory || isHome || isComingSoon ? "agent-studio-main" : null)" tabindex="-1">@RenderBody()</main>
