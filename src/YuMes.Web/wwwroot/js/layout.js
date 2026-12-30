@@ -186,3 +186,23 @@ if (sidebarNavigation) {
     desktop.addEventListener('change', render);
     render();
 })();
+
+(() => {
+    const menu = document.getElementById('sidebar-account-menu');
+    const trigger = sidebar.querySelector('.sidebar-account-trigger');
+    const dialog = document.getElementById('signout-dialog');
+    if (!menu || !trigger || !dialog) return;
+    menu.querySelector('[data-sidebar-signout]').addEventListener('click', () => {
+        menu.hidePopover();
+        dialog.showModal();
+    });
+    dialog.addEventListener('close', () => {
+        if (document.body.classList.contains('sidebar-collapsed')) trigger.focus();
+    });
+    sidebar.querySelector('.sidebar-toggle')?.addEventListener('click', () => {
+        if (menu.matches(':popover-open')) menu.hidePopover();
+    });
+    window.matchMedia('(max-width: 720px)').addEventListener('change', () => {
+        if (menu.matches(':popover-open')) menu.hidePopover();
+    });
+})();
