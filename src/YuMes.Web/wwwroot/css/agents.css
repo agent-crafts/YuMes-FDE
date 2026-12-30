@@ -1137,8 +1137,12 @@ dialog:not(.studio-playground) .studio-fieldset legend {
         color: inherit;
     }
 
-    .playground-composer:focus-within {
-        outline: 1px solid var(--green);
+    .playground-composer textarea:focus {
+        outline: none;
+    }
+
+    .playground-composer textarea:focus-visible {
+        background: color-mix(in srgb, var(--green) 5%, transparent);
     }
 
 .playground-composer-actions {
