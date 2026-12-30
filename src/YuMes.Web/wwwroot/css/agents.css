@@ -3211,28 +3211,54 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 .agent-studio .directory-list {
     background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; padding: 0;
 }
-.directory-table-scroll { overflow-x: auto; }
-.directory-table { width: 100%; border-collapse: collapse; text-align: left; }
+.directory-list > .studio-group-heading {
+    padding: 14px 20px;
+    margin: 0;
+    gap: 12px;
+}
+.directory-list > .studio-group-heading h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.directory-list > .studio-group-heading .studio-roster-controls > span { white-space: nowrap; }
+.directory-table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; }
+.directory-table {
+    width: 100%;
+    min-width: 600px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: left;
+    overflow-wrap: normal;
+}
+.directory-table th:first-child { width: 30%; }
+.directory-table th:last-child,
+.integration-catalog .directory-table th:nth-last-child(2) { width: 100px; }
+.integration-catalog .directory-table { min-width: 680px; }
+.integration-catalog .directory-table th:first-child { width: 42%; }
 .directory-table th {
     background: var(--subtle); color: var(--muted); font-size: 12px; font-weight: 600;
-    padding: 11px 20px; border-block: 1px solid var(--line);
+    padding: 11px 20px; border-block: 1px solid var(--line); white-space: nowrap;
 }
-.directory-table td { padding: 14px 20px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 14px; }
+.directory-table td { padding: 14px 20px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 14px; overflow-wrap: anywhere; }
+.directory-table :is(th, td):last-child,
+.integration-catalog .directory-table :is(th, td):nth-last-child(2) {
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.directory-table td.directory-description { line-height: 1.5; }
 .directory-table tr:last-child td { border-bottom: 0; }
 .directory-table tbody tr:hover { background: var(--subtle); }
-.directory-name { display: flex; align-items: center; gap: 12px; }
+.directory-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .directory-icon {
     display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px;
     border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--accent);
 }
 .directory-icon svg { width: 20px; height: 20px; }
-.directory-name a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.directory-name a { min-width: 0; color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .directory-name a:hover { color: var(--accent); text-decoration: underline; }
 .directory-subtext { display: block; margin: 2px 0 0 46px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .directory-muted, .directory-description { color: var(--muted); }
 .directory-table td .studio-pill { margin-right: 4px; }
 @media (max-width: 600px) {
     .directory-page-header { padding-top: 8px; }
-    .directory-table { min-width: 480px; }
+    .directory-list > .studio-group-heading { padding-inline: 14px; }
     .directory-table th, .directory-table td { padding-inline: 14px; }
 }
