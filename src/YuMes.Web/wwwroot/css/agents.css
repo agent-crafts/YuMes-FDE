@@ -3711,3 +3711,8 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 .tool-profile .tool-profile-empty .studio-icon {
     margin-bottom: 10px;
 }
+
+.tool-profile .integration-settings-layout > .profile-workspace-content {
+    min-width: 0;
+    padding-top: 20px;
+}
