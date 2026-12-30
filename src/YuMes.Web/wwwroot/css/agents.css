@@ -3675,24 +3675,39 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
     .integration-profile .studio-profile-panel { padding: 14px; }
 }
 
-.tool-profile.profile-workspace .integration-settings-layout > div {
-    padding-top: 20px;
-    min-width: 0;
+/* Tool profile tabs use the shared workspace sections and directory tables. */
+.tool-profile .profile-agent-directory .server-grid-scroll {
+    overflow-x: auto;
 }
-.tool-profile.profile-workspace .studio-profile-panel {
+.tool-profile .profile-agent-directory .directory-table th:first-child {
+    width: 60%;
+}
+.tool-profile .tool-inline-permissions-form {
+    margin-top: 16px;
+}
+.tool-profile .tool-permissions-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 8px;
+}
+.tool-profile .tool-permission-option {
+    min-height: 44px;
+    padding: 8px 12px;
     border-radius: 8px;
-    box-shadow: none;
-    border: 1px solid var(--line);
-    padding: 15px;
 }
-.tool-profile.profile-workspace .studio-profile-panel:has(#agents-heading) {
-    padding: 0;
-    overflow: hidden;
+.tool-profile .tool-schema-table-wrap {
+    margin-top: 14px;
 }
-.tool-profile.profile-workspace .studio-profile-panel:has(#agents-heading) .studio-profile-panel-heading {
-    padding: 14px;
+.tool-profile .tool-schema-table {
+    min-width: 560px;
+    font-size: 14px;
 }
-.tool-profile.profile-workspace .directory-table th:first-child { width: 60%; }
-@media (max-width: 720px) {
-    .tool-profile.profile-workspace .studio-profile-panel { padding: 14px; }
+.tool-profile .tool-schema-table thead th {
+    background: var(--accent-soft);
+    color: var(--muted);
+}
+.tool-profile .tool-schema-table :is(th, td) {
+    padding: 12px 16px;
+}
+.tool-profile .tool-profile-empty .studio-icon {
+    margin-bottom: 10px;
 }
