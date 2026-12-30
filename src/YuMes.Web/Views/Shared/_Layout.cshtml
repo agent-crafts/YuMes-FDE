@@ -198,6 +198,7 @@
     }
     <div class="shell">
         <header>
+            <button type="button" class="mobile-sidebar-toggle" aria-label="Open workspace navigation" aria-controls="sidebar" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
             <a class="mobile-brand brand" asp-controller="Home" asp-action="Index" aria-label="YuMes ASI home">@await Html.PartialAsync("_YuMesMark", 28)<span class="mobile-brand-copy"><span class="mobile-brand-name">YuMes<span class="os">ASI</span></span></span></a>
             <nav class="crumb" aria-label="Breadcrumb">
                 @if (isAdministration)
@@ -255,7 +256,7 @@
                 <b aria-current="page">@title</b>
             </nav>
             <div class="headright">
-                <span class="header-ask-yumes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4.2A8.5 8.5 0 1 1 21 11.5Z" /></svg> Ask YuMes</span>
+                <span class="header-ask-yumes" role="img" aria-label="Ask YuMes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4.2A8.5 8.5 0 1 1 21 11.5Z" /></svg><span class="ask-yumes-label">Ask YuMes</span></span>
                 @if (User.Identity?.IsAuthenticated != true)
                 {
                     <a class="btn" asp-controller="Account" asp-action="Login">Sign in</a>
