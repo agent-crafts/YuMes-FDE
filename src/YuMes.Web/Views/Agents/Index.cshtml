@@ -67,8 +67,8 @@
             <div id="agent-directory-grid">
                 @{
                     var columns = statuses is not null
-                        ? new[] { "Name", "Model", "Status", "Playground" }
-                        : new[] { "Name", "Model", "Playground" };
+                        ? new[] { "Name", "Model", "Tools", "Status", "Playground" }
+                        : new[] { "Name", "Model", "Tools", "Playground" };
                 }
                 @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
                     "roster-heading", columns, "_AgentDirectoryRow", agents.Cast<object>()))
