@@ -32,4 +32,4 @@ The [YuMes prototype](https://agent-crafts.github.io/YuMes-Prototype/) defines t
 
 ## Directory tables
 
-Integrations and Disciplines use the shared `_DirectoryHeading`, `_DirectoryTable`, and `_DirectoryName` partials. Each catalog owns its row partial and preserves its own actions, status information, and permissions. The table scrolls horizontally within its container on narrow screens. Use the shared directory styles in `agents.css` for comparable catalogs.
+Integrations, Models and Disciplines use the shared `_ServerGrid`, `_DirectoryHeading`, and `_DirectoryName` partials. `GridViewModel.ForCatalog` disables search, sorting and pagination. Member management enables all three features with server-backed data. Catalogs retain their own row partials and any domain-specific filters. Tables scroll horizontally within their containers on narrow screens.
