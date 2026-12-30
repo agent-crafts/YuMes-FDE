@@ -3674,3 +3674,25 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
     .integration-profile .mcp-management-grid { grid-template-columns: minmax(0, 1fr); }
     .integration-profile .studio-profile-panel { padding: 14px; }
 }
+
+.tool-profile.profile-workspace .integration-settings-layout > div {
+    padding-top: 20px;
+    min-width: 0;
+}
+.tool-profile.profile-workspace .studio-profile-panel {
+    border-radius: 8px;
+    box-shadow: none;
+    border: 1px solid var(--line);
+    padding: 15px;
+}
+.tool-profile.profile-workspace .studio-profile-panel:has(#agents-heading) {
+    padding: 0;
+    overflow: hidden;
+}
+.tool-profile.profile-workspace .studio-profile-panel:has(#agents-heading) .studio-profile-panel-heading {
+    padding: 14px;
+}
+.tool-profile.profile-workspace .directory-table th:first-child { width: 60%; }
+@media (max-width: 720px) {
+    .tool-profile.profile-workspace .studio-profile-panel { padding: 14px; }
+}
