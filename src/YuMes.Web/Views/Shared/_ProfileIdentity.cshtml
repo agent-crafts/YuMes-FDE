@@ -3,6 +3,12 @@
     <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", Model.Icon)</span>
     <div>
         <h1 id="@Model.Id">@Model.Name</h1>
-        <div class="studio-profile-labels"><span>@Model.Type</span></div>
+        <div class="studio-profile-labels">
+            <span>@Model.Type</span>
+            @if (Model.StatusLabel is not null)
+            {
+                <span class="studio-pill" data-status="@Model.Status">@Model.StatusLabel</span>
+            }
+        </div>
     </div>
 </div>

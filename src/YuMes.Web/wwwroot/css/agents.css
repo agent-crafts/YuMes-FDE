@@ -3603,3 +3603,10 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
         min-height: 44px;
     }
 }
+
+.model-reasoning-label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    margin: 16px 0 6px;
+}

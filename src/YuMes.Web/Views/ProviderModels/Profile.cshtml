@@ -18,7 +18,8 @@
     }
 
     <profile-header>
-        @await Html.PartialAsync("_ProfileIdentity", new ProfileIdentityModel("model-heading", Model.Model.DisplayName, "Model", "server"))
+        @await Html.PartialAsync("_ProfileIdentity", new ProfileIdentityModel("model-heading", Model.Model.DisplayName, "Model", "server",
+            Model.Model.IsEnabled ? "Enabled" : "Disabled", Model.Model.IsEnabled ? "Active" : "Disabled"))
         <div class="studio-row-actions">
             <a class="btn primary profile-header-action" asp-action="Edit" asp-route-id="@Model.Model.Id"
                asp-route-returnToProfile="true" data-model-dialog aria-label="Edit model" title="Edit model"
@@ -42,7 +43,7 @@
                         <div><dt>Model ID</dt><dd><code>@Model.Model.ModelId</code></dd></div>
                         <div><dt>Temperature support</dt><dd>@Model.Model.TemperatureSupport</dd></div>
                     </dl>
-                    <h3>Supported reasoning efforts</h3>
+                    <h3 class="model-reasoning-label">Supported reasoning efforts</h3>
                     @if (Model.Model.Efforts.Length == 0)
                     {
                         <p>No configurable reasoning effort.</p>
