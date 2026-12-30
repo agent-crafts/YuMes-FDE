@@ -98,16 +98,19 @@ Potential buyers include support managers, delivery directors, engineering manag
 
 ## Success criteria
 
-Establish baselines and evaluate the effect of YuMes on real support and maintenance work using relevant measures:
+Product success will be measured through real-world application support and maintenance outcomes.
 
-- Time to resolution, effort and cost per ticket, and tickets resolved per engineer.
-- Escalation and reopening rates, resolution quality, and avoidable rework.
-- Time to transfer or resume work, time to productive onboarding, and knowledge reuse.
-- Accuracy, provenance, freshness, and coverage of application and business knowledge.
-- Maintenance cost, recurring issue frequency, and change outcomes.
-- Human review burden, user trust, privacy, authorization, and cost of agent execution.
+- Mean time to resolution (MTTR).
+- Average cost per ticket, including AI execution and human effort.
+- Tickets resolved per engineer.
+- Ticket escalation and reopening rates.
+- Time required for handover and onboarding.
+- Verified knowledge reuse rate.
+- Recurring issue frequency.
+- Application maintenance cost.
+- Unauthorized access and information disclosure incidents.
 
-No target improvement is claimed without measurement.
+Performance will be assessed against established baselines, with measurable targets defined during product validation.
 
 ## Product evolution
 
