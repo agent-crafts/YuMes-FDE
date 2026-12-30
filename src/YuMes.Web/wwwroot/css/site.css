@@ -1455,7 +1455,10 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 #sidebar .sidebar-navigation nav > a[aria-current="page"] { color: var(--accent); }
 #sidebar .sidebar-navigation nav > a[aria-current="page"] svg { color: var(--accent); }
 .sidebar-project-selector select { box-shadow: var(--shadow-control); }
-.shell > header { height: 56px; }
+.shell > header {
+    height: 56px;
+    border-bottom: 1px solid var(--line);
+}
 .btn { box-shadow: var(--shadow-control); border-radius: 6px; }
 .btn.primary:hover { background: var(--accent-hover); filter: none; }
 .panel, .metric { border-radius: 8px; box-shadow: var(--shadow-panel); }
