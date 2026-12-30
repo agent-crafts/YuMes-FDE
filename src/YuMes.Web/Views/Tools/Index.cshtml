@@ -1,15 +1,27 @@
+@using YuMes.Web.ViewModels.Shared
 @model YuMes.Application.Tools.Queries.ToolCatalogResult
 @{
     ViewData["Title"] = "Tools";
     var type = Model.Type;
     ViewData["ToolType"] = type;
+    ViewData["ToolDirectoryServerName"] = Model.SelectedServer?.Name;
+    ViewData["ToolDirectoryProjectId"] = (ViewData["ToolProject"] as YuMes.Domain.Entities.Project)?.Id;
     var servers = Model.Servers;
     var selected = Model.SelectedServer;
     var project = ViewData["ToolProject"] as YuMes.Domain.Entities.Project;
     var owner = User.IsInRole("Owner");
 }
-<section class="agent-studio" aria-labelledby="tools-heading">
-    @await Html.PartialAsync("_StudioCatalogHeader", "Tools")
+<section class="agent-studio tool-directory" aria-labelledby="tools-heading">
+    <div class="directory-page-header">
+        @await Html.PartialAsync("_DirectoryHeading", new DirectoryHeadingModel(
+            "tools-heading", "Tools", "Agent Studio", "Browse and manage tools available to your agents."))
+        @if (owner && type == YuMes.Domain.Enums.ToolType.Native)
+        {
+            <button type="button" class="btn primary directory-header-action" aria-label="Add native tool" aria-haspopup="dialog" aria-controls="add-tool-dialog" data-add-tool>
+                @await Html.PartialAsync("_SidebarIcon", "plus") <span class="directory-action-label">Add native tool</span>
+            </button>
+        }
+    </div>
     @if (owner && type == YuMes.Domain.Enums.ToolType.Native)
     {
         @await Html.PartialAsync("_AddToolDialog", false)
@@ -18,7 +30,7 @@
     {
         <partial name="_Toast" model="(notice, false)" />
     }
-    <section class="studio-roster" aria-labelledby="tool-roster-heading">
+    <section class="studio-roster directory-list" aria-labelledby="tool-roster-heading">
             <div class="studio-group-heading">
                 <h2 id="tool-roster-heading">Tool Catalog</h2>
                 <form class="studio-roster-controls" asp-action="Index" method="get" data-tool-filter-form>
@@ -42,23 +54,13 @@
                     <noscript><button class="btn" type="submit">Apply</button></noscript>
                 </form>
             </div>
-            <ul id="tool-card-grid" class="studio-card-grid" role="list">
-                @foreach (var tool in Model.Tools)
-                {
-                    <li class="panel studio-agent-card mcp-server-card">
-                        <div class="studio-person">
-                            <span class="studio-icon">@await Html.PartialAsync("_SidebarIcon", "tools")</span>
-                            <div class="mcp-server-identity">
-                                <h3><a asp-action="Profile" asp-route-id="@tool.Id" asp-route-projectId="@project?.Id">@tool.DisplayName</a></h3>
-                                <p class="studio-card-role">@(tool.Type == YuMes.Domain.Enums.ToolType.Mcp ? "MCP" : "Native") Tool@(selected is null ? "" : $" · {selected.Name}")</p>
-                            </div>
-                        </div>
-                        <div class="studio-card-footer">
-                            @if (owner || project is not null) { <span class="studio-model-badge" title="Assigned agents">Agents: @tool.AssignedAgentCount</span> }
-                        </div>
-                    </li>
-                }
-            </ul>
+            @if (Model.Tools.Count > 0)
+            {
+                var showAgents = owner || project is not null;
+                var columns = showAgents ? new[] { "Name", "Type", "Agents" } : new[] { "Name", "Type" };
+                @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
+                    "tool-roster-heading", columns, "_ToolDirectoryRow", Model.Tools.Cast<object>()))
+            }
             @if (Model.Tools.Count == 0)
             {
                 <div class="panel studio-empty mcp-server-empty">
