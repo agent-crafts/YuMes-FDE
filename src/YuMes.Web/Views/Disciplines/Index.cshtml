@@ -30,7 +30,7 @@
                 <div class="studio-roster-controls"><span>@Model.Count @(Model.Count == 1 ? "discipline" : "disciplines")</span></div>
             </div>
             @await Html.PartialAsync("_DirectoryTable", new YuMes.Web.ViewModels.Shared.DirectoryTableModel(
-                "discipline-list-heading", new[] { "Name", "Description", "Agents" },
+                "discipline-list-heading", new[] { "Name", "Agents" },
                 "_DisciplineDirectoryRow", Model.Cast<object>()))
         </section>
     }
