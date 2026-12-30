@@ -1526,3 +1526,22 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 #sidebar .identity { gap: 12px; padding-top: 14px; }
 #sidebar .identity strong { font-size: 15px; }
 #sidebar .identity small { font-size: 12px; }
+
+/* Project selector */
+.sidebar-project-control { position: relative; min-width: 0; }
+.sidebar-project-control .sidebar-project-icon,
+.sidebar-project-control .sidebar-project-chevron {
+    position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none;
+    color: var(--accent);
+}
+.sidebar-project-icon { left: 12px; display: grid; place-items: center; }
+.sidebar-project-icon svg { width: 19px; height: 19px; }
+.sidebar-project-chevron { right: 12px; color: var(--muted) !important; }
+#sidebar .sidebar-project-control select {
+    appearance: none; padding: 10px 36px 10px 40px; border-radius: 9px;
+    border-color: var(--line); font-weight: 600; cursor: pointer;
+}
+#sidebar .sidebar-project-control select:focus-visible {
+    outline: 2px solid var(--focus); outline-offset: 2px;
+}
+#sidebar .sidebar-project-control select:disabled { cursor: default; color: var(--muted); }
