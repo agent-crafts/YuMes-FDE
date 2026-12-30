@@ -8,3 +8,5 @@ public sealed record DirectoryTableModel(
     string? TableId = null);
 
 public sealed record DirectoryNameModel(string Name, string Url, string IconPartial, string Icon);
+
+public sealed record DirectoryHeadingModel(string Id, string Title, string Section, string Description);
