@@ -29,3 +29,7 @@ Integration brand glyphs are locally served SVGs. Prefer original full-color art
 ## Sidebar navigation
 
 The [YuMes prototype](https://agent-crafts.github.io/YuMes-Prototype/) defines the approved sidebar group order: Workspace, Project Management, Agent Studio, Administration and Settings. Use production routes for existing pages, preserve their role visibility and active state, and represent planned destinations as disabled entries without links. The existing project selector and authenticated account footer remain live; the prototype's mock data and functionality are not part of the production layout.
+
+## Directory tables
+
+Integrations and Disciplines use the shared `_DirectoryHeading`, `_DirectoryTable`, and `_DirectoryName` partials. Each catalog owns its row partial and preserves its own actions, status information, and permissions. The table scrolls horizontally within its container on narrow screens. Use the shared directory styles in `agents.css` for comparable catalogs.
