@@ -1,8 +1,7 @@
 @model YuMes.Domain.Repositories.DisciplineSummary
 <tr>
     <td>
-        @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(Model.Name, Url.Action("Profile", "Disciplines", new { id = Model.Id })!, "_SidebarIcon", "shapes"))
+        @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(Model.Name, Url.Action("Profile", "Disciplines", new { id = Model.Id })!, "_SidebarIcon", "shapes", Tooltip: Model.Description))
     </td>
-    <td class="directory-description">@(string.IsNullOrWhiteSpace(Model.Description) ? "—" : Model.Description)</td>
     <td>@Model.AgentCount</td>
 </tr>
