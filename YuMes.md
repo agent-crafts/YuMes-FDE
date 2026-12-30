@@ -38,7 +38,7 @@ Application support and maintenance teams investigate incidents, fix defects, fu
 
 These business values are hypotheses to validate, not claims of proven benefits or unique features.
 
-## Target work model
+## Operating Model
 
 The ticket is the primary unit of work; the supported application is the primary unit of accumulated application knowledge.
 
