@@ -9,7 +9,7 @@
 }
 <tr>
     <td>
-        @await Html.PartialAsync("_DirectoryName", (Model.Name, Url.Action("Profile", "McpServers", new { id = Model.Id })!, "_McpServerIcon", Model.Icon))
+        @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(Model.Name, Url.Action("Profile", "McpServers", new { id = Model.Id })!, "_McpServerIcon", Model.Icon))
         <span class="directory-subtext">@(new Uri(Model.Endpoint).Host)</span>
     </td>
     <td>
