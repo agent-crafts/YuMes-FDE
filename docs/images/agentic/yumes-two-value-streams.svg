@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="466" viewBox="0 0 1080 466" role="img" aria-labelledby="title desc">
+  <title id="title">Two Value Streams</title>
+  <desc id="desc">A support request enters the human-led YuMes ASI workspace. Work produces a resolution outcome and reviewed application knowledge that can improve future support work.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#64748B"/></marker></defs>
+  <rect width="1080" height="466" rx="20" fill="#FFFFFF"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <rect x="330" y="12" width="420" height="58" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="540" y="48" text-anchor="middle" font-size="23" font-weight="700" fill="#334155">Support Request</text>
+    <path d="M540 70V89" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <rect x="12" y="92" width="1056" height="82" rx="12" fill="#1E293B" stroke="none" stroke-width="1.5"/>
+    <text x="540" y="126" text-anchor="middle" font-size="26" font-weight="700" fill="#FFFFFF">YuMes ASI Workspace</text>
+    <text x="540" y="150" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">Human-led intelligent collaboration</text>
+    <path d="M540 174V194H270V217" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <path d="M540 194H810V217" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <rect x="12" y="220" width="516" height="234" rx="16" fill="#EFF6FF" stroke="#A8C2F0" stroke-width="1.5"/>
+    <text x="270" y="255" text-anchor="middle" font-size="25" font-weight="700" fill="#1E40AF">Immediate Value</text>
+    <text x="270" y="282" text-anchor="middle" font-size="18" font-weight="500" fill="#1E40AF">Ticket Resolution</text>
+    <path d="M38 299H502" stroke="#A8C2F0" stroke-width="1.5"/>
+    <circle cx="47" cy="328" r="4" fill="#1E40AF"/>
+    <text x="63" y="335" text-anchor="start" font-size="20" font-weight="500" fill="#334155">Investigate the problem</text>
+    <circle cx="47" cy="366" r="4" fill="#1E40AF"/>
+    <text x="63" y="373" text-anchor="start" font-size="20" font-weight="500" fill="#334155">Prepare and verify the solution</text>
+    <circle cx="47" cy="404" r="4" fill="#1E40AF"/>
+    <text x="63" y="411" text-anchor="start" font-size="20" font-weight="500" fill="#334155">Reduce resolution effort</text>
+    <rect x="552" y="220" width="516" height="234" rx="16" fill="#F0FDF4" stroke="#A7D6B4" stroke-width="1.5"/>
+    <text x="810" y="255" text-anchor="middle" font-size="25" font-weight="700" fill="#14532D">Long-term Value</text>
+    <text x="810" y="282" text-anchor="middle" font-size="18" font-weight="500" fill="#14532D">Application Intelligence</text>
+    <path d="M578 299H1042" stroke="#A7D6B4" stroke-width="1.5"/>
+    <circle cx="587" cy="328" r="4" fill="#14532D"/>
+    <text x="603" y="335" text-anchor="start" font-size="20" font-weight="500" fill="#334155">Review and capture knowledge</text>
+    <circle cx="587" cy="366" r="4" fill="#14532D"/>
+    <text x="603" y="373" text-anchor="start" font-size="20" font-weight="500" fill="#334155">Preserve decisions and evidence</text>
+    <circle cx="587" cy="404" r="4" fill="#14532D"/>
+    <text x="603" y="411" text-anchor="start" font-size="20" font-weight="500" fill="#334155">Improve future support work</text>
+  </g>
+</svg>
