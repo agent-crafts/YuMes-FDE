@@ -3278,3 +3278,6 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     }
     :is(.discipline-directory, .model-directory) .directory-action-label { display: none; }
 }
+
+.model-directory .directory-table th:nth-child(3) { width: 120px; }
+.model-directory .directory-table td code { overflow-wrap: anywhere; }
