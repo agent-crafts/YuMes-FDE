@@ -38,7 +38,7 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
         if (result == YuMes.Application.McpServers.Commands.IntegrationManagementResult.NotFound) return NotFound();
         var success = result == YuMes.Application.McpServers.Commands.IntegrationManagementResult.Saved;
         return ConfigurationResponse(projectId, serverId, new ProjectMcpOperationResult(success,
-            success ? "Integration availability updated." : "Check the integration credentials and try again."));
+            success ? "Integration availability updated." : "Check the integration credentials and try again."), "overview");
     }
 
     [HttpPost("{serverId:guid}")]
@@ -65,7 +65,7 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
         var result = await sender.Send(new TestProjectMcpConnectionCommand(projectId, serverId), token);
         if (result.NotFound) return NotFound();
         if (Request.Headers["X-Requested-With"] == "XMLHttpRequest") return Ok(new { success = result.Success, message = result.Message });
-        return ConfigurationResponse(projectId, serverId, result);
+        return ConfigurationResponse(projectId, serverId, result, "connection-test");
     }
 
     [HttpPost("{serverId:guid}/credential")]
@@ -78,11 +78,12 @@ public sealed class ProjectMcpServersController(ISender sender) : Controller
         return ConfigurationResponse(projectId, serverId, result);
     }
 
-    private IActionResult ConfigurationResponse(Guid projectId, Guid serverId, ProjectMcpOperationResult result)
+    private IActionResult ConfigurationResponse(
+        Guid projectId, Guid serverId, ProjectMcpOperationResult result, string tab = "configurations")
     {
         if (result.NotFound) return NotFound();
         TempData["ProjectMcpServerCredentialNoticeError"] = !result.Success;
         TempData["ProjectMcpServerCredentialNotice"] = result.Message;
-        return RedirectToAction(nameof(Profile), new { serverId, projectId });
+        return RedirectToAction(nameof(Profile), new { serverId, projectId, tab });
     }
 }

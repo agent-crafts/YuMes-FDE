@@ -1,12 +1,13 @@
 using Mediator;
 using YuMes.Application.Projects.Helpers;
-using YuMes.Application.Tools.Mcp.Queries;
+using YuMes.Application.McpServers.Queries;
 using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.ProjectMcpServers.Queries;
 
 public sealed record ProjectIntegrationPage(
-    Guid ProjectId, string ProjectName, ProjectMcpServerItem Integration, IReadOnlyList<string> Tools);
+    Guid ProjectId, string ProjectName, ProjectMcpServerItem Integration, IReadOnlyList<string> Tools,
+    IReadOnlyList<IntegrationAssignedAgent> Agents);
 
 public sealed record GetProjectIntegrationPageQuery(Guid ProjectId, Guid ServerId) : IQuery<ProjectIntegrationPage?>;
 
@@ -22,8 +23,13 @@ public sealed class GetProjectIntegrationPageHandler(
         var integration = await integrations.GetAsync(project.Id, query.ServerId, token);
         if (integration is null) return null;
 
-        var tools = await sender.Send(new ListMcpServerToolsQuery(query.ServerId), token);
+        var profile = await sender.Send(new GetIntegrationProfileQuery(query.ServerId, project.Id, false), token);
+        if (profile is null) return null;
+
+        var activeToolIds = (profile.ToolDetails ?? []).Where(tool => tool.IsActive).Select(tool => tool.Id).ToHashSet();
         return new(project.Id, project.Name, integration,
-            tools.Where(tool => tool.Detail.IsActive).Select(tool => tool.RemoteTool.RemoteName).ToArray());
+            (profile.RemoteTools ?? []).Where(tool => activeToolIds.Contains(tool.ToolId))
+                .Select(tool => tool.RemoteName).ToArray(),
+            profile.AssignedAgents ?? []);
     }
 }
