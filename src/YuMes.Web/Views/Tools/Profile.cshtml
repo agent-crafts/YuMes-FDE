@@ -13,30 +13,25 @@
     var tabs = owner ? new[] { "Overview", "Manage Agents", "Manage Permissions", "Schema", "About" } : new[] { "Overview", "Manage Agents", "Schema", "About" };
     var selected = tabs.FirstOrDefault(tab => string.Equals(tab.Replace(' ', '-'), Context.Request.Query["tab"].ToString(), StringComparison.OrdinalIgnoreCase)) ?? "Overview";
 }
-<section class="agent-studio studio-profile tool-profile" aria-labelledby="tool-heading">
+<section class="agent-studio studio-profile tool-profile profile-workspace" aria-labelledby="tool-heading">
     @if (TempData["ToolNotice"] is string notice)
     {
         var error = TempData["ToolNoticeError"] is true;
         <partial name="_Toast" model="(notice, error)" />
     }
-    <div class="panel">
-        <profile-header>
-            <div class="studio-profile-identity">
-                <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", toolIcon)</span>
-                <div>
-                    <h1 id="tool-heading">@tool.DisplayName</h1><div class="studio-profile-labels">
-                    <span>@tool.Type Tool</span>
-                </div>
-            </div>
-        </div>
+    <profile-header>
+        @await Html.PartialAsync("_ProfileIdentity", new YuMes.Web.ViewModels.Shared.ProfileIdentityModel(
+            "tool-heading", tool.DisplayName, $"{tool.Type} Tool", toolIcon))
         @if (owner)
         {
             <div class="studio-row-actions">
-                <button type="button" class="btn studio-icon-button" data-tool-edit-open aria-label="Edit profile" title="Edit profile" aria-haspopup="dialog" aria-controls="tool-edit-dialog">@await Html.PartialAsync("_SidebarIcon", "edit")</button>
+                <button type="button" class="btn primary profile-header-action" data-tool-edit-open aria-label="Edit tool"
+                        title="Edit tool" aria-haspopup="dialog" aria-controls="tool-edit-dialog">
+                    @await Html.PartialAsync("_SidebarIcon", "edit") <span class="profile-action-label">Edit tool</span>
+                </button>
             </div>
         }
     </profile-header>
-</div>
 @if (owner)
 {
     <partial name="~/Views/Tools/Forms/_ToolEditDialog.cshtml" model="Model" />
@@ -46,8 +41,8 @@
     @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Tool profile sections", tabs.Select(tab => new ProfileNavigationItem(tab == "Manage Agents" ? "Agents" : tab == "Manage Permissions" ? "Permissions" : tab, tab switch { "Overview" => "overview", "Manage Agents" => "agents", "Manage Permissions" => "shield-check", "About" => "directory", _ => "tools" }, Url.Action("Profile", new { id = tool.Id, projectId = project?.Id, tab = tab.ToLowerInvariant().Replace(' ', '-') })!, selected == tab)).ToArray()))
     <div>
         <div data-profile-panel="overview" hidden="@(selected != "Overview")">
-            <section class="panel studio-profile-panel" aria-labelledby="information-heading">
-                <h2 id="information-heading">Tool information</h2>
+            <section class="profile-workspace-section" aria-labelledby="information-heading">
+                @await Html.PartialAsync("_ProfileSectionHeading", new YuMes.Web.ViewModels.Shared.ProfileSectionHeadingModel("information-heading", "Tool information"))
                 <dl class="studio-metadata">
                     <div><dt>Identifier</dt><dd><code>@tool.Name</code></dd></div>
                     <div><dt>Provider</dt><dd>@tool.Type</dd></div>
@@ -61,14 +56,14 @@
             {
                 <div class="studio-profile-stack tool-overview-management">
                     <div class="mcp-management-grid-">
-                        <section class="panel studio-profile-panel studio-management-panel">
+                        <section class="profile-workspace-section studio-management-panel">
                             <h2>Delete tool</h2>
                             <p>@(Model.IsReferenced ? "Remove this tool from assigned agents before deleting it." : "Delete this tool. Its record is retained.")</p>
                             <div class="mcp-management-actions">
                                 <span title="@(Model.IsReferenced ? "Remove this tool from assigned agents before deleting it." : null)">
                                     <button type="button" class="btn studio-danger" data-tool-manage-open aria-haspopup="dialog"
                                             aria-controls="tool-delete-dialog" disabled="@Model.IsReferenced">
-                                        Delete tool
+                                        @await Html.PartialAsync("_SidebarIcon", "trash") Delete tool
                                     </button>
                                 </span>
                             </div>
@@ -98,26 +93,24 @@
                     }
                     else
                     {
-                        <ul class="studio-card-grid" role="list" aria-label="Assigned agents list">
-                            @foreach (var agent in assigned)
-                            {
-                                <li class="panel studio-agent-card mcp-server-card">
-                                    <div class="studio-person">
-                                        <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
-                                        <div class="mcp-server-identity">
-                                            <h3><a asp-controller="Agents" asp-action="@(project is null ? "Profile" : "ProjectProfile")" asp-route-id="@agent.Id" asp-route-projectId="@project?.Id">@agent.Name</a></h3>
-                                            <p class="studio-card-role">@agent.DisciplineName</p>
-                                        </div>
-                                    </div>
-                                    <div class="studio-card-footer">
-                                        <div class="mcp-card-badges">
-                                            <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
-                                            <span class="studio-model-badge">@(agent.ActiveVersionNumber is int version ? $"Version: {version}" : "Version: None")</span>
-                                        </div>
-                                    </div>
-                                </li>
-                            }
-                        </ul>
+                        <div class="server-grid-scroll">
+                            <table class="server-grid-table directory-table" aria-labelledby="agents-heading">
+                                <thead><tr><th scope="col">Name</th><th scope="col">Model</th></tr></thead>
+                                <tbody>
+                                    @foreach (var agent in assigned)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(
+                                                    agent.Name, Url.Action(project is null ? "Profile" : "ProjectProfile", "Agents",
+                                                        new { id = agent.Id, projectId = project?.Id })!, "_SidebarIcon", "agents", agent.DisciplineName))
+                                            </td>
+                                            <td>@(agent.ActiveModel ?? "None")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
                     }
                 </section>
             </div>
