@@ -22,46 +22,46 @@
     <path d="M968 88V106" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M112 106H968" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M540 106V127" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
-    <rect x="265" y="130" width="550" height="64" rx="10" fill="#F0FDF4" stroke="#A7D6B4" stroke-width="1.5"/>
+    <rect x="180" y="130" width="720" height="64" rx="10" fill="#F0FDF4" stroke="#A7D6B4" stroke-width="1.5"/>
     <text x="540" y="155" text-anchor="middle" font-size="23" font-weight="700" fill="#14532D">Support Team</text>
     <text x="540" y="179" text-anchor="middle" font-size="16" font-weight="400" fill="#166534">Human ownership · Collaboration · Accountability</text>
     <path d="M540 194V213" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
-    <rect x="115" y="216" width="850" height="129" rx="14" fill="#1E293B" stroke="none" stroke-width="1.5"/>
+    <rect x="60" y="216" width="960" height="129" rx="14" fill="#1E293B" stroke="none" stroke-width="1.5"/>
     <text x="540" y="241" text-anchor="middle" font-size="26" font-weight="700" fill="#FFFFFF">YuMes ASI</text>
     <text x="540" y="264" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">Agent-assisted support lifecycle</text>
-    <rect x="135" y="276" width="250" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
-    <text x="260" y="299" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Understand</text>
-    <text x="260" y="320" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">&amp; Investigate</text>
-    <path d="M385 303H409" stroke="#CBD5E1" stroke-width="1.8" fill="none" marker-end="url(#light-arrow)"/>
-    <rect x="415" y="276" width="250" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
+    <rect x="84" y="276" width="280" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
+    <text x="224" y="299" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Understand</text>
+    <text x="224" y="320" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">&amp; Investigate</text>
+    <path d="M364 303H394" stroke="#CBD5E1" stroke-width="1.8" fill="none" marker-end="url(#light-arrow)"/>
+    <rect x="400" y="276" width="280" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
     <text x="540" y="299" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Collaborate</text>
     <text x="540" y="320" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">&amp; Resolve</text>
-    <path d="M665 303H689" stroke="#CBD5E1" stroke-width="1.8" fill="none" marker-end="url(#light-arrow)"/>
-    <rect x="695" y="276" width="250" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
-    <text x="820" y="299" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Validate</text>
-    <text x="820" y="320" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">&amp; Learn</text>
+    <path d="M680 303H710" stroke="#CBD5E1" stroke-width="1.8" fill="none" marker-end="url(#light-arrow)"/>
+    <rect x="716" y="276" width="280" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
+    <text x="856" y="299" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Validate</text>
+    <text x="856" y="320" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">&amp; Learn</text>
     <path d="M540 345V365" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M540 365H270V384" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
-    <path d="M540 365H810V384" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
-    <rect x="60" y="387" width="420" height="148" rx="12" fill="#EFF6FF" stroke="#A8C2F0" stroke-width="1.5"/>
-    <text x="270" y="414" text-anchor="middle" font-size="20" font-weight="700" fill="#1E40AF">Immediate Value</text>
-    <text x="270" y="433" text-anchor="middle" font-size="16" font-weight="500" fill="#1E40AF">Ticket Resolution</text>
-    <path d="M76 445H464" stroke="#A8C2F0" stroke-width="1.5"/>
+    <path d="M540 365H285V384" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <path d="M540 365H795V384" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <rect x="60" y="387" width="450" height="148" rx="12" fill="#EFF6FF" stroke="#A8C2F0" stroke-width="1.5"/>
+    <text x="285" y="414" text-anchor="middle" font-size="20" font-weight="700" fill="#1E40AF">Immediate Value</text>
+    <text x="285" y="433" text-anchor="middle" font-size="16" font-weight="500" fill="#1E40AF">Ticket Resolution</text>
+    <path d="M76 445H494" stroke="#A8C2F0" stroke-width="1.5"/>
     <circle cx="79" cy="460" r="3.5" fill="#1E40AF"/>
     <text x="92" y="466" text-anchor="start" font-size="16" font-weight="500" fill="#334155">Evidence-backed resolution</text>
     <circle cx="79" cy="485" r="3.5" fill="#1E40AF"/>
     <text x="92" y="491" text-anchor="start" font-size="16" font-weight="500" fill="#334155">Approved changes or recommendations</text>
     <circle cx="79" cy="510" r="3.5" fill="#1E40AF"/>
     <text x="92" y="516" text-anchor="start" font-size="16" font-weight="500" fill="#334155">Reduced resolution time and effort</text>
-    <rect x="600" y="387" width="420" height="148" rx="12" fill="#F0FDF4" stroke="#A7D6B4" stroke-width="1.5"/>
-    <text x="810" y="414" text-anchor="middle" font-size="20" font-weight="700" fill="#14532D">Long-term Value</text>
-    <text x="810" y="433" text-anchor="middle" font-size="16" font-weight="500" fill="#14532D">Application Intelligence</text>
-    <path d="M616 445H1004" stroke="#A7D6B4" stroke-width="1.5"/>
-    <circle cx="619" cy="460" r="3.5" fill="#14532D"/>
-    <text x="632" y="466" text-anchor="start" font-size="16" font-weight="500" fill="#334155">Business rules and technical context</text>
-    <circle cx="619" cy="485" r="3.5" fill="#14532D"/>
-    <text x="632" y="491" text-anchor="start" font-size="16" font-weight="500" fill="#334155">Decision history and verified solutions</text>
-    <circle cx="619" cy="510" r="3.5" fill="#14532D"/>
-    <text x="632" y="516" text-anchor="start" font-size="16" font-weight="500" fill="#334155">Reviewed, approved knowledge for reuse</text>
+    <rect x="570" y="387" width="450" height="148" rx="12" fill="#F0FDF4" stroke="#A7D6B4" stroke-width="1.5"/>
+    <text x="795" y="414" text-anchor="middle" font-size="20" font-weight="700" fill="#14532D">Long-term Value</text>
+    <text x="795" y="433" text-anchor="middle" font-size="16" font-weight="500" fill="#14532D">Application Intelligence</text>
+    <path d="M586 445H1004" stroke="#A7D6B4" stroke-width="1.5"/>
+    <circle cx="589" cy="460" r="3.5" fill="#14532D"/>
+    <text x="602" y="466" text-anchor="start" font-size="16" font-weight="500" fill="#334155">Business rules and technical context</text>
+    <circle cx="589" cy="485" r="3.5" fill="#14532D"/>
+    <text x="602" y="491" text-anchor="start" font-size="16" font-weight="500" fill="#334155">Decision history and verified solutions</text>
+    <circle cx="589" cy="510" r="3.5" fill="#14532D"/>
+    <text x="602" y="516" text-anchor="start" font-size="16" font-weight="500" fill="#334155">Reviewed, approved knowledge for reuse</text>
   </g>
 </svg>
