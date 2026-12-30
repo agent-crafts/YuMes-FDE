@@ -1634,7 +1634,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     }
     body.sidebar-collapsed #sidebar .sidebar-navigation > div { padding-top: 8px; }
     body.sidebar-collapsed #sidebar .sidebar-project-control select {
-        width: 44px; height: 40px; min-height: 40px; padding: 0; opacity: 0; cursor: pointer;
+        width: 44px; height: 40px; min-height: 40px; padding: 0; color: transparent; background: transparent; border-color: transparent; box-shadow: none; cursor: pointer;
     }
     body.sidebar-collapsed #sidebar .sidebar-project-initial { left: 8px; }
     body.sidebar-collapsed #sidebar .sidebar-project-chevron { display: none; }
@@ -1643,3 +1643,5 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     body.sidebar-collapsed #sidebar .sidebar-signout { margin: 0; width: 36px; height: 36px; }
 }
 @media (max-width: 720px) { .sidebar-toggle { display: none; } }
+
+#sidebar > .sidebar-brand-row { flex-shrink: 0; }
