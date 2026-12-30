@@ -1,10 +1,24 @@
-# YuMes — Development Roadmap
+# YuMes ASI — Development Roadmap
 
 ## Purpose
 
-This roadmap outlines the milestones for evolving YuMes into a human-led agentic solution that empowers individual Forward Deployed Engineers (FDEs), with room to grow into team collaboration. It builds on the [product vision](YuMes.md) and [product definition](README.md#product-definition).
+This roadmap guides the evolution of YuMes ASI into a human-led application support and maintenance workspace. It builds on the [product vision](YuMes.md) and [product definition](README.md#product-definition).
 
-Milestones describe intended outcomes and provide a basis for reviewing progress—not fixed release dates or automatic approval to build. Scope and significant product or architecture decisions are agreed before implementation, in accordance with [AGENTS.md](AGENTS.md).
+The ticket is the primary unit of work. The supported application is the primary unit of accumulated knowledge. Deliver capabilities incrementally so that each release can improve the way teams investigate, resolve, validate and learn from support requests.
+
+Milestones describe intended outcomes and provide a basis for reviewing progress. They do not establish fixed release dates, committed MVP scope, or approval to build. Existing milestone IDs and recorded component statuses are retained for continuity.
+
+## Delivery priorities
+
+| Priority | Product outcome | Relevant milestones |
+| --- | --- | --- |
+| 1. Engineering foundation | Reliable, secure agent execution, private conversations and execution visibility | M01, M02, M03 |
+| 2. Ticket investigation | Investigate a representative ticket using authorized evidence and measure the quality of the result | M09 (initial slice), M04, M06 |
+| 3. Team collaboration and knowledge continuity | Share reviewed findings, hand over work and reuse application knowledge across tickets | M09 (team capabilities), M05, M06 |
+| 4. Resolution assurance | Validate solutions against request requirements and coordinate authorized support work | M09, M06, M08 (if justified) |
+| 5. Continuous improvement | Identify recurring problems and maintenance opportunities across applications | M10 |
+
+These priorities are proposed delivery increments. M02 and M03 can advance alongside early product validation. Start evaluation early and apply security and human authorization throughout. M07 and the durable workflow capabilities of M08 are conditional investments based on demonstrated support needs.
 
 ## Milestones
 
@@ -13,12 +27,13 @@ Milestones describe intended outcomes and provide a basis for reviewing progress
 | M01 | Agent Foundation | Active; target v0.1.0 |
 | M02 | Execution & Observability | Next after M01; scope pending approval |
 | M03 | Conversations & Sessions | Active |
-| M04 | Knowledge & Context Engineering | Proposed |
-| M05 | Skills & Memory | Proposed |
-| M06 | Trust & Evaluation | Proposed |
-| M07 | Multi-Agent Collaboration | Proposed |
-| M08 | Missions & Workflows | Proposed |
-| M09 | FDE Workspace & Team Intelligence | Future evolution |
+| M04 | Application & Ticket Context | Proposed; early product slice |
+| M05 | Application Knowledge & Skills | Proposed |
+| M06 | Trust & Evaluation | Proposed; incremental from early product validation |
+| M07 | Multi-Agent Collaboration | Proposed; conditional |
+| M08 | Support Workflows | Proposed; conditional |
+| M09 | Support Workspace & Team Collaboration | Proposed; initial slice prioritized early |
+| M10 | Support Intelligence & Continuous Improvement | Proposed; future evolution |
 
 ### M01 — Agent Foundation
 
@@ -56,7 +71,7 @@ Versioning covers agent instructions and model settings. Tool assignments remain
 
 **Outcome:** Establish reliable visibility into agent executions, their outcomes, resource consumption and operational behavior.
 
-This milestone covers execution records, tracing, usage measurement, cost estimation and authorized operational views. Telemetry must support troubleshooting and accountability without exposing sensitive data or introducing unnecessary execution overhead.
+Measure execution cost, reliability, and human review effort in representative ticket investigations. This milestone covers execution records, tracing, usage measurement, cost estimation and authorized operational views. Telemetry must support troubleshooting and accountability without exposing sensitive data or introducing unnecessary execution overhead.
 
 #### Component review checklist
 
@@ -80,7 +95,7 @@ This milestone covers execution records, tracing, usage measurement, cost estima
 
 **Outcome:** Enable continuous, resumable interactions with specialized agents through secure, persistent conversations and managed runtime sessions.
 
-This milestone covers server-owned conversation history, session continuity, bounded conversational context and authorized history management. Conversations preserve the interaction record; sessions manage runtime continuity without requiring a permanently running agent. Persistent conversations do not imply long-term agent memory.
+This milestone covers server-owned conversation history, session continuity, bounded conversational context and authorized history management. Investigations and drafts are private by default. Ticket association does not confer access to another user's conversations. Conversations preserve the interaction record; sessions manage runtime continuity without requiring a permanently running agent. Persistent conversations do not imply long-term agent memory.
 
 #### Component review checklist
 
@@ -98,13 +113,13 @@ This milestone covers server-owned conversation history, session continuity, bou
 | 10 | Ownership & Authorization | Enforce conversation ownership and user, project and agent access boundaries | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 11 | History Lifecycle & Privacy | Define retention, deletion and protection of stored conversation data | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
-**Completion criteria:** Authorized users can create, continue and resume conversations across requests and application restarts without reconstructing history manually. Messages and execution outcomes are consistently associated, agent/version continuity rules and context limits are enforced, and failed or interrupted turns are handled predictably. Conversation ownership, project isolation, retention and deletion policies protect stored information.
+**Completion criteria:** Authorized users can create, continue and resume conversations across requests and application restarts without reconstructing history manually. Messages and execution outcomes are consistently associated, agent/version continuity rules and context limits are enforced, and failed or interrupted turns are handled predictably. Conversation ownership, project isolation, retention and deletion policies protect stored information. Users cannot read another user's private investigation solely because they share a ticket, application, project, or manager.
 
-### M04 — Knowledge & Context Engineering
+### M04 — Application & Ticket Context
 
-**Outcome:** Enable agents to produce grounded, context-aware responses using relevant and authorized customer, project and engineering information.
+**Outcome:** Enable agents to produce grounded, context-aware responses using relevant and authorized ticket, application, business and operational evidence.
 
-This milestone covers knowledge source access, retrieval, evidence selection and bounded context assembly. Knowledge provides accessible information; context engineering determines which information is supplied to the agent for a particular task. Select ingestion, indexing and retrieval technologies only after validating representative FDE use cases.
+This milestone covers knowledge source access, retrieval, evidence selection and bounded context assembly. Knowledge provides accessible information; context engineering determines which information is supplied to the agent for a particular task. Select ingestion, indexing and retrieval technologies only after validating representative support investigations.
 
 #### Component review checklist
 
@@ -112,7 +127,7 @@ This milestone covers knowledge source access, retrieval, evidence selection and
 | --- | --- | --- | --- |
 | 01 | Knowledge Sources | Register approved documents, repositories and external information sources | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 02 | Knowledge Access & Ingestion | Access or ingest supported source content and track processing outcomes | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 03 | Knowledge Organization | Maintain source metadata, document identity and project associations | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 03 | Knowledge Organization | Maintain source metadata, document identity and authorized application and project associations | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 04 | Knowledge Indexing | Prepare searchable representations where required by validated use cases | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 05 | Knowledge Retrieval | Retrieve relevant authorized evidence using appropriate search methods | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 06 | Relevance & Ranking | Select and prioritize evidence for the current task | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
@@ -120,41 +135,42 @@ This milestone covers knowledge source access, retrieval, evidence selection and
 | 08 | Context Budgeting | Prioritize and bound context within model and execution limits | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 09 | Grounding & Citations | Preserve provenance, cite evidence and expose unsupported claims or evidence gaps | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 10 | Knowledge Freshness & Lifecycle | Track source changes, refresh stale content and remove revoked or deleted material | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 11 | Knowledge Security & Authorization | Enforce source permissions and project isolation during access, retrieval and context assembly | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 12 | Retrieval & Context Validation | Measure relevance, grounding and context quality using representative FDE tasks | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 11 | Knowledge Security & Authorization | Enforce source permissions and application and project isolation during access, retrieval and context assembly | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 12 | Retrieval & Context Validation | Measure relevance, grounding and context quality using representative support investigation tasks | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 13 | Ticket & Application Evidence | Assemble authorized request details, related tickets, code, documentation and operational evidence | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
-**Completion criteria:** An FDE can investigate a representative customer or engineering question using authorized sources and receive relevant, source-backed findings with explicit evidence gaps. Context remains within defined limits, source provenance and freshness are visible, and unauthorized or revoked information is excluded. Retrieval and grounding quality are validated against agreed use-case-specific criteria.
+**Completion criteria:** A support engineer can investigate a representative application support ticket using authorized sources and receive relevant, source-backed findings with explicit evidence gaps. Context remains within defined limits, source provenance and freshness are visible, and unauthorized or revoked information is excluded. Retrieval and grounding quality are validated against agreed use-case-specific criteria.
 
-### M05 — Skills & Memory
+### M05 — Application Knowledge & Skills
 
-**Outcome:** Enable agents to apply reusable professional expertise and retain permitted, relevant context across FDE work.
+**Outcome:** Preserve reviewed application knowledge across tickets and staff changes, and enable repeatable support practices.
 
-This milestone covers skill definition, management, activation and governed memory. Skills describe reusable ways of accomplishing tasks; memory preserves useful information and experience across interactions. Neither grants additional tool permissions or bypasses project boundaries. Skill formats, assignment and versioning rules, memory scope and storage technology require agreement before implementation.
+Prioritize reviewed application findings, decisions, business rules, technical dependencies and verified resolutions. Reusable skills guide investigation and resolution. Personal and agent memory, skill formats and storage choices remain design decisions. Private conversations and unreviewed outputs cannot become shared application knowledge by default.
 
 #### Component review checklist
 
 | # | Component | Responsibility | Status |
 | --- | --- | --- | --- |
-| 01 | Skill Definition | Reusable instructions, procedures, references and expected outcomes | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 02 | Skill Catalog & Management | Discover, create, maintain and retire reusable skills | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 03 | Skill Versioning | Track skill revisions and reproducible published definitions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 04 | Skill Assignment & Discovery | Associate authorized skills with agents and discover applicable skills | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 05 | Skill Activation | Select and load relevant skill instructions and resources within context limits | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 06 | Skill & Tool Integration | Guide authorized tool usage without granting additional permissions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 07 | Memory Scope & Ownership | Define personal, agent and project memory boundaries | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 08 | Memory Capture | Capture eligible facts, preferences and experience under approved policies | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 09 | Memory Storage & Organization | Persist permitted memories with provenance and lifecycle metadata | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 10 | Memory Retrieval & Context Integration | Retrieve relevant authorized memories and incorporate them into execution context | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 11 | Memory Lifecycle & Privacy | Consent, correction, deletion, retention and access enforcement | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 12 | Skill & Memory Validation | Measure task improvement, memory relevance and unintended behavior | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 01 | Application Knowledge Model | Associate knowledge with an application, originating ticket, evidence, owner, and review status | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 02 | Knowledge Capture | Draft findings, business rules, decisions and verified solutions from authorized work | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 03 | Review & Publication | Require explicit review and authorization before publishing knowledge for reuse | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 04 | Knowledge Provenance | Track source references, dates, reviewers and revisions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 05 | Knowledge Retrieval | Make relevant approved knowledge available to authorized users and agents | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 06 | Knowledge Lifecycle | Support correction, supersession, revocation, retention and freshness checks | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 07 | Knowledge Security | Enforce source, application, project and user permissions throughout capture and retrieval | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 08 | Skill Definition & Catalog | Define and maintain reusable procedures, references and expected outcomes | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 09 | Skill Versioning & Assignment | Track revisions and discover and assign eligible skills | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 10 | Skill Activation & Tools | Load relevant instructions and resources within context and tool authorization limits | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 11 | Governed Memory | Evaluate personal, agent and project memory needs, ownership, capture, storage, retrieval, consent and deletion | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 12 | Knowledge & Skill Evaluation | Measure knowledge reuse, grounding, task improvement and unintended behavior | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
-**Completion criteria:** A representative repeatable FDE task benefits from an authorized reusable skill and relevant permitted memory, with measurable improvement against a simpler baseline. Skill selection and memory retrieval remain bounded and attributable; memory can be reviewed, corrected and deleted under agreed policies. Neither capability expands execution authority.
+**Completion criteria:** An engineer can reuse a reviewed, attributable finding from an earlier ticket to investigate a related ticket. Authorized team members can review, correct and revoke shared knowledge. Private conversations stay private. Measure reuse and investigation effort against a baseline. Introduce broader memory and skills capabilities when validated needs justify them.
 
 ### M06 — Trust & Evaluation
 
-**Outcome:** Establish measurable agent quality, enforceable action policies and explicit human control over sensitive delegated work.
+**Outcome:** Establish measurable support outcome quality, enforceable action policies and explicit human control over sensitive delegated work.
 
-This milestone extends the security and validation foundations from earlier milestones with governed approvals, attributable audit records and systematic evaluations. Evaluation evidence supports improvement and release decisions; acceptance thresholds and risk classifications require owner agreement.
+This milestone extends the security and validation foundations from earlier milestones with governed approvals, attributable audit records and systematic evaluations. Start with representative ticket evaluations during the first product slice and expand coverage with each capability. Evaluation evidence supports improvement and release decisions; acceptance thresholds and risk classifications require owner agreement.
 
 #### Component review checklist
 
@@ -165,10 +181,10 @@ This milestone extends the security and validation foundations from earlier mile
 | 03 | Approval Lifecycle | Manage approval scope, expiry, rejection and cancellation | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 04 | Auditability | Record attributable policy decisions, approvals and protected action outcomes | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 05 | Security & Adversarial Validation | Test prompt injection, unauthorized actions and data leakage resistance | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 06 | Evaluation Datasets | Maintain representative FDE tasks, expected outcomes and test cases | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 06 | Evaluation Datasets | Maintain representative support tickets, expected outcomes and test cases | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 07 | Evaluation Execution | Run reproducible evaluations against identified agent and capability configurations | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 08 | Quality Metrics | Assess task success, grounding, tool correctness and response quality | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 09 | Operational Evaluation | Assess latency, cost, reliability and human review burden | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 08 | Quality Metrics | Assess ticket investigation accuracy, grounding, tool correctness, resolution evidence and response quality | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 09 | Operational Evaluation | Assess latency, cost per ticket, reliability and human review burden | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 10 | Regression & Comparative Evaluation | Compare versions and detect behavior regressions against baselines | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 11 | Human Review & Feedback | Capture structured human judgments and failure evidence | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 12 | Acceptance Criteria & Release Gates | Apply owner-approved quality and safety thresholds to release decisions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
@@ -177,9 +193,9 @@ This milestone extends the security and validation foundations from earlier mile
 
 ### M07 — Multi-Agent Collaboration
 
-**Outcome:** Enable bounded collaboration between specialized agents when delegation demonstrably improves FDE outcomes.
+**Outcome:** Enable bounded collaboration between specialized agents when delegation demonstrably improves support outcomes.
 
-This milestone covers controlled agent invocation, delegation contracts, context sharing, authority propagation and execution lineage. Collaboration must preserve human accountability and shared execution limits. Select coordination patterns based on validated tasks rather than assuming multi-agent execution or a supervisor is always necessary.
+Advance this milestone only when a representative support task demonstrates value from multiple agents. This milestone covers controlled agent invocation, delegation contracts, context sharing, authority propagation and execution lineage. Collaboration must preserve human accountability and shared execution limits. Select coordination patterns based on validated tasks rather than assuming multi-agent execution or a supervisor is always necessary.
 
 #### Component review checklist
 
@@ -197,13 +213,13 @@ This milestone covers controlled agent invocation, delegation contracts, context
 | 10 | Result Integration | Combine specialist findings with provenance and explicit uncertainties | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 11 | Collaboration Evaluation | Compare delegated outcomes with single-agent and deterministic alternatives | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
-**Completion criteria:** A representative FDE task can be delegated to authorized specialist agents with bounded authority, context and resource consumption. Delegated outcomes remain attributable and reviewable; failures, cancellation and stopping conditions are enforced without privilege escalation or uncontrolled recursion. Collaboration demonstrates value against simpler alternatives.
+**Completion criteria:** A representative support investigation can be delegated to authorized specialist agents with bounded authority, context and resource consumption. Delegated outcomes remain attributable and reviewable; failures, cancellation and stopping conditions are enforced without privilege escalation or uncontrolled recursion. Collaboration demonstrates value against simpler alternatives.
 
-### M08 — Missions & Workflows
+### M08 — Support Workflows
 
-**Outcome:** Enable longer-running, bounded FDE work through durable missions, coordinated tasks and reviewable deliverables.
+**Outcome:** Enable longer-running, bounded support work through durable missions, coordinated tasks and reviewable deliverables.
 
-This milestone covers mission objectives, task dependencies, workflow coordination, persistent execution state and human checkpoints. Prefer deterministic orchestration where sufficient; introduce autonomous coordination only when justified by validated use cases. Workflow architecture and execution semantics require agreement before implementation.
+Advance durable orchestration only when support tasks justify it. This milestone covers mission objectives, task dependencies, workflow coordination, persistent execution state and human checkpoints. Prefer deterministic orchestration where sufficient; introduce autonomous coordination only when justified by validated use cases. Workflow architecture and execution semantics require agreement before implementation.
 
 #### Component review checklist
 
@@ -222,38 +238,58 @@ This milestone covers mission objectives, task dependencies, workflow coordinati
 | 11 | Deliverable Management | Associate outputs, evidence and completion results with missions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 12 | Workflow Validation | Verify state transitions, recovery, authorization and end-to-end outcomes | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
-**Completion criteria:** A representative FDE mission can be defined, executed, interrupted, resumed, cancelled and reviewed with reliable state, visible progress and attributable deliverables. Task dependencies, execution limits and required approvals are enforced. Recovery and retry behavior prevent unintended duplicate actions, and completion is assessed against agreed objectives.
+**Completion criteria:** A representative support workflow can be defined, executed, interrupted, resumed, cancelled and reviewed with reliable state, visible progress and attributable deliverables. Task dependencies, execution limits and required approvals are enforced. Recovery and retry behavior prevent unintended duplicate actions, and completion is assessed against agreed objectives.
 
-### M09 — FDE Workspace & Team Intelligence
+### M09 — Support Workspace & Team Collaboration
 
-**Outcome:** Unify intelligence, delegated execution and work context into a practical daily operating environment for individual FDEs, with a path toward authorized team collaboration.
+**Outcome:** Enable support engineers to investigate a ticket with authorized context, collaborate on reviewed artifacts, and validate a resolution in a practical daily workspace.
 
-This milestone integrates capabilities delivered throughout the roadmap into representative FDE workflows. Individual effectiveness comes first; shared intelligence and team coordination are future extensions that require separately approved scope, sharing rules and privacy boundaries. Prefer integrations with existing systems of record rather than recreating them.
+Begin with a narrow end-to-end ticket investigation from an existing ticketing system. Extend the experience to collaborative resolution, handover and reviewed application knowledge in increments. The external ticketing system remains the system of record unless an ownership decision explicitly changes that boundary. Application-to-project mapping, ticket synchronization and sharing rules require agreement before implementation.
 
 #### Component review checklist
 
 | # | Component | Responsibility | Status |
 | --- | --- | --- | --- |
-| 01 | Individual FDE Workspace | Unify authorized work context, conversations and delegated execution | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 02 | Customer & Project Context | Connect customer objectives, constraints and project information | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 03 | Discovery & Requirements | Support customer discovery, requirements clarification and evidence gathering | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 04 | Architecture & Decisions | Support solution design, trade-off analysis and decision records | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 05 | Engineering & Integration | Support implementation, integration and technical problem solving | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 06 | Validation & Operations | Support delivery validation, troubleshooting and operational follow-up | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 07 | Work & Deliverable Visibility | Connect tasks, commitments, decisions, evidence and outputs | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 08 | External Work Integrations | Connect authorized existing systems of record without unnecessary duplication | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 09 | Shared Knowledge & Context | Enable approved sharing of relevant team information | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 10 | Team Collaboration & Coordination | Support authorized coordination, handoffs and shared work visibility | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 11 | Team Governance & Isolation | Enforce approved sharing, ownership, access and privacy boundaries | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 12 | FDE Outcome Evaluation | Measure individual value and separately validate team expansion | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 01 | Application & Ticket Context | Associate a supported application and external ticket with authorized work context | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 02 | Ticket Investigation | Clarify the request, gather evidence, assess possible causes and surface uncertainties | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 03 | Private Workspace | Resume private conversations, investigations and drafts within the authorized ticket context | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 04 | External Work Integrations | Connect approved ticketing, repositories, documentation and operational evidence | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 05 | Findings & Decision Records | Capture attributable evidence, decisions, rationale, risks and open questions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 06 | Shared Artifacts | Publish selected reviewed findings and deliverables to authorized audiences | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 07 | Team Coordination & Handover | Share approved progress and transfer investigation context across team members | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 08 | Resolution Planning | Assess impact, propose changes and identify validation requirements | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 09 | Resolution Assurance | Review resolution evidence against request requirements and acceptance criteria | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 10 | Knowledge Contribution | Submit approved findings and verified resolutions for application knowledge reuse | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 11 | Team Governance & Isolation | Enforce visibility, source access, privacy and application and project boundaries | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 12 | Support Outcome Evaluation | Compare investigation time, resolution quality, rework and human effort with baselines | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
-**Completion criteria:** Representative individual FDE workflows demonstrate practical value against an agreed baseline across relevant discovery, architecture, engineering and operational tasks. Work context, decisions, evidence and deliverables remain connected and authorized. Any team expansion requires separate approval, demonstrated individual value and validated sharing and isolation controls; team capabilities are not prerequisites for individual workspace completion.
+**Completion criteria:** An authorized engineer investigates a representative ticket from an existing system and produces a source-backed finding or resolution proposal. In later increments, another authorized team member can resume work using explicitly shared artifacts without gaining access to private conversations. Resolution evidence and approved knowledge contributions are traceable to the ticket. Validate improvement against an agreed support baseline.
+
+### M10 — Support Intelligence & Continuous Improvement
+
+**Outcome:** Use reviewed support history and application knowledge to identify recurring problems and opportunities to reduce maintenance cost and risk.
+
+Develop this milestone after establishing trustworthy ticket outcomes and application knowledge. Portfolio and trend insights depend on representative, authorized data, reliable metrics and validated customer needs.
+
+#### Component review checklist
+
+| # | Component | Responsibility | Status |
+| --- | --- | --- | --- |
+| 01 | Related & Recurring Issues | Identify related tickets and evidence of recurring issues | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 02 | Problem Analysis | Investigate potential shared causes and distinguish hypotheses from confirmed findings | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 03 | Application Intelligence | Reveal reviewed business rules, application behavior and dependencies | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 04 | Support Portfolio Insights | Compare effort, cost and quality trends across authorized applications | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 05 | Improvement Opportunities | Identify reliability, maintainability, technical debt and modernization candidates | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 06 | Improvement Evaluation | Track approved actions and compare outcomes with historical baselines | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+
+**Completion criteria:** Support managers and engineers can review evidence-backed recurring issues or improvement opportunities, trace each recommendation to authorized sources, and assess results against agreed baselines. Insights respect application and project access boundaries.
 
 ## Roadmap Principles
 
-- Prioritize individual FDE effectiveness while enabling future team collaboration.
-- Deliver incremental, measurable capabilities aligned with the product vision.
-- Apply security, human accountability and continuous evaluation throughout all milestones.
-- Agree on milestone scope and architectural decisions before implementation.
-- Adjust priorities and sequencing based on validated needs and implementation evidence.
-- Follow the engineering and governance requirements defined in [AGENTS.md](AGENTS.md).
+- Prioritize practical support outcomes and deliver end-to-end product increments early.
+- Preserve existing engineering foundations and reuse authorized systems of record.
+- Keep private investigations separate from explicitly published artifacts and reviewed application knowledge.
+- Apply security, human accountability, source provenance and continuous evaluation throughout all milestones.
+- Measure outcomes against agreed baselines, including time to resolution, cost per ticket, reopened tickets, handover time, knowledge reuse and recurring issue frequency.
+- Agree on milestone scope, data ownership and architectural decisions before implementation. Adjust sequencing based on validated customer needs and implementation evidence.
+- Follow [AGENTS.md](AGENTS.md).
