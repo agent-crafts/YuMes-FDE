@@ -1018,7 +1018,7 @@ button:disabled {
 }
 /* Compact desktop workspace; keep mobile type and touch targets unchanged. */
 @media (min-width: 721px) {
-  :root { --sidebar-width: clamp(230px, calc(16vw + 20px), 250px); font-size: 13.5px; }
+  :root { --sidebar-width: clamp(210px, calc(16vw + 10px), 230px); font-size: 13.5px; }
   #sidebar { width: var(--sidebar-width); padding: 10px 10px 10px; }
   .shell { margin-left: var(--sidebar-width); }
   header { height: 56px; padding-inline: clamp(14px, 2vw, 32px); }
