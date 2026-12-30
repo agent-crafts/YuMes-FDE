@@ -87,7 +87,12 @@
     <a href="#main" class="skip">Skip to workspace</a>
     <div id="sidebar-backdrop"><button type="button" id="sidebar-close" aria-label="Close workspace navigation" aria-controls="sidebar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <aside id="sidebar">
-        <a class="brand -translate-y-[6px]" asp-controller="Home" asp-action="Index" aria-label="YuMes ASI home">@await Html.PartialAsync("_YuMesMark", 27)YuMes<span class="os">ASI</span></a>
+        <div class="sidebar-brand-row">
+            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="YuMes ASI home">@await Html.PartialAsync("_YuMesMark", 27)<span class="sidebar-brand-text">YuMes</span><span class="os">ASI</span></a>
+            <button type="button" class="sidebar-toggle" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar" title="Collapse sidebar">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+            </button>
+        </div>
         @await Html.PartialAsync("_ProjectSelector")
         <div class="sidebar-navigation">
         <div id="workspace-heading" class="navlabel">WORKSPACE</div>
