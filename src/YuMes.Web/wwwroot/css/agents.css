@@ -3259,3 +3259,22 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     .directory-list > .studio-group-heading { padding-inline: 14px; }
     .directory-table th, .directory-table td { padding-inline: 14px; }
 }
+
+@media (max-width: 720px) {
+    .discipline-directory .directory-page-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 5px 12px;
+        align-items: center;
+    }
+    .discipline-directory .directory-heading-copy { display: contents; }
+    .discipline-directory .directory-eyebrow { grid-column: 1 / -1; margin: 0; }
+    .discipline-directory .directory-page-header h1 { grid-column: 1; margin: 0; }
+    .discipline-directory .directory-description { grid-column: 1 / -1; margin: 0; }
+    .discipline-directory .directory-header-action {
+        grid-column: 2; grid-row: 2;
+        width: 40px; height: 40px; padding: 0;
+        display: grid; place-items: center;
+    }
+    .discipline-directory .directory-action-label { display: none; }
+}
