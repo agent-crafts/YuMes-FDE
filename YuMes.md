@@ -82,12 +82,6 @@ A user may request publication directly or an agent may propose a draft artifact
 
 Artifacts should support ownership, provenance, visibility, review status, and revision history. The detailed data model, approval policy, and user experience require separate decisions.
 
-## Target market
-
-The initial market hypothesis is application support and maintenance teams, particularly software services companies, outsourcing companies, managed service providers, and enterprise teams supporting multiple applications.
-
-Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
-
 ## Product positioning and boundaries
 
 YuMes is an application support intelligence workspace, not a replacement for existing ticketing systems, repositories, monitoring platforms, or IDEs, and not merely a generic chatbot, coding assistant, knowledge base, or agent builder.
@@ -95,6 +89,12 @@ YuMes is an application support intelligence workspace, not a replacement for ex
 The differentiation hypothesis is a unified, human-led experience combining ticket investigation and resolution, privacy-aware team collaboration, and accumulated application and business knowledge across authorized work systems. This hypothesis requires comparison with existing products and validation with customers.
 
 Integrations should complement current systems of record and execution rather than require teams to migrate all their tools. The product has a bounded commercial purpose with flexible agentic execution inside authorized tasks.
+
+## Target market
+
+The initial market hypothesis is application support and maintenance teams, particularly software services companies, outsourcing companies, managed service providers, and enterprise teams supporting multiple applications.
+
+Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
 
 ## Success criteria
 
