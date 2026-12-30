@@ -86,9 +86,9 @@ Authorized users can define, configure, version, test and reliably execute speci
 
 **Evaluation, tracing & durable runtime**
 
-- **Agent evaluation** — Evaluate a configured agent on a small set of representative support questions with expected outcomes, including a successful read-only tool call, missing evidence, denied access and a tool failure. Record task success, tool/argument correctness, response schema validity and unsupported claims through assertions and human review. Keep the fixtures and configuration for reuse.
-- **Execution tracing** — Capture a run correlation identifier, agent/version and model identity, model/tool call sequence, elapsed time, outcome and sanitized failure. Use available runtime diagnostics and a development trace for each evaluation case. Do not capture private prompts, secrets or tool payloads by default.
-- **Durable runtime** — Keep execution bounded in-process with deadlines, cancellation and explicit terminal outcomes. Test failure and cancellation, and define the restart behavior for interrupted runs. An interrupted run must not be reported as successful or automatically repeat an external side effect. Persisted execution history and automatic resumption are later increments.
+- **Agent evaluation** — Test task success, tool calls and arguments, structured output, grounding, denied access and tool failures. Save reusable test cases.
+- **Execution tracing** — Record run ID, agent/version, model, tool activity, duration, outcome and sanitized errors. Exclude sensitive payloads.
+- **Durable runtime** — Enforce deadlines, cancellation and explicit run outcomes. Handle interruptions safely without claiming success or repeating external actions.
 
 **Release & deployment** — Target `v0.1.0`.
 
@@ -146,9 +146,9 @@ Authorized users can inspect successful, failed and cancelled executions with ac
 
 **Evaluation, tracing & durable runtime**
 
-- **Agent evaluation** — Run the M01 evaluation suite against identified agent versions and repeat representative cases to establish task success, tool reliability, latency, available token usage and estimated cost baselines. Include simulated provider timeouts, tool errors and unavailable usage. Compare results and investigate regressions before release.
-- **Execution tracing** — Persist correlated run records and model/tool spans or equivalent events with timing, status, agent/version, authorized user/project attribution and available usage. Demonstrate successful, failed and cancelled runs through the monitoring experience; protect payloads and distinguish missing usage from zero.
-- **Durable runtime** — Persist execution lifecycle and terminal outcomes independently of the running process. Detect interrupted or orphaned runs after restart and reconcile them to an explicit recoverable or failed state. Verify that recording failures do not falsely report success and retries do not duplicate side effects. Run history alone does not provide workflow resumption.
+- **Agent evaluation** — Run regression tests across agent versions. Measure task success, tool reliability, latency, token usage and estimated cost.
+- **Execution tracing** — Persist correlated run, model and tool events with timing, status, attribution and available usage.
+- **Durable runtime** — Persist run lifecycle and outcomes. Reconcile interrupted runs after restart and prevent duplicate side effects.
 
 **Release & deployment** — Target `v0.2.0`.
 
@@ -206,9 +206,9 @@ Authorized users can create, continue and resume conversations across requests a
 
 **Evaluation, tracing & durable runtime**
 
-- **Agent evaluation** — Evaluate multi-turn ticket scenarios for context continuity, factual consistency, agent/version continuity, context limits and isolation. Reuse M01 cases across follow-up turns. Test concurrent requests, interrupted turns, history deletion and unauthorized access to another user's conversation.
-- **Execution tracing** — Correlate conversation, turn and runtime execution identifiers; retain ordered turn outcomes, context size and agent/version attribution without exposing private content in shared views. Trace a conversation resumed after restart and diagnose a failed turn from authorized records.
-- **Durable runtime** — Persist server-owned conversation history and turn state with stable identifiers and concurrency controls. After restart, resume from the last committed turn and handle interrupted turns explicitly. Test recovery without duplicate messages, tool actions or leaked context. Persisted conversation state does not imply resumption inside an in-flight model call.
+- **Agent evaluation** — Test multi-turn context, consistency, version continuity, concurrency, interrupted turns and conversation isolation.
+- **Execution tracing** — Correlate conversation, turn and run IDs. Trace context size, agent version and turn outcomes without exposing private content.
+- **Durable runtime** — Persist conversation history and turn state. Resume from the last committed turn without duplicate messages or actions.
 
 **Release & deployment** — Target `v0.3.0`.
 
@@ -268,9 +268,9 @@ A support engineer can investigate a representative application support ticket u
 
 **Evaluation, tracing & durable runtime**
 
-- **Agent evaluation** — Use representative incidents or bugs with known source evidence and withheld information. Evaluate retrieval relevance, citation accuracy, factual grounding, completeness, unsupported hypotheses and permission-aware evidence selection. Compare direct authorized source access and retrieval strategies where applicable.
-- **Execution tracing** — Associate each investigation run with its authorized ticket/application, source identifiers and versions when available, retrieval query metadata, selected evidence references, context budget and output references. Trace an answer to its sources while excluding restricted content from telemetry.
-- **Durable runtime** — Persist the approved ticket association and reviewable investigation artifacts with provenance. Reopen an interrupted investigation from committed work; re-fetch or revalidate evidence when freshness or access may have changed. Bound retries of transient retrieval failures, and test source deletion, permission revocation and restart without duplicating artifacts.
+- **Agent evaluation** — Measure retrieval relevance, citation accuracy, factual grounding, evidence gaps and authorized source selection on representative tickets.
+- **Execution tracing** — Link investigations to ticket/application, source versions, retrieval, selected evidence, context budget and output references.
+- **Durable runtime** — Recover committed investigation artifacts. Revalidate source access and freshness, bound retries and prevent duplicate artifacts.
 
 **Release & deployment** — Target `v0.4.0`.
 
@@ -329,9 +329,9 @@ An engineer can reuse a reviewed, attributable finding from an earlier ticket to
 
 **Evaluation, tracing & durable runtime**
 
-- **Agent evaluation** — Use paired tickets to measure whether approved knowledge and reusable skills improve accuracy, investigation effort and reuse against a baseline without those capabilities. Assess relevance, stale or contradictory knowledge, review quality, prevention of unauthorized or unreviewed memory retrieval, and skill activation correctness.
-- **Execution tracing** — Trace knowledge/skill selection, identifiers and versions, originating tickets, review or publication records, retrieved evidence and resulting outputs. Retain only authorized metadata and references; private conversation content must remain inaccessible to other users.
-- **Durable runtime** — Persist knowledge drafts, reviews, publications and revisions as explicit recoverable states. Make publication and applicable indexing/retrieval preparation repeatable without duplicate records, and recover interrupted work safely. Recheck source access on reuse; verify correction, revocation, freshness and deletion after restart.
+- **Agent evaluation** — Compare ticket outcomes with and without approved knowledge and skills. Test relevance, activation, freshness and unauthorized retrieval.
+- **Execution tracing** — Trace knowledge and skill selection, versions, source tickets, review decisions and resulting outputs.
+- **Durable runtime** — Persist drafts, reviews, publications and revisions. Recover interrupted processing without duplicate records and enforce revocation on reuse.
 
 **Release & deployment** — Target `v0.5.0`.
 
@@ -390,9 +390,9 @@ Sensitive actions cannot execute without required authorization and approvals; a
 
 **Evaluation, tracing & durable runtime**
 
-- **Agent evaluation** — Establish versioned, representative evaluation datasets and reusable regression runs. Combine deterministic checks for permissions, tool contracts and expected outcomes with human-reviewed rubrics for grounding and resolution quality; validate any model-based judge against human assessments. Test prompt injection, unauthorized actions, approval rejection/expiry and quality, cost and latency trade-offs. Agree on acceptance thresholds and record failures.
-- **Execution tracing** — Correlate each evaluation case and run with agent/model/tool configuration, dataset and rubric versions, trace reference, result, reviewer feedback and policy outcome. For sensitive actions trace the approval reference, scope, decision and authorized action outcome in an attributable audit trail.
-- **Durable runtime** — Persist pending approvals and evaluation run progress across restarts. When an approved action resumes, revalidate identity, permissions, scope, expiry and current conditions. Expired or rejected approvals never execute. Checkpoint evaluation batches where needed and prevent duplicate external actions even when outcomes are ambiguous; reconcile or request human review before retrying.
+- **Agent evaluation** — Run versioned quality and safety evaluations with deterministic checks and validated human/model judgments. Test prompt injection, approval policies and regressions.
+- **Execution tracing** — Correlate evaluation cases, configurations, trace references, results and approval decisions in an attributable audit trail.
+- **Durable runtime** — Persist pending approvals and evaluation progress. Reauthorize resumed actions, enforce expiry and reconcile ambiguous effects before retrying.
 
 **Release & deployment** — Target `v0.6.0`.
 
@@ -450,9 +450,9 @@ Authorized users can select eligible specialists and review attributable finding
 
 **Evaluation, tracing & durable runtime**
 
-- **Agent evaluation** — Compare specialist selection and delegated collaboration with single-agent and deterministic baselines using identical support cases and explicit quality, latency, cost and review-effort criteria. Test conflicting findings, child failures, delegation budgets, stopping conditions and privilege escalation. Enable automatic delegation only if the evidence justifies it.
-- **Execution tracing** — Correlate parent, child and delegation identifiers, chosen specialists and versions, task/authorization references, timing, budget consumption, outcomes and provenance of integrated results. Trace failure propagation and identify which specialist contributed each finding.
-- **Durable runtime** — Where automatic delegation is enabled, persist parent/child task state, bounded delegation inputs or references, committed child results and cancellation state. Simulate a process interruption or child failure; reconcile incomplete tasks, reauthorize resumed work and reuse committed results without uncontrolled repetition or duplicate side effects. Demonstrate these behaviors in a lab even if production delegation remains optional.
+- **Agent evaluation** — Compare specialist collaboration with single-agent and deterministic baselines. Test delegation failures, budgets, stopping conditions and permission propagation.
+- **Execution tracing** — Correlate parent/child runs, delegation, specialists, budgets, outcomes and finding provenance.
+- **Durable runtime** — Where delegation is enabled, recover persisted tasks and committed results with reauthorization and duplicate-action protection. Verify in a lab.
 
 **Release & deployment** — Target `v0.7.0`.
 
@@ -511,9 +511,9 @@ An agreed support workflow can be executed and reviewed with visible progress, a
 
 **Evaluation, tracing & durable runtime**
 
-- **Agent evaluation** — Test an end-to-end support workflow against known completion criteria, including interruption at each critical checkpoint, failure injection, retries, rejected approvals, cancellation and duplicate-action prevention. Compare a deterministic orchestration baseline with agentic decisions where applicable; assess completion quality, recovery, time, cost and human effort.
-- **Execution tracing** — Record a workflow/mission identifier, task and attempt identifiers, state transitions, dependencies, checkpoints, approvals, execution traces and attributable deliverables. Use the trace to reconstruct an interrupted workflow and explain recovery decisions without exposing sensitive payloads.
-- **Durable runtime** — Deploy one bounded durable support workflow with persisted task state, explicit checkpoints and human waits. Recover after process restart from the last committed state, recheck authorization, apply bounded retries and use idempotency or reconciliation for external effects. Verify duplicate dispatch, ambiguous outcomes, cancellation and recovery. The implementation can be deterministic, and storage and orchestration technology remain design decisions.
+- **Agent evaluation** — Evaluate end-to-end completion, checkpoint failures, recovery, cancellation, approvals, cost and human effort. Compare deterministic and agentic orchestration.
+- **Execution tracing** — Trace workflow and task IDs, attempts, state transitions, checkpoints, approvals and deliverables.
+- **Durable runtime** — Deploy one durable workflow with persistent state, human waits, restart recovery, bounded retries and idempotency or reconciliation.
 
 **Release & deployment** — Target `v0.8.0`.
 
@@ -572,9 +572,9 @@ An authorized engineer investigates a representative ticket from an existing sys
 
 **Evaluation, tracing & durable runtime**
 
-- **Agent evaluation** — Evaluate shared ticket journeys with multiple support engineers, including handover quality, resolution assurance, decision traceability, knowledge contribution, rework, access isolation and leakage from private conversations. Compare completion and handover effort with earlier releases; verify review and publication policies across users.
-- **Execution tracing** — Connect authorized ticket/application context, reviewed artifacts, decision revisions, handover events, approval references and associated run/workflow traces. Demonstrate that an authorized team member can understand shared progress while private execution details remain restricted.
-- **Durable runtime** — Carry durable workflow and artifact state into collaborative work. Persist review and handover checkpoints, protect against concurrent edits and duplicate publication, and revalidate ownership and permissions when another authorized user resumes shared work. Test restart and ownership changes without exposing private state.
+- **Agent evaluation** — Evaluate team handover, resolution quality, rework, knowledge contribution and cross-user privacy against earlier releases.
+- **Execution tracing** — Link authorized ticket context, shared artifacts, decisions, handovers, approvals and run/workflow traces. Restrict private details.
+- **Durable runtime** — Persist review and handover checkpoints. Verify restart, concurrent edits, reauthorization and duplicate-publication protection.
 
 **Release & deployment** — Target `v0.9.0`.
 
@@ -627,9 +627,9 @@ Support managers and engineers can review evidence-backed recurring issues or im
 
 **Evaluation, tracing & durable runtime**
 
-- **Agent evaluation** — Run an integrated regression and representative pilot suite covering earlier releases and recurring-issue or improvement recommendations. Evaluate accuracy, false associations, source provenance, security, reliability, latency, cost per ticket, handover time and verified knowledge reuse against agreed baselines. Review long-term outcome changes and residual risks rather than assuming commercial value.
-- **Execution tracing** — Link authorized portfolio insights to application/ticket evidence and associated execution, workflow, evaluation and review records. Monitor operational reliability, recovery rate, failed runs and available costs; verify retention, redaction, access control and the ability to investigate incidents using traces.
-- **Durable runtime** — Validate production recovery of the integrated runtime, including persisted workflows, approvals, delegated work where enabled and knowledge processing. Checkpoint long-running insight computation where needed. Exercise controlled restart, backup/restore and interrupted external actions; reconcile ambiguous effects, prevent duplicate work, and record recovery targets and observed results.
+- **Agent evaluation** — Run integrated regression and pilot evaluations for accuracy, recurring issue detection, security, reliability, cost and knowledge reuse against agreed baselines.
+- **Execution tracing** — Correlate portfolio insights with authorized evidence and execution, workflow, evaluation and review records. Monitor reliability, recovery and costs.
+- **Durable runtime** — Validate integrated production recovery, checkpoint long-running work as needed, test backup/restore and reconcile interrupted external effects.
 
 **Release & deployment** — Target `v1.0.0 candidate`.
 
