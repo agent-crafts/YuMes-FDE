@@ -263,7 +263,7 @@ header {
 
 .crumb,
 .header-date {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted)
 }
 
@@ -1523,7 +1523,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 }
 #sidebar .navlabel { font-size: 10px; margin-bottom: 7px; }
 #sidebar .sidebar-project-selector select { min-height: 35px; font-size: 13px; }
-#sidebar .identity { gap: 12px; padding-top: 14px; }
+#sidebar .identity { gap: 12px; padding-top: 10px; }
 #sidebar .identity strong { font-size: 15px; }
 #sidebar .identity small { font-size: 12px; }
 
