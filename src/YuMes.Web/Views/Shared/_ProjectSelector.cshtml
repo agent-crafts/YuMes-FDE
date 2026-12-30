@@ -4,11 +4,13 @@
     var projects = Context.Items[ProjectContextMiddleware.ProjectsKey] as IReadOnlyList<ProjectSummary> ?? Array.Empty<ProjectSummary>();
     var isProjectProfile = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Projects", StringComparison.OrdinalIgnoreCase) && string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Profile", StringComparison.OrdinalIgnoreCase);
     var selected = Context.Items[ProjectContextMiddleware.SelectedKey] as Guid?;
+    var currentProject = projects.FirstOrDefault(p => p.Id == selected) ?? projects.FirstOrDefault();
+    var projectInitial = string.IsNullOrWhiteSpace(currentProject?.Name) ? "?" : System.Globalization.StringInfo.GetNextTextElement(currentProject.Name.Trim()).ToUpperInvariant();
 }
 <form asp-controller="ProjectContext" asp-action="Select" method="post" class="sidebar-project-selector">
     <input type="hidden" name="returnUrl" value="@(isProjectProfile && !User.IsInRole("Owner") ? Url.Action("Current", "Projects") : Context.Request.PathBase.ToString() + Context.Request.Path.ToString() + Context.Request.QueryString.ToString())" />
     <div class="sidebar-project-control">
-        <span class="sidebar-project-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "overview")</span>
+        <span class="sidebar-project-initial" aria-hidden="true">@projectInitial</span>
     <select id="sidebar-project" name="projectId" disabled="@(projects.Count == 0)" aria-label="Current project">
         @if (projects.Count == 0)
         {
