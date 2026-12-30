@@ -34,7 +34,10 @@ public sealed class RegisterMcpServerHandler(IMcpServerRepository servers, IUnit
             // Validate connection options without opening a connection or resolving DNS.
             var connection = new McpConnectionOptions(endpoint);
             server = McpServer.Create(command.Name, connection.Endpoint.AbsoluteUri, command.AuthenticationType, command.Icon);
-            server.SetConfigurationFields(command.ConfigurationFields);
+            if (McpConfigurationFields.TryParseDefinitions(command.ConfigurationFields, out var fields) && fields.Count > 0)
+            {
+                server.SetConfigurationFields(command.ConfigurationFields);
+            }
         }
         catch (ArgumentException)
         {

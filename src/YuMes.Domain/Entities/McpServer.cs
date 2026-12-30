@@ -37,7 +37,12 @@ public sealed class McpServer : Base
         string icon = McpServerIcons.Default)
     {
         ValidateSettings(authenticationType, icon);
-        return new McpServer(name, endpoint) { AuthenticationType = authenticationType, Icon = icon };
+        return new McpServer(name, endpoint)
+        {
+            AuthenticationType = authenticationType,
+            Icon = icon,
+            ConfigurationFields = McpConfigurationDefaults.ForBrandJson(icon)
+        };
     }
 
     public void UpdateSettings(string name, string endpoint, McpAuthenticationType authenticationType, string icon)
@@ -55,7 +60,7 @@ public sealed class McpServer : Base
 
     public void SetConfigurationFields(string fields)
     {
-        if (!McpConfigurationFields.TryParseDefinitions(fields, out var parsed))
+        if (!McpConfigurationFields.TryParseDefinitions(fields, out var parsed) || parsed.Count == 0)
         {
             throw new ArgumentException("Invalid configuration fields.", nameof(fields));
         }
