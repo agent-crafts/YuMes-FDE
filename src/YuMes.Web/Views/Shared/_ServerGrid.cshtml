@@ -26,6 +26,13 @@
         </thead>
         <tbody>
             @if (Model.Total == 0) { <tr><td colspan="@Model.Columns.Count" class="padded text-center">@(Model.Search.Length == 0 ? "No records yet." : "No records match your search.")</td></tr> }
+            else if (!Model.PaginationEnabled)
+            {
+                foreach (var row in (IEnumerable<object>)Model.Rows)
+                {
+                    @await Html.PartialAsync(Model.RowsPartial, row)
+                }
+            }
             else { @await Html.PartialAsync(Model.RowsPartial, Model.Rows) }
         </tbody>
     </table>
