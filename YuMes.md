@@ -62,6 +62,8 @@ Review the resolution against the request and its acceptance criteria. Capture a
 
 ### Knowledge compounds over time
 
+As teams resolve support requests, YuMes turns verified findings, decisions, and solutions into reusable application knowledge. As this knowledge grows, teams can investigate similar issues faster, reduce repeated work, accelerate onboarding, and maintain applications more efficiently.
+
 ![Illustrative progression across three tickets: each reviewed resolution contributes knowledge that can be reused in future work.](docs/images/agentic/yumes-knowledge-compounds.svg)
 
 The progression is illustrative. Only reviewed, authorized knowledge is retained for future work.
