@@ -2,13 +2,7 @@
 @model YuMes.Domain.Entities.McpServer
 @{
     McpConfigurationFields.TryParseDefinitions(Model.ConfigurationFields, out var fields);
-    if (fields.Count == 0)
-    {
-        fields = new Dictionary<string, McpConfigurationField>
-        {
-            [""] = new("", "")
-        };
-    }
+
 }
 <form class="studio-form" asp-controller="McpServers" asp-action="ConfigurationFields"
       asp-route-id="@Model.Id" asp-route-projectId="@(ViewData["SelectedProjectId"])" method="post"

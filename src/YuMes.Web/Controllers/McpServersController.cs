@@ -176,7 +176,7 @@ public sealed class McpServersController(
             await sender.Send(new UpdateMcpConfigurationFieldsCommand(id, fields), token);
         SetToolNotice(saved, saved
             ? "Project configuration fields saved."
-            : "Unable to save fields. Add at least one field and check its key, label and placeholder.");
+            : "Unable to save fields. Check the keys, labels and placeholders.");
         return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
     }
 

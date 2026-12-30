@@ -20,9 +20,6 @@
             });
             json.value = JSON.stringify(fields);
             add.disabled = keys.length >= 20;
-            rows.querySelectorAll('[data-field-delete]').forEach(button => {
-                button.disabled = keys.length <= 1;
-            });
         };
         add.addEventListener('click', () => {
             if (rows.children.length >= 20) return;
@@ -33,7 +30,7 @@
         });
         rows.addEventListener('click', event => {
             const button = event.target.closest('[data-field-delete]');
-            if (!button || rows.children.length <= 1) return;
+            if (!button) return;
             button.closest('[data-project-field-row]').remove();
             sync();
             add.focus();

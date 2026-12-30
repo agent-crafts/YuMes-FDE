@@ -30,10 +30,14 @@ public sealed class McpConfigurationFieldsTests
     }
 
     [Fact]
-    public void Empty_definitions_are_rejected()
+    public void Definitions_can_be_cleared()
     {
         var server = McpServer.Create("GitHub", "https://example.com/mcp", icon: "github");
-        Assert.Throws<ArgumentException>(() => server.SetConfigurationFields("{}"));
+        server.SetConfigurationFields("{\"repository\":\"Repository\"}");
+        server.SetConfigurationFields("{}");
+
+        Assert.True(McpConfigurationFields.TryParseDefinitions(server.ConfigurationFields, out var fields));
+        Assert.Empty(fields);
     }
 
     [Fact]
