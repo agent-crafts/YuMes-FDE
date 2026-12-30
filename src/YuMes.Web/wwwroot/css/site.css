@@ -146,8 +146,8 @@ select:focus-visible {
 
 .workspace-icon,
 .avatar {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     display: grid;
     place-items: center;
     border-radius: 8px;
@@ -1470,8 +1470,8 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     place-items: center;
     flex-shrink: 0;
     margin-left: auto;
-    width: 40px;
-    height: 40px;
+    width: 20px;
+    height: 20px;
     padding: 0;
     border: 1px solid transparent;
     border-radius: 8px;
@@ -1479,7 +1479,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     color: var(--muted);
     cursor: pointer;
 }
-.sidebar-signout:hover { background: var(--selected); color: var(--ink); }
+.sidebar-signout:hover { color: var(--ink); }
 .sidebar-signout:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (pointer: coarse) {
     .sidebar-signout { width: 44px; height: 44px; }
