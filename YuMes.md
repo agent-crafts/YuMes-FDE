@@ -21,12 +21,6 @@ Application support and maintenance teams investigate incidents, fix defects, fu
 - Changes can have unexpected business and technical consequences.
 - Closing individual tickets does not necessarily prevent recurring problems or reduce the long-term cost of maintenance.
 
-## Target market
-
-The initial market hypothesis is application support and maintenance teams, particularly software services companies, outsourcing companies, managed service providers, and enterprise teams supporting multiple applications.
-
-Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
-
 ## Core Product Pillars
 
 | Product pillar | Business value |
@@ -39,6 +33,12 @@ Potential buyers include support managers, delivery directors, engineering manag
 | Continuous improvement | Identify recurring problems, technical debt, modernization priorities, and cost drivers across applications to improve reliability, maintainability, and long-term maintenance costs. |
 
 These business values are hypotheses to validate, not claims of proven benefits or unique features.
+
+## Target market
+
+The initial market hypothesis is application support and maintenance teams, particularly software services companies, outsourcing companies, managed service providers, and enterprise teams supporting multiple applications.
+
+Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
 
 ## Target work model
 
