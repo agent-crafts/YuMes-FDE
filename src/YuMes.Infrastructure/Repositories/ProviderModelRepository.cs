@@ -21,9 +21,8 @@ internal sealed class ProviderModelRepository(YuMesDbContext context)
 
     public async Task<IReadOnlyDictionary<string, int>> CountAgentsUsingModelsAsync(CancellationToken token)
     {
-        var catalogCounts = await context.Agents.AsNoTracking()
+        var catalogCounts = await context.Agents.IgnoreQueryFilters().AsNoTracking()
             .SelectMany(agent => agent.Versions
-                .Where(version => version.Status == AgentVersionStatus.Active)
                 .Select(version => new { version.Model, AgentId = agent.Id }))
             .Distinct()
             .GroupBy(item => item.Model)
@@ -31,11 +30,10 @@ internal sealed class ProviderModelRepository(YuMesDbContext context)
             .ToListAsync(token);
 
         var projectCounts = await (
-            from assignment in context.ProjectAgents.AsNoTracking()
-            join agent in context.Agents.AsNoTracking() on assignment.AgentId equals agent.Id
-            join project in context.Projects.AsNoTracking() on assignment.ProjectId equals project.Id
+            from assignment in context.ProjectAgents.IgnoreQueryFilters().AsNoTracking()
+            join agent in context.Agents.IgnoreQueryFilters().AsNoTracking() on assignment.AgentId equals agent.Id
+            join project in context.Projects.IgnoreQueryFilters().AsNoTracking() on assignment.ProjectId equals project.Id
             from version in assignment.Versions
-            where version.Status == AgentVersionStatus.Active
             select new { version.Model, AssignmentId = assignment.Id })
             .Distinct()
             .GroupBy(item => item.Model)
