@@ -5,5 +5,4 @@
             Model.Name, Url.Action("Profile", "Agents", new { id = Model.Id })!, "_SidebarIcon", "agents", ViewData["AgentDisciplineName"] as string))
     </td>
     <td>@(Model.ActiveModel ?? "None")</td>
-    <td>@(Model.ActiveVersionNumber?.ToString() ?? "None")</td>
 </tr>
