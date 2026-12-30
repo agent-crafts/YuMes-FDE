@@ -60,7 +60,7 @@ Support teams collaborate with AI agents to explore solutions, share findings, a
 
 Review the resolution against the request and its acceptance criteria. Capture approved findings, decisions, business rules, and verified solutions to support future investigations and handovers. Keep sources, review status, and dates visible so teams can assess the reliability of the knowledge.
 
-**Knowledge compounds over time**
+### Knowledge compounds over time
 
 ![Illustrative progression across three tickets: each reviewed resolution contributes knowledge that can be reused in future work.](docs/images/agentic/yumes-knowledge-compounds.svg)
 
