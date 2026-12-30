@@ -3202,7 +3202,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 .directory-eyebrow { color: var(--accent); font-size: 12px; font-weight: 600; margin: 0 0 6px; }
 .directory-page-header h1 {
-    margin: 0; font-size: clamp(28px, 3vw, 30px); font-weight: 650; line-height: 1.15; letter-spacing: -.035em;
+    margin: 0; font-size: clamp(28px, 3vw, 28px); font-weight: 650; line-height: 1.15; letter-spacing: -.035em;
 }
 .directory-description { color: var(--muted); margin: 5px 0 0; font-size: 15px; }
 .agent-studio .directory-list {
