@@ -1,5 +1,11 @@
 @model YuMes.Web.ViewModels.Shared.DirectoryNameModel
 <div class="directory-name">
     <span class="directory-icon" aria-hidden="true">@await Html.PartialAsync(Model.IconPartial, Model.Icon)</span>
-    <a href="@Model.Url">@Model.Name</a>
+    <div class="directory-name-copy">
+        <a href="@Model.Url">@Model.Name</a>
+        @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+        {
+            <span class="directory-subtext">@Model.Subtitle</span>
+        }
+    </div>
 </div>
