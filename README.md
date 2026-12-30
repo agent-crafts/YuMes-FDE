@@ -16,11 +16,9 @@ The [product vision](YuMes.md) describes the core product pillars, operating mod
 
 ## Operating Model
 
-| Stage | Intended experience |
-| --- | --- |
-| Understand and investigate | Connect request context, application evidence, previous requests, and business documentation. |
-| Collaborate and resolve | Explore solutions, share findings, and delegate approved work while retaining human control. |
-| Validate and learn | Review resolutions and preserve approved findings, decisions, business rules, and verified solutions. |
+- **Understand and investigate** — Connect request context, application evidence, previous requests, and business documentation.
+- **Collaborate and resolve** — Explore solutions, share findings, and delegate approved work while retaining human control.
+- **Validate and learn** — Review resolutions and preserve approved findings, decisions, business rules, and verified solutions.
 
 Each request follows a flexible journey. Reviewed, authorized knowledge can be reused in future investigations and handovers.
 
