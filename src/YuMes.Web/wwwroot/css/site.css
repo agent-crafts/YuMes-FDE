@@ -1684,3 +1684,10 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
         visibility: hidden;
     }
 }
+
+@media (min-width: 721px) {
+    body.sidebar-collapsed #sidebar .sidebar-project-control { width: 44px; margin-inline: auto; }
+    body.sidebar-collapsed #sidebar .sidebar-project-initial {
+        left: 50%; top: 50%; transform: translate(-50%, -50%);
+    }
+}
