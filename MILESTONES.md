@@ -92,16 +92,6 @@ Authorized users can define, configure, version, test and reliably execute speci
 
 **Release & deployment** — Target `v0.1.0`.
 
-An authorized project member can open a deployed Playground, select an enabled agent, read a representative ticket through an approved tool and receive a useful response. Verify project isolation, unavailable dependencies, cancellation and denied tool access.
-
-Deployment evidence — Pending verification.
-
-**Mastery criteria**
-
-Explain agent and runtime boundaries, design and configure a specialist, implement or demonstrate a native/MCP tool with a validated contract, trace execution and diagnose failure. Demonstrate structured response validation, permission enforcement and relevant tests; record theory, lab and assessment evidence separately.
-
-Mastery evidence — Tracked separately in the handbook. No completion is assumed here.
-
 ### M02 — Agent Execution Monitoring
 
 **Business value**
@@ -152,16 +142,6 @@ Authorized users can inspect successful, failed and cancelled executions with ac
 
 **Release & deployment** — Target `v0.2.0`.
 
-Deploy real execution history and monitoring for the M01 experience. A user completes a ticket investigation, finds its attributable run and traces authorized tool steps, including a failed execution. An authorized manager sees operational metrics without gaining access to private payloads.
-
-Deployment evidence — Pending verification.
-
-**Mastery criteria**
-
-Instrument an execution end to end, explain trace and metric boundaries, reproduce a failed tool call and diagnose it from sanitized telemetry. Validate usage accounting, unknown costs, authorization and redaction.
-
-Mastery evidence — Tracked separately in the handbook. No completion is assumed here.
-
 ### M03 — Personal Support Workspace
 
 **Business value**
@@ -211,16 +191,6 @@ Authorized users can create, continue and resume conversations across requests a
 - **Durable runtime** — Persist conversation history and turn state. Resume from the last committed turn without duplicate messages or actions.
 
 **Release & deployment** — Target `v0.3.0`.
-
-Deploy persistent private conversations, history navigation and session continuity on top of existing agents and monitoring. Investigate a ticket over several turns, resume it after restarting the application and verify that another project member cannot access the private conversation.
-
-Deployment evidence — Pending verification.
-
-**Mastery criteria**
-
-Explain conversation versus runtime state; design history and session boundaries, resume an agent run with controlled context, test interrupted/concurrent turns and demonstrate ownership enforcement.
-
-Mastery evidence — Tracked separately in the handbook. No completion is assumed here.
 
 ### M04 — Intelligent Ticket Investigation
 
@@ -274,16 +244,6 @@ A support engineer can investigate a representative application support ticket u
 
 **Release & deployment** — Target `v0.4.0`.
 
-Deploy a ticket-centered investigation experience for an agreed application and external ticket source. Retrieve authorized context, connect evidence to a source-backed cause hypothesis and generate a reviewable investigation finding. Evaluate representative tickets against the existing manual/Playground baseline.
-
-Deployment evidence — Pending verification.
-
-**Mastery criteria**
-
-Design a retrieval strategy, compare direct source access and indexing where appropriate, implement bounded context assembly and verify citations, revocation and retrieval quality with representative support questions.
-
-Mastery evidence — Tracked separately in the handbook. No completion is assumed here.
-
 ### M05 — Application Knowledge & Reusable Expertise
 
 **Business value**
@@ -334,16 +294,6 @@ An engineer can reuse a reviewed, attributable finding from an earlier ticket to
 - **Durable runtime** — Persist drafts, reviews, publications and revisions. Recover interrupted processing without duplicate records and enforce revocation on reuse.
 
 **Release & deployment** — Target `v0.5.0`.
-
-Deploy reviewed knowledge capture and retrieval for one application. An engineer submits a verified solution or business rule for authorized publication; another authorized engineer reuses it in a related ticket. Verify provenance, correction, revocation and protection of private work. Evaluate a reusable investigation skill where it improves results.
-
-Deployment evidence — Pending verification.
-
-**Mastery criteria**
-
-Design knowledge and memory boundaries, implement review and permission-aware reuse, explain skill activation and demonstrate useful skill or memory retrieval against a simpler baseline. Validate correction, revocation and privacy.
-
-Mastery evidence — Tracked separately in the handbook. No completion is assumed here.
 
 ### M06 — Trusted Support Execution
 
@@ -396,16 +346,6 @@ Sensitive actions cannot execute without required authorization and approvals; a
 
 **Release & deployment** — Target `v0.6.0`.
 
-Deploy a review and approval experience for an agreed support action and an evaluation view or reproducible evaluation report for the existing investigation flow. Demonstrate allowed, rejected and unauthorized actions and record quality, safety, cost and human review outcomes.
-
-Deployment evidence — Pending verification.
-
-**Mastery criteria**
-
-Create representative ticket evaluations, run and compare configurations, classify failures and improve a measured weakness. Design and test an approval policy and demonstrate that denied actions cannot execute. Explain quality, latency, cost and risk trade-offs.
-
-Mastery evidence — Tracked separately in the handbook. No completion is assumed here.
-
 ### M07 — Virtual Support Team
 
 **Business value**
@@ -455,16 +395,6 @@ Authorized users can select eligible specialists and review attributable finding
 - **Durable runtime** — Where delegation is enabled, recover persisted tasks and committed results with reauthorization and duplicate-action protection. Verify in a lab.
 
 **Release & deployment** — Target `v0.7.0`.
-
-Deploy a Virtual Support Team experience with authorized specialists, attributable findings and visible execution lineage. For a representative support case, compare specialist collaboration with a single-agent baseline. Enable automated delegation where the comparison justifies it, and retain a usable specialist-selection experience otherwise.
-
-Deployment evidence — Pending verification.
-
-**Mastery criteria**
-
-Design and demonstrate bounded delegation in a controlled lab and compare coordination patterns with simpler execution. Prove permission propagation, failure/cancellation behavior and stopping conditions; document whether production delegation is justified.
-
-Mastery evidence — Tracked separately in the handbook. No completion is assumed here.
 
 ### M08 — Intelligent Support Workflows
 
@@ -517,16 +447,6 @@ An agreed support workflow can be executed and reviewed with visible progress, a
 
 **Release & deployment** — Target `v0.8.0`.
 
-Deploy a repeatable workflow for an agreed support request, such as incident investigation or change assessment, using authorized tools and human checkpoints. Demonstrate progress, review and completion. Demonstrate durable execution and recovery for the selected workflow; introduce autonomous orchestration only if justified. Verify cancellation, recovery and duplicate-action safeguards.
-
-Deployment evidence — Pending verification.
-
-**Mastery criteria**
-
-Model the workflow as explicit state and transitions, implement and demonstrate durable recovery and idempotent actions, test failures and human checkpoints, and defend orchestration trade-offs using measured support outcomes.
-
-Mastery evidence — Tracked separately in the handbook. No completion is assumed here.
-
 ### M09 — Collaborative Support Workspace
 
 **Business value**
@@ -578,16 +498,6 @@ An authorized engineer investigates a representative ticket from an existing sys
 
 **Release & deployment** — Target `v0.9.0`.
 
-Deploy a team workspace consolidating prior releases. One engineer investigates a ticket and explicitly publishes reviewed findings and a decision; a second engineer resumes it, checks resolution evidence and contributes verified application knowledge. Test cross-user and cross-application isolation. Pilot with an agreed support team.
-
-Deployment evidence — Pending verification.
-
-**Mastery criteria**
-
-Design and present the integrated architecture, implement and verify an end-to-end case across multiple authorized users, evaluate handover and resolution quality, and complete the relevant capstone and assessment with evidence. Preserve external systems of record.
-
-Mastery evidence — Tracked separately in the handbook. No completion is assumed here.
-
 ### M10 — Continuous Application Improvement
 
 **Business value**
@@ -632,16 +542,6 @@ Support managers and engineers can review evidence-backed recurring issues or im
 - **Durable runtime** — Validate integrated production recovery, checkpoint long-running work as needed, test backup/restore and reconcile interrupted external effects.
 
 **Release & deployment** — Target `v1.0.0 candidate`.
-
-Target an integrated product release candidate after earlier milestones. Deploy evidence-backed application and portfolio insights over authorized representative data. Pilot recurring issue analysis and an improvement recommendation, assess outcomes against baselines, and review operational readiness, security, supportability and limitations before commercial release.
-
-Deployment evidence — Pending verification.
-
-**Mastery criteria**
-
-Demonstrate a complete, attributable support journey and production trade-off review. Measure outcome changes on representative work, diagnose remaining weaknesses, present technical decisions and complete the final assessment and retrospective. Mastery requires demonstrated competence across disciplines, not release completion alone.
-
-Mastery evidence — Tracked separately in the handbook. No completion is assumed here.
 
 ## Product outcome and engineering mastery
 
