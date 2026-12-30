@@ -1,3 +1,4 @@
+@using YuMes.Web.ViewModels.Shared
 @model IReadOnlyList<YuMes.Application.ProviderModels.Queries.ProviderModelDetails>
 @{ ViewData["Title"] = "Models"; }
 <section class="agent-studio model-directory" aria-labelledby="models-heading">
@@ -29,9 +30,8 @@
                 <h2 id="model-list-heading">Model Registry</h2>
                 <div class="studio-roster-controls"><span>@Model.Count @(Model.Count == 1 ? "model" : "models")</span></div>
             </div>
-            @await Html.PartialAsync("_DirectoryTable", new YuMes.Web.ViewModels.Shared.DirectoryTableModel(
-                "model-list-heading", new[] { "Name", "Model ID", "Status", "Agents" },
-                "_ModelDirectoryRow", Model.Cast<object>()))
+            @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
+                "model-list-heading", new[] { "Name", "Model ID", "Status", "Agents" }, "_ModelDirectoryRow", Model.Cast<object>())))
 
         </section>
     }
