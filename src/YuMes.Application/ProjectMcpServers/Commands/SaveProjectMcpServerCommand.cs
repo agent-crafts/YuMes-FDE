@@ -3,7 +3,6 @@ using YuMes.Application.ProjectMcpServers.Models;
 using YuMes.Application.McpServers.Commands;
 using YuMes.Application.Projects.Helpers;
 using YuMes.Domain.Extensions;
-using YuMes.Domain.Services;
 using YuMes.Domain.Repositories;
 
 namespace YuMes.Application.ProjectMcpServers.Commands;
@@ -23,8 +22,6 @@ public sealed class SaveProjectMcpServerHandler(ProjectManagementAccess access, 
         if (!command.IsValid) return invalid;
         var server = await servers.GetByIdAsync(command.ServerId, token);
         if (server is null) return ProjectMcpOperationResult.Missing();
-        if (!McpConfigurationFields.ValidValues(server.ConfigurationFields, command.ConfigurationValues))
-            return new ProjectMcpOperationResult(false, "Complete the required integration configuration fields.");
         if (!command.PreserveAvailability && command.Enabled)
         {
             var requirement = ProjectMcpActivationRequirements.Evaluate(

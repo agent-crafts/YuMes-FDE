@@ -6,10 +6,8 @@ Native tools can be selected from the active workspace catalog. MCP tools also r
 
 Catalog agent tool assignments provide defaults when a project agent is initialized. Editing those defaults does not change existing project assignments. Tool execution still checks the project agent, tool status, user role permissions, project membership, and MCP integration availability.
 
-## MCP project configuration at execution
+## MCP connection and tool arguments
 
-The runtime discovers remote tool schemas when preparing the agent's available tools. Project configuration values are read again at invocation time, after authorization, using the trusted project and integration identifiers. Credentials remain in the existing credential provider.
+The integration defines the shared MCP endpoint and transport. Each project manages its own authentication credentials and integration availability. Tool discovery reads the server's advertised tool schemas. Assignments and authorization determine which tools an agent may use.
 
-Configuration field keys must match top-level string properties in the remote tool's input schema. The runtime replaces any model-supplied value for those keys with the current project value. If any configured field is unsupported by the selected tool, or the project configuration is unavailable or invalid, invocation is denied. Tools with different input schemas may therefore require separate integration configurations or a future explicit mapping capability.
-
-These values constrain the arguments they replace. The remote server and its credentials must still enforce resource access independently.
+Tool arguments are supplied by the agent at invocation time. Legacy project configuration fields are not required for activation and are not injected into tool arguments. Existing stored values are retained for compatibility.

@@ -187,7 +187,7 @@ public sealed class McpServersController(
         if (profile is null)
             return NotFound();
 
-        ViewData["EditFields"] = new McpIntegrationFieldsModel("edit-mcp", name, endpoint, authenticationType, icon, configurationFields ?? "{}");
+        ViewData["EditFields"] = new McpIntegrationFieldsModel("edit-mcp", name, endpoint, authenticationType, icon);
         ViewData["EditError"] = result switch
         {
             UpdateMcpServerResult.EndpointInUse => "Remove imported tools before changing the endpoint.",
@@ -400,11 +400,6 @@ public sealed class McpServersController(
         if (result == IntegrationManagementResult.CredentialsRequired)
         {
             SetToolNotice(false, "Add valid project credentials before enabling this integration.");
-            return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
-        }
-        if (result == IntegrationManagementResult.ConfigurationRequired)
-        {
-            SetToolNotice(false, "Complete the required project configuration fields before enabling this integration.");
             return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
         }
         if (result != IntegrationManagementResult.Saved)

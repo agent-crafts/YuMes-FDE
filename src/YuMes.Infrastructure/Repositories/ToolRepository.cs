@@ -46,25 +46,6 @@ internal sealed class ToolRepository(YuMesDbContext context, IDbContextFactory<Y
                     && readContext.ProjectMcpServers.Any(i => i.ProjectId == projectId && i.McpServerId == m.McpServerId && i.IsEnabled)))), token);
     }
 
-    public async Task<McpExecutionConfiguration?> GetMcpExecutionConfigurationAsync(
-        Guid projectId, AuthorizedTool tool, CancellationToken token)
-    {
-        if (tool.ProjectId != projectId || tool.Type != ToolType.Mcp || tool.ServerId is not Guid serverId)
-        {
-            return null;
-        }
-
-        await using var read = await factory.CreateDbContextAsync(token);
-        return await (from config in read.ProjectMcpServers.AsNoTracking()
-                      join server in read.McpServers.AsNoTracking() on config.McpServerId equals server.Id
-                      where config.ProjectId == projectId && config.IsEnabled && server.IsActive
-                          && server.Id == serverId && server.Endpoint == tool.Endpoint
-                          && server.AuthenticationType == tool.AuthenticationType
-                          && read.Projects.Any(project => project.Id == projectId && project.IsActive)
-                      select new McpExecutionConfiguration(server.ConfigurationFields, config.ConfigurationValues))
-            .SingleOrDefaultAsync(token);
-    }
-
     public async Task<IReadOnlySet<Guid>> GetReferencedIdsAsync(
         IReadOnlyCollection<Guid> ids, CancellationToken token)
     {

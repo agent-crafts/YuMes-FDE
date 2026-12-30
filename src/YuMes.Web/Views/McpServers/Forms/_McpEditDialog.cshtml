@@ -1,8 +1,7 @@
 @model YuMes.Domain.Entities.McpServer
 @{
     var fields = ViewData["EditFields"] as YuMes.Web.ViewModels.Integrations.McpIntegrationFieldsModel
-        ?? new YuMes.Web.ViewModels.Integrations.McpIntegrationFieldsModel("edit-mcp", Model.Name, Model.Endpoint, Model.AuthenticationType, Model.Icon, Model.ConfigurationFields);
-    fields = fields with { ShowConfigurationFields = false };
+        ?? new YuMes.Web.ViewModels.Integrations.McpIntegrationFieldsModel("edit-mcp", Model.Name, Model.Endpoint, Model.AuthenticationType, Model.Icon);
     var error = ViewData["EditError"] as string;
 }
 <shared-modal id="mcp-edit-dialog" aria-labelledby="mcp-edit-title" data-mcp-edit-error="@(error is not null ? "true" : null)">

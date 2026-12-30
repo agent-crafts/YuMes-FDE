@@ -6,7 +6,7 @@
     var statusAction = "Delete";
     var projectItem = ViewData["SelectedProjectIntegration"] as YuMes.Domain.Repositories.ProjectMcpServerItem;
     var projectId = ViewData["SelectedProjectId"] as Guid?;
-    var configurationReady = projectItem is not null && YuMes.Domain.Services.McpConfigurationFields.ValidValues(Model.ConfigurationFields, projectItem.ConfigurationValues);
+    var configurationReady = projectItem is not null;
     var credentialsReady = Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ||
         (projectItem is { HasCredential: true } && !(projectItem.ExpiresAtUtc <= DateTimeOffset.UtcNow));
     var hasReferencedTools = ViewData["IntegrationHasReferencedTools"] is true;
@@ -132,9 +132,9 @@
                             <h2>Integration availability</h2>
                             @if (projectItem is not null && projectId.HasValue)
                             {
-                                <p>@(projectItem.IsEnabled ? "Disable this integration to revoke agent access to its tools in this project." : "Configure project configuration and credentials to enable this integration.")</p>
+                                <p>@(projectItem.IsEnabled ? "Disable this integration to revoke agent access to its tools in this project." : "Configure project credentials to enable this integration.")</p>
                                 <div class="mcp-management-actions">
-                                    <span title="@(!projectItem.IsEnabled ? "Configure project configuration and credentials to enable this integration." : null)">
+                                    <span title="@(!projectItem.IsEnabled ? "Configure project credentials to enable this integration." : null)">
                                         <button class="btn @(projectItem.IsEnabled ? "outline-danger" : "outline-primary")" type="button"
                                                 data-integration-dialog="project-status-dialog" aria-haspopup="dialog" aria-controls="project-status-dialog"
                                                 disabled="@(!projectItem.IsEnabled && (!configurationReady || !credentialsReady))">
@@ -229,83 +229,10 @@
                         <div><dt>Authentication</dt><dd>@(Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ? "Anonymous" : Model.AuthenticationType.ToString())</dd></div>
                     </dl>
                 </section>
-                @{
-                    var hasFields = YuMes.Domain.Services.McpConfigurationFields.TryParse(Model.ConfigurationFields, out var fields);
-                    var values = YuMes.Domain.Services.McpConfigurationFields.ReadValues(projectItem?.ConfigurationValues);
-                }
                 <section class="panel studio-profile-panel mcp-project-configuration" aria-labelledby="project-fields-heading">
                     <h2 id="project-fields-heading">Project configuration</h2>
-                    <p class="studio-profile-description">Configure and manage the non-secret values required by this integration for the selected project.</p>
-                    @if (!hasFields || fields.Count == 0)
-                    {
-                        <p>No project configuration fields are defined for this integration.</p>
-                    }
-                    else if (!projectId.HasValue || projectItem is null)
-                    {
-                        <p>Select a project you manage to configure these fields.</p>
-                    }
-                    else
-                    {
-                        var configured = fields.All(field =>
-                            values.TryGetValue(field.Key, out var value) && !string.IsNullOrWhiteSpace(value));
-                        @if (configured)
-                        {
-                            <div data-mcp-configuration-summary>
-                                <div class="studio-fields">
-                                    @foreach (var field in fields)
-                                    {
-                                        <div class="studio-field">
-                                            <label for="project-configuration-display-@field.Key">@field.Value</label>
-                                            <input id="project-configuration-display-@field.Key" type="text"
-                                                   value="@values.GetValueOrDefault(field.Key)" disabled />
-                                        </div>
-                                    }
-                                </div>
-                                <div class="studio-footer">
-                                    <button class="btn primary" type="button" data-mcp-configuration-update
-                                            aria-controls="project-configuration-form">
-                                        Update configuration
-                                    </button>
-                                </div>
-                            </div>
-                        }
-                        <form id="project-configuration-form" class="studio-form" data-mcp-configuration-form hidden="@configured"
-                              asp-controller="ProjectMcpServers" asp-action="SaveFields"
-                              asp-route-projectId="@projectId" asp-route-serverId="@Model.Id" method="post">
-                            <div class="studio-fields">
-                                @foreach (var field in fields)
-                                {
-                                    <div class="studio-field">
-                                        <label for="project-field-@field.Key">@field.Value</label>
-                                        <input id="project-field-@field.Key" name="values[@field.Key]" required maxlength="500"
-                                               value="@values.GetValueOrDefault(field.Key)" />
-                                    </div>
-                                }
-                            </div>
-                            <div class="studio-footer">
-                                <button class="btn primary" type="submit" aria-haspopup="dialog" aria-controls="project-configuration-dialog">
-                                    @(configured ? "Update configuration" : "Save configuration")
-                                </button>
-                                @if (configured)
-                                {
-                                    <button class="btn" type="button" data-mcp-configuration-cancel>Cancel</button>
-                                }
-                            </div>
-                        </form>
-                        <shared-modal id="project-configuration-dialog" aria-labelledby="project-configuration-title">
-                            <div class="studio-form">
-                                <partial name="_ModalHeading" model='new ModalModel("project-configuration-title", configured ? "Update configuration?" : "Save configuration?", configured ? "edit" : "check")' />
-                                <div class="studio-enable-message">
-                                    <p>@(configured ? "Replace the configuration values for this project?" : "Save the configuration values for this project?")</p>
-                                </div>
-                                <div class="studio-footer">
-                                    <button class="btn" type="button" data-integration-dialog-close autofocus>Cancel</button>
-                                    <partial name="_ActionButton" model='(ActionButtonModel.Confirm(configured ? "Confirm update" : "Confirm save", configured ? "Updating…" : "Saving…") with { Type = "button" })' />
-
-                                </div>
-                            </div>
-                        </shared-modal>
-                    }
+                    <p class="studio-profile-description">The project uses the integration endpoint and transport shown above. Manage its authentication below.</p>
+                    <p>Tool arguments are supplied when an agent invokes a tool.</p>
                 </section>
                 <section class="panel studio-profile-panel mcp-project-credentials" aria-labelledby="credential-heading">
                     <h2 id="credential-heading">Project credentials</h2>
