@@ -58,7 +58,7 @@ Support teams collaborate with AI agents to explore solutions, share findings, a
 
 ### Validate and learn
 
-Review resolution evidence against the request and applicable acceptance criteria. Capture approved findings, decisions, verified solutions, relevant business rules, and handover context so future work starts with better information. Keep source attribution, application scope, review state, and freshness visible; do not treat unverified outputs as authoritative knowledge.
+Review the resolution against the request and its acceptance criteria. Capture approved findings, decisions, business rules, and verified solutions to support future investigations and handovers. Keep sources, review status, and dates visible so teams can assess the reliability of the knowledge.
 
 **Knowledge compounds over time**
 
