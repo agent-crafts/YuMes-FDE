@@ -26,21 +26,21 @@
     <text x="540" y="155" text-anchor="middle" font-size="23" font-weight="700" fill="#14532D">Support Team</text>
     <text x="540" y="179" text-anchor="middle" font-size="16" font-weight="400" fill="#166534">Human ownership · Collaboration · Accountability</text>
     <path d="M540 194V213" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
-    <rect x="60" y="216" width="960" height="129" rx="14" fill="#1E293B" stroke="none" stroke-width="1.5"/>
+    <rect x="60" y="216" width="960" height="139" rx="14" fill="#1E293B" stroke="none" stroke-width="1.5"/>
     <text x="540" y="249" text-anchor="middle" font-size="26" font-weight="700" fill="#FFFFFF">YuMes ASI</text>
     <text x="540" y="270" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">Agent-assisted support lifecycle</text>
-    <rect x="84" y="276" width="280" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
-    <text x="224" y="299" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Understand</text>
-    <text x="224" y="320" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">&amp; Investigate</text>
-    <path d="M364 303H394" stroke="#CBD5E1" stroke-width="1.8" fill="none" marker-end="url(#light-arrow)"/>
-    <rect x="400" y="276" width="280" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
-    <text x="540" y="299" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Collaborate</text>
-    <text x="540" y="320" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">&amp; Resolve</text>
-    <path d="M680 303H710" stroke="#CBD5E1" stroke-width="1.8" fill="none" marker-end="url(#light-arrow)"/>
-    <rect x="716" y="276" width="280" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
-    <text x="856" y="299" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Validate</text>
-    <text x="856" y="320" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">&amp; Learn</text>
-    <path d="M540 345V365" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="84" y="286" width="280" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
+    <text x="224" y="309" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Understand</text>
+    <text x="224" y="330" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">&amp; Investigate</text>
+    <path d="M364 313H394" stroke="#CBD5E1" stroke-width="1.8" fill="none" marker-end="url(#light-arrow)"/>
+    <rect x="400" y="286" width="280" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
+    <text x="540" y="309" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Collaborate</text>
+    <text x="540" y="330" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">&amp; Resolve</text>
+    <path d="M680 313H710" stroke="#CBD5E1" stroke-width="1.8" fill="none" marker-end="url(#light-arrow)"/>
+    <rect x="716" y="286" width="280" height="54" rx="9" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
+    <text x="856" y="309" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Validate</text>
+    <text x="856" y="330" text-anchor="middle" font-size="17" font-weight="400" fill="#CBD5E1">&amp; Learn</text>
+    <path d="M540 355V365" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M540 365H285V384" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
     <path d="M540 365H795V384" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
     <rect x="60" y="387" width="450" height="148" rx="12" fill="#EFF6FF" stroke="#A8C2F0" stroke-width="1.5"/>
