@@ -69,6 +69,9 @@ This milestone covers the core agent components, runtime, lifecycle management a
 | 13 | Execution Reliability | Error handling, failure propagation and predictable execution outcomes | ![Implemented](https://img.shields.io/badge/Implemented-green) |
 | 14 | Structured Output | Typed response contracts, schema handling and output validation; SDK support exists, product integration requires validation | ![Implemented](https://img.shields.io/badge/Implemented-green) |
 | 15 | Dependency Management | Model and tool availability, configuration consistency, credential protection and dependency security | ![Implemented](https://img.shields.io/badge/Implemented-green) |
+| 16 | Agent Evaluation | Test task success, tool calls and arguments, structured output, grounding, denied access and tool failures; save reusable test cases | ![To verify](https://img.shields.io/badge/To%20verify-yellow) |
+| 17 | Execution Tracing | Record run ID, agent/version, model, tool activity, duration, outcome and sanitized errors; exclude sensitive payloads | ![To verify](https://img.shields.io/badge/To%20verify-yellow) |
+| 18 | Durable Runtime | Enforce deadlines, cancellation and explicit run outcomes; handle interruptions without claiming success or repeating external actions | ![To verify](https://img.shields.io/badge/To%20verify-yellow) |
 
 Versioning covers agent instructions and model settings. Tool assignments remain agent-scoped and are outside this component's versioning acceptance.
 
@@ -86,12 +89,6 @@ Learning discipline — [Agent Foundation](learning-hub/handbook/01-agent-founda
 - **Support engineers** — Select an enabled agent in the Playground, investigate a representative ticket through an approved tool and receive a useful response.
 - **Project administrators and support engineers** — Verify that agents execute only within authorized project and tool boundaries, including denied access, unavailable dependencies and cancellation.
 - **Release reviewers** — Confirm essential component gaps are resolved and usability, security and reliability meet agreed criteria.
-
-**Evaluation, tracing & durable runtime**
-
-- **Agent evaluation** — Test task success, tool calls and arguments, structured output, grounding, denied access and tool failures. Save reusable test cases.
-- **Execution tracing** — Record run ID, agent/version, model, tool activity, duration, outcome and sanitized errors. Exclude sensitive payloads.
-- **Durable runtime** — Enforce deadlines, cancellation and explicit run outcomes. Handle interruptions safely without claiming success or repeating external actions.
 
 **Release & deployment** — Target `v0.1.0`.
 
@@ -116,7 +113,7 @@ Measure execution cost, reliability, and human review effort in representative t
 | 01 | Execution Identity | Unique execution identifier and agent, version, user and project attribution | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 02 | Execution Lifecycle | Track execution start, completion, failure and cancellation | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 03 | Execution History | Persist execution records and expose authorized history | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 04 | Execution Tracing | Correlate model calls, tool invocations and execution events | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 04 | Execution Tracing | Persist correlated run, model and tool events with timing, status, attribution and available usage | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 05 | Performance Metrics | Capture execution duration and available operation timings | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 06 | Model Usage | Capture available token usage and model attribution | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 07 | Cost Estimation | Estimate costs from available usage and pricing; distinguish unknown from zero | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
@@ -124,6 +121,8 @@ Measure execution cost, reliability, and human review effort in representative t
 | 09 | Failure Diagnostics | Capture sanitized errors, failure categories and cancellation reasons where available | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 10 | Usage Analytics | Present real execution and usage summaries instead of demo data | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 11 | Telemetry Security & Governance | Enforce access boundaries, redaction, retention and sensitive-data protection | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 12 | Agent Evaluation | Run regression tests across agent versions; measure task success, tool reliability, latency, token usage and estimated cost | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 13 | Durable Runtime | Persist run lifecycle and outcomes; reconcile interrupted runs after restart and prevent duplicate side effects | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
 **Agentic AI concepts**
 
@@ -139,12 +138,6 @@ Learning discipline — [Execution & Observability](learning-hub/handbook/02-exe
 - **Authorized managers** — Review real execution and usage summaries with timing, available token usage and estimated cost to understand support effort. Unknown costs remain distinct from zero.
 - **Authorized operators** — Trace model and tool activity to the relevant agent, version, user and project without exposing restricted payloads.
 - **Release reviewers** — Verify accurate run attribution, access control, retention and redaction.
-
-**Evaluation, tracing & durable runtime**
-
-- **Agent evaluation** — Run regression tests across agent versions. Measure task success, tool reliability, latency, token usage and estimated cost.
-- **Execution tracing** — Persist correlated run, model and tool events with timing, status, attribution and available usage.
-- **Durable runtime** — Persist run lifecycle and outcomes. Reconcile interrupted runs after restart and prevent duplicate side effects.
 
 **Release & deployment** — Target `v0.2.0`.
 
@@ -172,11 +165,12 @@ This milestone covers server-owned conversation history, session continuity, bou
 | 04 | Multi-turn Interaction | Maintain conversational continuity across agent executions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 05 | Conversation Context | Assemble bounded conversation history for each execution | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 06 | Agent & Version Continuity | Define agent association and explicit version continuity rules | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 07 | Execution Association | Associate conversation turns with execution records and outcomes | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 07 | Execution Association & Tracing | Correlate conversation, turn and run IDs; trace context size, agent version and outcomes without exposing private content | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 08 | Conversation Experience | Provide authorized conversation history, navigation and resume controls | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 09 | Concurrency & Recovery | Prevent conflicting turn updates and handle failed or interrupted turns consistently | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 09 | Concurrency & Durable Recovery | Prevent conflicting turn updates; persist conversation and turn state, resume from the last committed turn and avoid duplicate messages or actions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 10 | Ownership & Authorization | Enforce conversation ownership and user, project and agent access boundaries | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 11 | History Lifecycle & Privacy | Define retention, deletion and protection of stored conversation data | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 12 | Agent Evaluation | Test multi-turn context, consistency, version continuity, concurrency, interrupted turns and conversation isolation | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
 **Agentic AI concepts**
 
@@ -192,12 +186,6 @@ Learning discipline — [Conversations & Sessions](learning-hub/handbook/03-conv
 - **Support engineers** — Review their conversation and execution history, continue from the last committed turn and recover predictably from interrupted turns.
 - **Conversation owners** — Manage their history under agreed retention and deletion policies.
 - **Release reviewers** — Verify context limits, agent/version continuity, concurrent turn handling and privacy across users, tickets, applications and projects.
-
-**Evaluation, tracing & durable runtime**
-
-- **Agent evaluation** — Test multi-turn context, consistency, version continuity, concurrency, interrupted turns and conversation isolation.
-- **Execution tracing** — Correlate conversation, turn and run IDs. Trace context size, agent version and turn outcomes without exposing private content.
-- **Durable runtime** — Persist conversation history and turn state. Resume from the last committed turn without duplicate messages or actions.
 
 **Release & deployment** — Target `v0.3.0`.
 
@@ -230,8 +218,10 @@ This milestone covers knowledge source access, retrieval, evidence selection and
 | 09 | Grounding & Citations | Preserve provenance, cite evidence and expose unsupported claims or evidence gaps | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 10 | Knowledge Freshness & Lifecycle | Track source changes, refresh stale content and remove revoked or deleted material | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 11 | Knowledge Security & Authorization | Enforce source permissions and application and project isolation during access, retrieval and context assembly | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 12 | Retrieval & Context Validation | Measure relevance, grounding and context quality using representative support investigation tasks | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 12 | Retrieval & Context Evaluation | Measure retrieval relevance, citation accuracy, factual grounding, evidence gaps and authorized source selection on representative tickets | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 13 | Ticket & Application Evidence | Assemble authorized request details, related tickets, code, documentation and operational evidence | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 14 | Execution Tracing | Link investigations to ticket/application, source versions, retrieval, selected evidence, context budget and output references | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 15 | Durable Runtime | Recover committed investigation artifacts; revalidate source access and freshness, bound retries and prevent duplicate artifacts | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
 **Agentic AI concepts**
 
@@ -247,12 +237,6 @@ Learning discipline — [Knowledge & Context Engineering](learning-hub/handbook/
 - **Support engineers** — Receive relevant findings with source references, possible causes, missing information and explicit uncertainties, enabling informed next steps.
 - **Support engineers** — Inspect source provenance and freshness, and verify a finding against accessible evidence.
 - **Release reviewers** — Measure retrieval relevance and grounding against agreed cases, enforce context limits and exclude revoked or unauthorized evidence.
-
-**Evaluation, tracing & durable runtime**
-
-- **Agent evaluation** — Measure retrieval relevance, citation accuracy, factual grounding, evidence gaps and authorized source selection on representative tickets.
-- **Execution tracing** — Link investigations to ticket/application, source versions, retrieval, selected evidence, context budget and output references.
-- **Durable runtime** — Recover committed investigation artifacts. Revalidate source access and freshness, bound retries and prevent duplicate artifacts.
 
 **Release & deployment** — Target `v0.4.0`.
 
@@ -285,7 +269,9 @@ Prioritize reviewed application findings, decisions, business rules, technical d
 | 09 | Skill Versioning & Assignment | Track revisions and discover and assign eligible skills | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 10 | Skill Activation & Tools | Load relevant instructions and resources within context and tool authorization limits | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 11 | Governed Memory | Evaluate personal, agent and project memory needs, ownership, capture, storage, retrieval, consent and deletion | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 12 | Knowledge & Skill Evaluation | Measure knowledge reuse, grounding, task improvement and unintended behavior | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 12 | Knowledge & Skill Evaluation | Compare ticket outcomes, grounding, reuse and task improvement with and without approved knowledge and skills; test relevance, activation, freshness and unauthorized retrieval | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 13 | Execution Tracing | Trace knowledge and skill selection, versions, source tickets, review decisions and resulting outputs | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 14 | Durable Runtime | Persist drafts, reviews, publications and revisions; recover interrupted processing without duplicate records and enforce revocation on reuse | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
 **Agentic AI concepts**
 
@@ -301,12 +287,6 @@ Learning discipline — [Skills & Memory](learning-hub/handbook/05-skills-and-me
 - **Authorized knowledge contributors and reviewers** — Submit, review, publish, correct and revoke application knowledge while preserving evidence and review history.
 - **Support teams** — Benefit from shared application knowledge without receiving access to private conversations or restricted sources.
 - **Release reviewers** — Measure knowledge reuse and investigation effort against a baseline. Introduce broader memory and skills where their value is demonstrated.
-
-**Evaluation, tracing & durable runtime**
-
-- **Agent evaluation** — Compare ticket outcomes with and without approved knowledge and skills. Test relevance, activation, freshness and unauthorized retrieval.
-- **Execution tracing** — Trace knowledge and skill selection, versions, source tickets, review decisions and resulting outputs.
-- **Durable runtime** — Persist drafts, reviews, publications and revisions. Recover interrupted processing without duplicate records and enforce revocation on reuse.
 
 **Release & deployment** — Target `v0.5.0`.
 
@@ -331,15 +311,16 @@ This milestone extends the security and validation foundations from earlier mile
 | 01 | Action Policies | Classify actions and enforce permission and risk-based execution rules | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 02 | Human Approval | Request explicit approval for sensitive or destructive actions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 03 | Approval Lifecycle | Manage approval scope, expiry, rejection and cancellation | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 04 | Auditability | Record attributable policy decisions, approvals and protected action outcomes | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 04 | Auditability & Execution Tracing | Correlate evaluation cases, configurations, trace references, results, policy and approval decisions, and protected action outcomes in an attributable audit trail | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 05 | Security & Adversarial Validation | Test prompt injection, unauthorized actions and data leakage resistance | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 06 | Evaluation Datasets | Maintain representative support tickets, expected outcomes and test cases | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 07 | Evaluation Execution | Run reproducible evaluations against identified agent and capability configurations | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 07 | Evaluation Execution | Run reproducible, versioned quality and safety evaluations against identified configurations using deterministic checks and validated human/model judgments; test prompt injection, approvals and regressions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 08 | Quality Metrics | Assess ticket investigation accuracy, grounding, tool correctness, resolution evidence and response quality | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 09 | Operational Evaluation | Assess latency, cost per ticket, reliability and human review burden | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 10 | Regression & Comparative Evaluation | Compare versions and detect behavior regressions against baselines | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 11 | Human Review & Feedback | Capture structured human judgments and failure evidence | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 12 | Acceptance Criteria & Release Gates | Apply owner-approved quality and safety thresholds to release decisions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 13 | Durable Runtime | Persist pending approvals and evaluation progress; reauthorize resumed actions, enforce expiry and reconcile ambiguous effects before retrying | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
 **Agentic AI concepts**
 
@@ -355,12 +336,6 @@ Learning discipline — [Trust & Evaluation](learning-hub/handbook/06-trust-and-
 - **Authorized approvers** — Review the proposed action, evidence and scope, then approve or reject it before execution. Decisions and outcomes remain attributable.
 - **Support leads** — Review reproducible evaluation results and understand quality, safety, cost, regressions and human review effort.
 - **Release reviewers** — Verify agreed quality criteria and demonstrate that denied, expired or unauthorized actions cannot execute.
-
-**Evaluation, tracing & durable runtime**
-
-- **Agent evaluation** — Run versioned quality and safety evaluations with deterministic checks and validated human/model judgments. Test prompt injection, approval policies and regressions.
-- **Execution tracing** — Correlate evaluation cases, configurations, trace references, results and approval decisions in an attributable audit trail.
-- **Durable runtime** — Persist pending approvals and evaluation progress. Reauthorize resumed actions, enforce expiry and reconcile ambiguous effects before retrying.
 
 **Release & deployment** — Target `v0.6.0`.
 
@@ -388,11 +363,12 @@ Automated delegation is justified through a comparison on representative support
 | 04 | Collaboration Patterns | Support justified coordination patterns without mandatory supervisor agents | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 05 | Authority Propagation | Preserve user, project and tool permissions across delegation | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 06 | Context Sharing | Pass relevant bounded context and evidence between agents | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 07 | Execution Lineage | Correlate parent and child executions and delegated outcomes | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 07 | Execution Lineage & Tracing | Correlate parent/child runs, delegation, specialists, budgets, outcomes and finding provenance | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 08 | Delegation Budgets | Enforce shared limits on depth, calls, time and resource consumption | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 09 | Stopping & Failure Handling | Prevent cycles and uncontrolled recursion; propagate failures and cancellation | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 10 | Result Integration | Combine specialist findings with provenance and explicit uncertainties | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 11 | Collaboration Evaluation | Compare delegated outcomes with single-agent and deterministic alternatives | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 11 | Collaboration Evaluation | Compare specialist collaboration with single-agent and deterministic baselines; test delegation failures, budgets, stopping conditions and permission propagation | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 12 | Durable Runtime | Where delegation is enabled, recover persisted tasks and committed results with reauthorization and duplicate-action protection; verify in a lab | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
 **Agentic AI concepts**
 
@@ -408,12 +384,6 @@ Learning discipline — [Multi-Agent Collaboration](learning-hub/handbook/07-mul
 - **Support engineers** — Use coordinated specialist results where automated delegation demonstrates value, with clear evidence, uncertainties and execution boundaries.
 - **Support leads** — Compare specialist collaboration with single-agent and deterministic approaches to assess quality, cost and effort.
 - **Release reviewers** — Verify bounded authority, context and resource usage, cancellation and failure handling without privilege escalation or uncontrolled recursion. Enable automated delegation only where justified.
-
-**Evaluation, tracing & durable runtime**
-
-- **Agent evaluation** — Compare specialist collaboration with single-agent and deterministic baselines. Test delegation failures, budgets, stopping conditions and permission propagation.
-- **Execution tracing** — Correlate parent/child runs, delegation, specialists, budgets, outcomes and finding provenance.
-- **Durable runtime** — Where delegation is enabled, recover persisted tasks and committed results with reauthorization and duplicate-action protection. Verify in a lab.
 
 **Release & deployment** — Target `v0.7.0`.
 
@@ -439,14 +409,14 @@ Durable orchestration is justified by the support workflow requirements. This mi
 | 02 | Task Management | Define tasks, dependencies, ownership and progress | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 03 | Workflow Definition | Describe execution steps, transitions and decision rules | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 04 | Orchestration | Coordinate agent, tool and human tasks using justified execution patterns | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 05 | Durable Execution State | Persist mission and task state across interruptions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 05 | Durable Execution State | Deploy one durable workflow with persistent mission/task state, human waits, restart recovery, bounded retries and idempotency or reconciliation | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 06 | Scheduling & Dispatch | Dispatch eligible work according to dependencies and execution limits | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 07 | Human Checkpoints | Pause for review, decisions and required approvals | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 08 | Progress & Visibility | Expose mission status, task outcomes and execution lineage | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 08 | Progress, Visibility & Tracing | Expose mission status, task outcomes and execution lineage; trace workflow/task IDs, attempts, state transitions, checkpoints, approvals and deliverables | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 09 | Recovery & Retry | Resume interrupted work with bounded retries and duplicate-action safeguards | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 10 | Cancellation & Termination | Stop missions and propagate cancellation to active work | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 11 | Deliverable Management | Associate outputs, evidence and completion results with missions | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 12 | Workflow Validation | Verify state transitions, recovery, authorization and end-to-end outcomes | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 12 | Workflow Evaluation | Verify state transitions, recovery, authorization, end-to-end completion, checkpoint failures, cancellation, approvals, cost and human effort; compare deterministic and agentic orchestration | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
 **Agentic AI concepts**
 
@@ -462,12 +432,6 @@ Learning discipline — [Missions & Workflows](learning-hub/handbook/08-missions
 - **Support engineers and authorized approvers** — Review human checkpoints and approve sensitive actions within their roles.
 - **Support leads** — Assess workflow completion, quality and effort against the agreed objectives.
 - **Authorized operators** — Recover a bounded workflow after interruption, resume or cancel it, and verify retries do not repeat external actions unintentionally.
-
-**Evaluation, tracing & durable runtime**
-
-- **Agent evaluation** — Evaluate end-to-end completion, checkpoint failures, recovery, cancellation, approvals, cost and human effort. Compare deterministic and agentic orchestration.
-- **Execution tracing** — Trace workflow and task IDs, attempts, state transitions, checkpoints, approvals and deliverables.
-- **Durable runtime** — Deploy one durable workflow with persistent state, human waits, restart recovery, bounded retries and idempotency or reconciliation.
 
 **Release & deployment** — Target `v0.8.0`.
 
@@ -500,7 +464,9 @@ Build on the ticket investigation capabilities from M04 and reviewed application
 | 09 | Resolution Assurance | Review resolution evidence against request requirements and acceptance criteria | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 10 | Knowledge Contribution | Submit approved findings and verified resolutions for application knowledge reuse | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 11 | Team Governance & Isolation | Enforce visibility, source access, privacy and application and project boundaries | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
-| 12 | Support Outcome Evaluation | Compare investigation time, resolution quality, rework and human effort with baselines | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 12 | Support Outcome Evaluation | Compare investigation time, team handover, resolution quality, rework, knowledge contribution, human effort and cross-user privacy against earlier releases and baselines | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 13 | Execution Tracing | Link authorized ticket context, shared artifacts, decisions, handovers, approvals and run/workflow traces; restrict private details | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 14 | Durable Runtime | Persist review and handover checkpoints; verify restart, concurrent edits, reauthorization and duplicate-publication protection | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
 **Agentic AI concepts**
 
@@ -516,12 +482,6 @@ Learning discipline — [Forward Deployed Engineering](learning-hub/handbook/09-
 - **Authorized team members** — Share reviewed artifacts and resume work during handover without reconstructing investigation context or gaining access to private conversations.
 - **Support leads and authorized reviewers** — Review attributable decisions, resolution evidence and approved knowledge contributions linked to the ticket.
 - **Release reviewers** — Measure handover and resolution outcomes against an agreed support baseline and verify privacy, team permissions and source access.
-
-**Evaluation, tracing & durable runtime**
-
-- **Agent evaluation** — Evaluate team handover, resolution quality, rework, knowledge contribution and cross-user privacy against earlier releases.
-- **Execution tracing** — Link authorized ticket context, shared artifacts, decisions, handovers, approvals and run/workflow traces. Restrict private details.
-- **Durable runtime** — Persist review and handover checkpoints. Verify restart, concurrent edits, reauthorization and duplicate-publication protection.
 
 **Release & deployment** — Target `v0.9.0`.
 
@@ -549,6 +509,9 @@ Develop this milestone after establishing trustworthy ticket outcomes and applic
 | 04 | Support Portfolio Insights | Compare effort, cost and quality trends across authorized applications | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 05 | Improvement Opportunities | Identify reliability, maintainability, technical debt and modernization candidates | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 | 06 | Improvement Evaluation | Track approved actions and compare outcomes with historical baselines | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 07 | Agent Evaluation | Run integrated regression and pilot evaluations for accuracy, recurring issue detection, security, reliability, cost and knowledge reuse against agreed baselines | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 08 | Execution Tracing | Correlate portfolio insights with authorized evidence and execution, workflow, evaluation and review records; monitor reliability, recovery and costs | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
+| 09 | Durable Runtime | Validate integrated production recovery, checkpoint long-running work as needed, test backup/restore and reconcile interrupted external effects | ![Planned](https://img.shields.io/badge/Planned-lightgrey) |
 
 **Agentic AI concepts**
 
@@ -564,12 +527,6 @@ Learning discipline — [Integrated capstone and final assessment](learning-hub/
 - **Engineering leads** — Inspect maintainability, reliability and technical debt opportunities with attributable evidence to inform improvement decisions.
 - **Support engineers** — Use related ticket findings and verified application knowledge to investigate recurring problems and propose preventive actions.
 - **Support managers and release reviewers** — Compare improvement outcomes with agreed baselines, trace recommendations to authorized sources and verify application and project access boundaries.
-
-**Evaluation, tracing & durable runtime**
-
-- **Agent evaluation** — Run integrated regression and pilot evaluations for accuracy, recurring issue detection, security, reliability, cost and knowledge reuse against agreed baselines.
-- **Execution tracing** — Correlate portfolio insights with authorized evidence and execution, workflow, evaluation and review records. Monitor reliability, recovery and costs.
-- **Durable runtime** — Validate integrated production recovery, checkpoint long-running work as needed, test backup/restore and reconcile interrupted external effects.
 
 **Release & deployment** — Target `v1.0.0 candidate`.
 
