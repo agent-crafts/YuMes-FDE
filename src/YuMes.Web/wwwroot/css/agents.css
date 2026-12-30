@@ -360,7 +360,7 @@ dialog:not(.studio-playground) .studio-form {
 }
 
 dialog:not(.studio-playground) .studio-fields {
-    gap: 10px 12px;
+    gap: 16px;
 }
 
 dialog:not(.studio-playground) .studio-fieldset + .studio-fieldset {
@@ -3282,3 +3282,15 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 
 .model-directory .directory-table th:nth-child(3) { width: 120px; }
 .model-directory .directory-table td code { overflow-wrap: anywhere; }
+
+/* Shared form sizing */
+dialog:not(.studio-playground) .studio-field { gap: 6px; }
+dialog:not(.studio-playground) .studio-field label { font-size: 14px; }
+dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-height: var(--modal-control-height);
+    padding: 9px 12px;
+    font-size: 15px;
+}
+#model-dialog .model-provider-value { font-size: 15px; padding: 9px 12px; }
+#model-dialog .model-effort-options { gap: 8px; }
+#model-dialog .model-effort-option { padding: 8px 10px; font-size: 14px; }
