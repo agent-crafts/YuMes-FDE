@@ -14,4 +14,4 @@ Tool arguments are supplied by the agent at invocation time. Legacy project conf
 
 Owners can define shared non-secret project configuration fields in the integration's Configurations tab. Each field has a unique key, a display label and an optional placeholder. Definitions are metadata and do not bind values to MCP tool arguments.
 
-Project configuration fields are optional. Owners can save an empty set or remove the last field.
+Project configuration fields are optional. The editor displays one blank row when no fields exist. Owners can save an empty set.

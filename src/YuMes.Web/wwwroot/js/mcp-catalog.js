@@ -12,11 +12,16 @@
                     ? 'Keys must be unique.' : '');
             });
             rows.querySelectorAll('[data-project-field-row]').forEach(row => {
-                const key = row.querySelector('[data-field-key]').value;
-                const label = row.querySelector('[data-field-label]').value.trim();
+                const keyInput = row.querySelector('[data-field-key]');
+                const labelInput = row.querySelector('[data-field-label]');
+                const key = keyInput.value;
+                const label = labelInput.value.trim();
                 const placeholder = row.querySelector('[data-field-placeholder]').value.trim();
-                row.querySelector('[data-field-label]').setCustomValidity(label ? '' : 'Enter a label name.');
-                if (key) fields[key] = { label, placeholder };
+                const hasValue = Boolean(key || label || placeholder);
+                keyInput.required = hasValue;
+                labelInput.required = hasValue;
+                labelInput.setCustomValidity(hasValue && !label ? 'Enter a label name.' : '');
+                if (hasValue && key) fields[key] = { label, placeholder };
             });
             json.value = JSON.stringify(fields);
             add.disabled = keys.length >= 20;
@@ -32,6 +37,9 @@
             const button = event.target.closest('[data-field-delete]');
             if (!button) return;
             button.closest('[data-project-field-row]').remove();
+            if (!rows.children.length) {
+                rows.append(editor.querySelector('[data-project-field-template]').content.firstElementChild.cloneNode(true));
+            }
             sync();
             add.focus();
         });

@@ -2,7 +2,10 @@
 @model YuMes.Domain.Entities.McpServer
 @{
     McpConfigurationFields.TryParseDefinitions(Model.ConfigurationFields, out var fields);
-
+    if (fields.Count == 0)
+    {
+        fields = new Dictionary<string, McpConfigurationField> { [""] = new("", "") };
+    }
 }
 <form class="studio-form" asp-controller="McpServers" asp-action="ConfigurationFields"
       asp-route-id="@Model.Id" asp-route-projectId="@(ViewData["SelectedProjectId"])" method="post"
@@ -15,9 +18,9 @@
         @foreach (var field in fields)
         {
             <div class="project-fields-row" data-project-field-row>
-                <input aria-label="Key" data-field-key required maxlength="64" pattern="[A-Za-z][A-Za-z0-9_]{0,63}" value="@field.Key" />
-                <input aria-label="Label Name" data-field-label required maxlength="100" value="@field.Value.Label" />
-                <input aria-label="Placeholder" data-field-placeholder maxlength="200" value="@field.Value.Placeholder" />
+                <input aria-label="Key" data-field-key maxlength="64" pattern="[A-Za-z][A-Za-z0-9_]{0,63}" placeholder="Key" value="@field.Key" />
+                <input aria-label="Label Name" data-field-label maxlength="100" placeholder="Label Name" value="@field.Value.Label" />
+                <input aria-label="Placeholder" data-field-placeholder maxlength="200" placeholder="Placeholder" value="@field.Value.Placeholder" />
                 <button type="button" class="btn studio-icon-button studio-danger-link" data-field-delete aria-label="Delete field" title="Delete field">
                     @await Html.PartialAsync("_SidebarIcon", "trash")
                 </button>
@@ -26,9 +29,9 @@
     </div>
     <template data-project-field-template>
         <div class="project-fields-row" data-project-field-row>
-            <input aria-label="Key" data-field-key required maxlength="64" pattern="[A-Za-z][A-Za-z0-9_]{0,63}" placeholder="repository" />
-            <input aria-label="Label Name" data-field-label required maxlength="100" placeholder="Repository" />
-            <input aria-label="Placeholder" data-field-placeholder maxlength="200" placeholder="owner/repo" />
+            <input aria-label="Key" data-field-key maxlength="64" pattern="[A-Za-z][A-Za-z0-9_]{0,63}" placeholder="Key" />
+            <input aria-label="Label Name" data-field-label maxlength="100" placeholder="Label Name" />
+            <input aria-label="Placeholder" data-field-placeholder maxlength="200" placeholder="Placeholder" />
             <button type="button" class="btn studio-icon-button studio-danger-link" data-field-delete aria-label="Delete field" title="Delete field">
                 @await Html.PartialAsync("_SidebarIcon", "trash")
             </button>
