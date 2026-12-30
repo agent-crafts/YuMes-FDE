@@ -111,11 +111,3 @@ Performance will be assessed against established baselines, with measurable targ
 The initial market hypothesis is application support and maintenance teams, particularly software services companies, outsourcing companies, managed service providers, and enterprise teams supporting multiple applications.
 
 Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
-
-## Product evolution
-
-The first market focus is application support and maintenance. Initial product scope should be defined through customer discovery and evaluation of real ticket workflows, with measurable outcomes and trustworthy controls. Broader use cases are not automatically approved.
-
-Existing project membership, integrations, agent management, tool permissions, playground, and reusable agent runtime are engineering foundations to evaluate and reuse where appropriate. The [SDK](sdk/README.md) remains product-independent.
-
-Detailed MVP scope, ticket synchronization, application ownership and access models, knowledge lifecycle, artifact publication, agent taxonomy, orchestration, pricing, and implementation sequencing require separate decisions. This vision does not authorize a runtime rewrite, data migration, or broad refactor.
