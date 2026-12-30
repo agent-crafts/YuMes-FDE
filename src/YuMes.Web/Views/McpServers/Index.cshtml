@@ -2,9 +2,6 @@
 @{
     ViewData["Title"] = "Integrations";
     var projectId = ViewData["ProjectId"] as Guid?;
-    var statuses = ViewData["IntegrationStatuses"] as IReadOnlyDictionary<Guid, bool> ?? new Dictionary<Guid, bool>();
-    var credentials = ViewData["IntegrationCredentials"] as IReadOnlyDictionary<Guid, YuMes.Domain.Repositories.ProjectMcpServerItem> ?? new Dictionary<Guid, YuMes.Domain.Repositories.ProjectMcpServerItem>();
-    var counts = ViewData["IntegrationCounts"] as IReadOnlyDictionary<Guid, YuMes.Domain.Repositories.IntegrationCatalogCounts> ?? new Dictionary<Guid, YuMes.Domain.Repositories.IntegrationCatalogCounts>();
     var enabled = ViewData["EnabledFilter"] as bool?;
 }
 @if (TempData["McpToolsNotice"] is string notice)
@@ -17,8 +14,8 @@
             "integrations-heading", "Integrations", "Agent Studio", "Manage connections and discover tools for your agents."))
         @if (User.IsInRole("Owner"))
         {
-            <button type="button" class="btn primary integration-add" aria-haspopup="dialog" aria-controls="add-tool-dialog" data-add-tool>
-                @await Html.PartialAsync("_SidebarIcon", "plus") Add integration
+            <button type="button" class="btn primary integration-add directory-header-action" aria-label="Add integration" aria-haspopup="dialog" aria-controls="add-tool-dialog" data-add-tool>
+                @await Html.PartialAsync("_SidebarIcon", "plus") <span class="directory-action-label">Add integration</span>
             </button>
         }
     </div>
@@ -30,7 +27,7 @@
         <div class="studio-group-heading">
             <h2 id="server-list-heading">Integration catalog</h2>
             <form class="studio-roster-controls" asp-action="Index" method="get" data-mcp-filter-form>
-                <span role="status">@Model.Count integrations</span>
+                <span role="status">@Model.Count @(Model.Count == 1 ? "integration" : "integrations")</span>
                 <select name="enabled" class="studio-role-filter" aria-label="Filter integrations by project status" data-mcp-status-filter disabled="@(!projectId.HasValue)">
                     <option value="" selected="@(!enabled.HasValue)">All statuses</option>
                     <option value="true" selected="@(enabled == true)">Enabled</option>
