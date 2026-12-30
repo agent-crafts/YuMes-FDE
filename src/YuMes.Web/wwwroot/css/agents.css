@@ -3332,3 +3332,21 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 @media (pointer: coarse) {
     .integration-catalog .directory-list .studio-role-filter { min-height: 44px; }
 }
+
+.users-directory .users-grid > .studio-group-heading {
+    min-height: 48px; padding: 8px 14px; gap: 10px;
+}
+.users-directory .users-grid [role="search"] { gap: 6px; align-items: center; }
+.users-directory .users-grid [role="search"] input[type="search"] {
+    box-sizing: border-box; height: 32px; min-height: 32px;
+    padding: 4px 10px; font-size: 13px; border-radius: 7px;
+}
+.users-directory .users-grid [role="search"] .btn {
+    height: 32px; min-height: 32px; width: 32px; padding: 0;
+    display: grid; place-items: center; border-radius: 7px;
+}
+@media (pointer: coarse) {
+    .users-directory .users-grid [role="search"] input[type="search"],
+    .users-directory .users-grid [role="search"] .btn { min-height: 44px; }
+    .users-directory .users-grid [role="search"] .btn { min-width: 44px; }
+}
