@@ -20,13 +20,25 @@ public sealed class TestProjectMcpConnectionHandler(ProjectManagementAccess acce
         {
             var item = await projects.GetAsync(command.ProjectId, command.ServerId, token);
             var server = await servers.GetByIdAsync(command.ServerId, token);
-            if (item is null || !item.IsEnabled || !item.HasCredential || server is null || !server.IsActive ||
-                server.AuthenticationType == McpAuthenticationType.None)
-                throw new UnauthorizedAccessException("Project credential is unavailable.");
-            var credential = await StoredMcpCredentialProvider.ReadAsync(projects, protector, command.ProjectId, command.ServerId,
-                new Uri(server.Endpoint), token);
-            var tools = await sender.Send(new DiscoverMcpToolsQuery(server.Endpoint, server.AuthenticationType, null,
-                item.ExpiresAtUtc) { Credential = credential }, token);
+            if (item is null || server is null || !server.IsActive)
+                return ProjectMcpOperationResult.Missing();
+
+            var query = new DiscoverMcpToolsQuery(server.Endpoint, server.AuthenticationType, null, null);
+            if (server.AuthenticationType != McpAuthenticationType.None)
+            {
+                if (!item.HasCredential || item.ExpiresAtUtc <= DateTimeOffset.UtcNow)
+                    throw new UnauthorizedAccessException("Project credential is unavailable.");
+
+                // The credential provider only resolves enabled integrations.
+                if (!item.IsEnabled)
+                    return new(false, "Enable the integration before testing its saved credential.");
+
+                var credential = await StoredMcpCredentialProvider.ReadAsync(projects, protector, command.ProjectId,
+                    command.ServerId, new Uri(server.Endpoint), token);
+                query = query with { Credential = credential, ExpiresAtUtc = item.ExpiresAtUtc };
+            }
+
+            var tools = await sender.Send(query, token);
             var count = tools.Count;
             return new(true, $"{count} tools discovered.");
         }

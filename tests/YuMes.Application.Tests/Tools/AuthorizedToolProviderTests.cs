@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using YuMes.Agentic.Mcp;
+using YuMes.Agentic.Context;
 using YuMes.Agentic.Tools;
 using YuMes.Application.Tests.Agents;
 using YuMes.Application.Tools;
@@ -279,6 +280,49 @@ public sealed class AuthorizedToolProviderTests
         toolAllowed = false;
         Assert.False(await tool.Authorize!(default));
         Assert.Equal(2, catalogChecks);
+    }
+
+    [Fact]
+    public async Task Project_context_contains_only_declared_values_for_authorized_integrations()
+    {
+        var serverId = Guid.NewGuid();
+        var entry = new AuthorizedTool(Guid.NewGuid(), "read_issue", "Read an issue.", ToolType.Mcp,
+            "https://mcp.example.test", "read_issue", serverId, ProjectId: ProjectId);
+        var catalog = TestProxy<IToolRepository>.Create((method, _) =>
+        {
+            Assert.Equal(nameof(IToolRepository.ListAuthorizedForProjectAsync), method.Name);
+            return Task.FromResult<IReadOnlyList<AuthorizedTool>>([entry]);
+        });
+        var integration = new ProjectMcpServerItem(serverId, "GitHub", "github", true,
+            """{"repository":"org/repo","unknown":"ignored"}""", McpAuthenticationType.None, false, null)
+        {
+            ConfigurationFields = """{"repository":{"label":"Repository","placeholder":""}}"""
+        };
+        var integrations = TestProxy<IProjectMcpServerRepository>.Create((method, args) =>
+        {
+            Assert.Equal(nameof(IProjectMcpServerRepository.ListAsync), method.Name);
+            Assert.Equal(ProjectId, (Guid)args![0]!);
+            return Task.FromResult<IReadOnlyList<ProjectMcpServerItem>>([integration]);
+        });
+        var provider = new AuthorizedToolProvider(catalog, [], new RecordingLogger(), integrations);
+        var context = await provider.AddProjectIntegrationContextAsync(
+            new AgentContext(), ProjectId, Guid.NewGuid(), Guid.NewGuid(), default);
+
+        var item = Assert.Single(context.Items);
+        Assert.Contains("org/repo", item.Content);
+        Assert.DoesNotContain("unknown", item.Content);
+    }
+
+    [Fact]
+    public async Task Mcp_tools_do_not_bind_project_values_to_tool_arguments()
+    {
+        var entry = new AuthorizedTool(Guid.NewGuid(), "read_issue", "Read an issue.", ToolType.Mcp,
+            "https://mcp.example.test", "read_issue", Guid.NewGuid(), ProjectId: ProjectId);
+        var provider = CreateProvider([entry], [], new RecordingLogger());
+        var tool = Assert.IsType<McpToolDefinition>(
+            Assert.Single(await provider.ResolveAsync(Guid.NewGuid(), Guid.NewGuid(), default, projectId: ProjectId)));
+
+        Assert.Null(tool.GetConfiguredArguments);
     }
 
     private static AuthorizedToolProvider CreateProvider(

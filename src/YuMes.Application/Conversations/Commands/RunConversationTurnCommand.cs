@@ -146,6 +146,9 @@ public sealed class RunConversationTurnHandler(
             return new RunConversationTurnResult(ConversationStatus.Unavailable);
         }
 
+        executionContext = await toolProvider.AddProjectIntegrationContextAsync(
+            executionContext, scope.Assignment.ProjectId, agent.Id, scope.UserId, token);
+
         var tools = await toolProvider.ResolveAsync(agent.Id, scope.UserId, token,
             async ct => context.UserId == scope.UserId && await ConversationAccess.AuthorizeAsync(command.AgentId, context, projectAgents, ct, command.ExpectedProjectId) is not null,
             scope.Assignment.ProjectId);

@@ -6,7 +6,7 @@
     var statusAction = "Delete";
     var projectItem = ViewData["SelectedProjectIntegration"] as YuMes.Domain.Repositories.ProjectMcpServerItem;
     var projectId = ViewData["SelectedProjectId"] as Guid?;
-    var configurationReady = projectItem is not null && YuMes.Domain.Services.McpConfigurationFields.ValidValues(Model.ConfigurationFields, projectItem.ConfigurationValues);
+    var configurationReady = projectItem is not null;
     var credentialsReady = Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ||
         (projectItem is { HasCredential: true } && !(projectItem.ExpiresAtUtc <= DateTimeOffset.UtcNow));
     var hasReferencedTools = ViewData["IntegrationHasReferencedTools"] is true;
@@ -44,7 +44,7 @@
                     </div>
                 </div>
             </div>
-            @if (User.IsInRole("Owner"))
+            @if (User.IsInRole("Owner") && !projectId.HasValue)
             {
                 <div class="studio-row-actions">
                     <button type="button" class="btn studio-icon-button" data-mcp-dialog-open aria-haspopup="dialog" aria-controls="mcp-edit-dialog" aria-label="Edit integration" title="Edit integration">@await Html.PartialAsync("_SidebarIcon", "edit")</button>
@@ -52,11 +52,11 @@
             }
         </profile-header>
     </div>
-    @if (User.IsInRole("Owner"))
+    @if (User.IsInRole("Owner") && !projectId.HasValue)
     {
         <partial name="~/Views/McpServers/Forms/_McpEditDialog.cshtml" model="Model" />
     }
-    @if (User.IsInRole("Owner"))
+    @if (User.IsInRole("Owner") && !projectId.HasValue)
     {
         <shared-modal id="mcp-manage-dialog" aria-labelledby="mcp-manage-title">
             <form class="studio-form" asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirmation-save data-loading-label="Deleting integration">
@@ -132,9 +132,9 @@
                             <h2>Integration availability</h2>
                             @if (projectItem is not null && projectId.HasValue)
                             {
-                                <p>@(projectItem.IsEnabled ? "Disable this integration to revoke agent access to its tools in this project." : "Configure project configuration and credentials to enable this integration.")</p>
+                                <p>@(projectItem.IsEnabled ? "Disable this integration to revoke agent access to its tools in this project." : "Configure project credentials to enable this integration.")</p>
                                 <div class="mcp-management-actions">
-                                    <span title="@(!projectItem.IsEnabled ? "Configure project configuration and credentials to enable this integration." : null)">
+                                    <span title="@(!projectItem.IsEnabled ? "Configure project credentials to enable this integration." : null)">
                                         <button class="btn @(projectItem.IsEnabled ? "outline-danger" : "outline-primary")" type="button"
                                                 data-integration-dialog="project-status-dialog" aria-haspopup="dialog" aria-controls="project-status-dialog"
                                                 disabled="@(!projectItem.IsEnabled && (!configurationReady || !credentialsReady))">
@@ -148,7 +148,7 @@
                                 <p>Integration availability is managed per project. Open the project's Integrations tab to enable or disable this integration.</p>
                             }
                         </section>
-                        @if (User.IsInRole("Owner"))
+                        @if (User.IsInRole("Owner") && !projectId.HasValue)
                         {
                             <section class="panel studio-profile-panel studio-management-panel">
                                 <h2>Delete integration</h2>
@@ -229,83 +229,36 @@
                         <div><dt>Authentication</dt><dd>@(Model.AuthenticationType == YuMes.Domain.Enums.McpAuthenticationType.None ? "Anonymous" : Model.AuthenticationType.ToString())</dd></div>
                     </dl>
                 </section>
-                @{
-                    var hasFields = YuMes.Domain.Services.McpConfigurationFields.TryParse(Model.ConfigurationFields, out var fields);
-                    var values = YuMes.Domain.Services.McpConfigurationFields.ReadValues(projectItem?.ConfigurationValues);
-                }
-                @if (hasFields && fields.Count > 0)
+                @if (projectId.HasValue && projectItem is not null)
                 {
-                    <section class="panel studio-profile-panel mcp-project-configuration" aria-labelledby="project-fields-heading">
-                        <h2 id="project-fields-heading">Project configuration</h2>
-                        <p class="studio-profile-description">Configure and manage the non-secret values required by this integration for the selected project.</p>
-                        @if (!projectId.HasValue || projectItem is null)
+                    var hasFields = YuMes.Domain.Services.McpConfigurationFields.TryParseDefinitions(
+                        Model.ConfigurationFields, out var fields);
+                    var values = YuMes.Domain.Services.McpConfigurationFields.ReadValues(projectItem.ConfigurationValues);
+                    <section class="panel studio-profile-panel mcp-project-configuration">
+                        <h2>Project configuration</h2>
+                        <p class="studio-profile-description">Values apply to this project only.</p>
+                        @if (!hasFields || fields.Count == 0)
                         {
-                            <p>Select a project you manage to configure these fields.</p>
+                            <p>No project configuration fields are defined.</p>
                         }
                         else
                         {
-                            var configured = fields.All(field =>
-                                values.TryGetValue(field.Key, out var value) && !string.IsNullOrWhiteSpace(value));
-                            @if (configured)
-                            {
-                                <div data-mcp-configuration-summary>
-                                    <div class="studio-fields">
-                                        @foreach (var field in fields)
-                                        {
-                                            <div class="studio-field">
-                                                <label for="project-configuration-display-@field.Key">@field.Value</label>
-                                                <input id="project-configuration-display-@field.Key" type="text"
-                                                       value="@values.GetValueOrDefault(field.Key)" disabled />
-                                            </div>
-                                        }
-                                    </div>
-                                    <div class="studio-footer">
-                                        <button class="btn primary" type="button" data-mcp-configuration-update
-                                                aria-controls="project-configuration-form">
-                                            Update configuration
-                                        </button>
-                                    </div>
-                                </div>
-                            }
-                            <form id="project-configuration-form" class="studio-form" data-mcp-configuration-form hidden="@configured"
-                                  asp-controller="ProjectMcpServers" asp-action="SaveFields"
+                            <form class="studio-form" asp-controller="ProjectMcpServers" asp-action="SaveFields"
                                   asp-route-projectId="@projectId" asp-route-serverId="@Model.Id" method="post">
                                 <div class="studio-fields">
                                     @foreach (var field in fields)
                                     {
                                         <div class="studio-field">
-                                            <label for="project-field-@field.Key">@field.Value</label>
-                                            <input id="project-field-@field.Key" name="values[@field.Key]" required maxlength="500"
-                                                   value="@values.GetValueOrDefault(field.Key)" />
+                                            <label for="project-value-@field.Key">@field.Value.Label</label>
+                                            <input id="project-value-@field.Key" name="values[@field.Key]" maxlength="500"
+                                                   placeholder="@field.Value.Placeholder" value="@values.GetValueOrDefault(field.Key)" />
                                         </div>
                                     }
                                 </div>
-                                <div class="studio-footer">
-                                    <button class="btn primary" type="submit" aria-haspopup="dialog" aria-controls="project-configuration-dialog">
-                                        @(configured ? "Update configuration" : "Save configuration")
-                                    </button>
-                                    @if (configured)
-                                    {
-                                        <button class="btn" type="button" data-mcp-configuration-cancel>Cancel</button>
-                                    }
-                                </div>
+                                <div class="studio-footer"><partial name="_ActionButton" model='ActionButtonModel.Save()' /></div>
                             </form>
-                            <shared-modal id="project-configuration-dialog" aria-labelledby="project-configuration-title">
-                                <div class="studio-form">
-                                    <partial name="_ModalHeading" model='new ModalModel("project-configuration-title", configured ? "Update configuration?" : "Save configuration?", configured ? "edit" : "check")' />
-                                    <div class="studio-enable-message">
-                                        <p>@(configured ? "Replace the configuration values for this project?" : "Save the configuration values for this project?")</p>
-                                    </div>
-                                    <div class="studio-footer">
-                                        <button class="btn" type="button" data-integration-dialog-close autofocus>Cancel</button>
-                                        <partial name="_ActionButton" model='(ActionButtonModel.Confirm(configured ? "Confirm update" : "Confirm save", configured ? "Updating…" : "Saving…") with { Type = "button" })' />
-
-                                    </div>
-                                </div>
-                            </shared-modal>
                         }
                     </section>
-                }
                 <section class="panel studio-profile-panel mcp-project-credentials" aria-labelledby="credential-heading">
                     <h2 id="credential-heading">Project credentials</h2>
                     <p class="studio-profile-description">Manage secure, project-specific authentication credentials.</p>
@@ -427,11 +380,42 @@
                         </shared-modal>
                     }
                 </section>
+                }
+                else
+                {
+                    <section class="panel studio-profile-panel mcp-project-configuration" aria-labelledby="project-fields-heading">
+                        <h2 id="project-fields-heading">Project configuration</h2>
+                        <p class="studio-profile-description">Define the non-secret fields available for project configuration.</p>
+                        @if (User.IsInRole("Owner"))
+                        {
+                            <partial name="~/Views/McpServers/Forms/_ProjectConfigurationFields.cshtml" model="Model" />
+                        }
+                        else
+                        {
+                            YuMes.Domain.Services.McpConfigurationFields.TryParseDefinitions(Model.ConfigurationFields, out var definitions);
+                            @if (definitions.Count == 0)
+                            {
+                                <p>No project configuration fields have been defined.</p>
+                            }
+                            else
+                            {
+                                <dl class="studio-metadata">
+                                    @foreach (var field in definitions)
+                                    {
+                                        <div><dt>@field.Value.Label</dt><dd>@field.Key</dd></div>
+                                    }
+                                </dl>
+                            }
+                        }
+                    </section>
+                }
             </div>
             <div class="studio-profile-stack" data-mcp-profile-panel="playground" hidden="@(selected != "Playground")">
                 <section class="panel studio-profile-panel">
                     <h2>Test integration connection</h2>
-                    <p class="studio-profile-description">Test the connection and discover available tools. Credentials entered for testing are not saved.</p>
+                    <p class="studio-profile-description">@(projectId.HasValue
+                        ? "Test the connection using the project credentials."
+                        : "Test the connection and discover available tools. Credentials entered for testing are not saved.")</p>
                     <div data-mcp-test-output aria-live="polite">
                         @if (TempData["McpNotice"] is string notice)
                         {
@@ -452,7 +436,14 @@
                             </div>
                         }
                     </div>
-                    @if (User.IsInRole("Owner") || projectId.HasValue && projectItem is not null)
+                    @if (projectId.HasValue && projectItem is not null)
+                    {
+                        <form class="studio-form" asp-controller="ProjectMcpServers" asp-action="Test"
+                              asp-route-projectId="@projectId" asp-route-serverId="@Model.Id" method="post">
+                            <partial name="_ActionButton" model='ActionButtonModel.Test()' />
+                        </form>
+                    }
+                    else if (User.IsInRole("Owner"))
                     {
                         <form data-mcp-inline="test" class="studio-form mcp-test-action" asp-action="Test" asp-route-id="@Model.Id" asp-route-projectId="@projectId" method="post" data-mcp-submit data-mcp-button-loading="Testing…">
                             <dl class="studio-metadata"><div><dt>Endpoint</dt><dd style="overflow-wrap:anywhere">@Model.Endpoint</dd></div><div><dt>Authentication type</dt><dd>@Model.AuthenticationType</dd></div></dl>

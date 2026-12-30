@@ -3,8 +3,9 @@ using YuMes.Application.ProjectMcpServers.Models;
 using YuMes.Application.McpServers.Commands;
 using YuMes.Application.Projects.Helpers;
 using YuMes.Domain.Extensions;
-using YuMes.Domain.Services;
 using YuMes.Domain.Repositories;
+using YuMes.Domain.Services;
+using System.Text.Json;
 
 namespace YuMes.Application.ProjectMcpServers.Commands;
 
@@ -23,8 +24,23 @@ public sealed class SaveProjectMcpServerHandler(ProjectManagementAccess access, 
         if (!command.IsValid) return invalid;
         var server = await servers.GetByIdAsync(command.ServerId, token);
         if (server is null) return ProjectMcpOperationResult.Missing();
-        if (!McpConfigurationFields.ValidValues(server.ConfigurationFields, command.ConfigurationValues))
-            return new ProjectMcpOperationResult(false, "Complete the required integration configuration fields.");
+        if (!McpConfigurationFields.TryParseDefinitions(server.ConfigurationFields, out var fields))
+            return invalid;
+        try
+        {
+            using var document = JsonDocument.Parse(command.ConfigurationValues ?? "{}");
+            if (document.RootElement.ValueKind != JsonValueKind.Object ||
+                document.RootElement.EnumerateObject().Any(value => !fields.ContainsKey(value.Name) ||
+                    value.Value.ValueKind != JsonValueKind.String || value.Value.GetString()!.Length > 500) ||
+                document.RootElement.EnumerateObject().Select(value => value.Name).Distinct(StringComparer.Ordinal).Count() !=
+                    document.RootElement.EnumerateObject().Count())
+                return invalid;
+        }
+        catch (JsonException)
+        {
+            return invalid;
+        }
+
         if (!command.PreserveAvailability && command.Enabled)
         {
             var requirement = ProjectMcpActivationRequirements.Evaluate(

@@ -109,6 +109,9 @@ public sealed class RunAgentPlaygroundHandler(
             return new(PlaygroundResultStatus.Unavailable);
         }
 
+        executionContext = await toolProvider.AddProjectIntegrationContextAsync(
+            executionContext, projectId, agent.Id, userId, token);
+
         var instructions = PlaygroundInstructions.Compose(version.Instructions);
 
         var tools = await toolProvider.ResolveAsync(agent.Id, userId, token,

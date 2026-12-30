@@ -64,7 +64,7 @@ public sealed class McpServersController(
             }
         }
 
-        ViewData["Error"] = "Unable to add integration. Check the name, HTTPS endpoint, authentication type, brand icon and at least one valid project configuration field. The endpoint may already be registered.";
+        ViewData["Error"] = "Unable to add integration. Check the name, HTTPS endpoint, authentication type, brand icon. The endpoint may already be registered.";
         return PartialView("~/Views/McpServers/Forms/_McpRegistrationForm.cshtml");
     }
 
@@ -169,6 +169,18 @@ public sealed class McpServersController(
     }
 
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
+    [HttpPost("{id:guid}/configuration-fields"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConfigurationFields(Guid id, Guid? projectId, string fields, CancellationToken token)
+    {
+        var saved = ModelState.IsValid &&
+            await sender.Send(new UpdateMcpConfigurationFieldsCommand(id, fields), token);
+        SetToolNotice(saved, saved
+            ? "Project configuration fields saved."
+            : "Unable to save fields. Check the keys, labels and placeholders.");
+        return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
+    }
+
+    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
     [HttpPost("{id:guid}/edit"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(Guid id, string name, string endpoint,
         McpAuthenticationType authenticationType, string icon, CancellationToken token, string? configurationFields = null)
@@ -187,7 +199,7 @@ public sealed class McpServersController(
         if (profile is null)
             return NotFound();
 
-        ViewData["EditFields"] = new McpIntegrationFieldsModel("edit-mcp", name, endpoint, authenticationType, icon, configurationFields ?? "{}");
+        ViewData["EditFields"] = new McpIntegrationFieldsModel("edit-mcp", name, endpoint, authenticationType, icon);
         ViewData["EditError"] = result switch
         {
             UpdateMcpServerResult.EndpointInUse => "Remove imported tools before changing the endpoint.",
@@ -400,11 +412,6 @@ public sealed class McpServersController(
         if (result == IntegrationManagementResult.CredentialsRequired)
         {
             SetToolNotice(false, "Add valid project credentials before enabling this integration.");
-            return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
-        }
-        if (result == IntegrationManagementResult.ConfigurationRequired)
-        {
-            SetToolNotice(false, "Complete the required project configuration fields before enabling this integration.");
             return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
         }
         if (result != IntegrationManagementResult.Saved)

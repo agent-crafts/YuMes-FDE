@@ -1,109 +1,53 @@
 (() => {
-    const syncConfigurationFields = editor => {
-        const rows = [...editor.querySelector('[data-mcp-field-rows]').children];
-        const minimum = Number(editor.dataset.mcpMinFields);
-        const keys = rows.map(row => row.querySelector('[data-mcp-field-key]'));
-        const values = Object.create(null);
-        rows.forEach((row, index) => {
-            const key = keys[index];
-            const label = row.querySelector('[data-mcp-field-label]');
-            key.setCustomValidity(key.value && keys.filter(other => other.value === key.value).length > 1
-                ? 'Field keys must be unique.' : '');
-            label.setCustomValidity(label.value && !label.value.trim() ? 'Enter a field label.' : '');
-            if (key.value) values[key.value] = label.value.trim();
-        });
-        editor.querySelector('[data-mcp-field-json]').value = JSON.stringify(values);
-        editor.querySelector('[data-mcp-field-add]').disabled = rows.length >= 20;
-        rows.forEach(row => { row.querySelector('[data-mcp-field-remove]').disabled = rows.length <= minimum; });
-    };
-
-    document.querySelectorAll('[data-mcp-field-editor]').forEach(syncConfigurationFields);
-
-    document.addEventListener('input', event => {
-        const editor = event.target.closest('[data-mcp-field-editor]');
-        if (editor) syncConfigurationFields(editor);
-    });
-    document.addEventListener('click', event => {
-        const add = event.target.closest('[data-mcp-field-add]');
-        const remove = event.target.closest('[data-mcp-field-remove]');
-        const editor = (add || remove)?.closest('[data-mcp-field-editor]');
-        if (!editor) return;
-
-        if (add) {
-            const rows = editor.querySelector('[data-mcp-field-rows]');
+    document.querySelectorAll('[data-project-fields-editor]').forEach(editor => {
+        const rows = editor.querySelector('[data-project-fields-rows]');
+        const json = editor.querySelector('[data-project-fields-json]');
+        const add = editor.querySelector('[data-field-add]');
+        const save = editor.querySelector('[data-action-button]');
+        const sync = () => {
+            const fields = Object.create(null);
+            const keys = [...rows.querySelectorAll('[data-field-key]')];
+            keys.forEach(key => {
+                key.setCustomValidity(key.value && keys.filter(other => other.value === key.value).length > 1
+                    ? 'Keys must be unique.' : '');
+            });
+            rows.querySelectorAll('[data-project-field-row]').forEach(row => {
+                const keyInput = row.querySelector('[data-field-key]');
+                const labelInput = row.querySelector('[data-field-label]');
+                const key = keyInput.value;
+                const label = labelInput.value.trim();
+                const placeholder = row.querySelector('[data-field-placeholder]').value.trim();
+                const hasValue = Boolean(key || label || placeholder);
+                keyInput.required = hasValue;
+                labelInput.required = hasValue;
+                labelInput.setCustomValidity(hasValue && !label ? 'Enter a label name.' : '');
+                if (hasValue && key) fields[key] = { label, placeholder };
+            });
+            json.value = JSON.stringify(fields);
+            add.disabled = keys.length >= 20;
+        };
+        add.addEventListener('click', () => {
             if (rows.children.length >= 20) return;
-            const row = editor.querySelector('[data-mcp-field-template]').content.firstElementChild.cloneNode(true);
+            const row = editor.querySelector('[data-project-field-template]').content.firstElementChild.cloneNode(true);
             rows.append(row);
-            row.querySelector('[data-mcp-field-key]').focus();
-        } else {
-            const rows = editor.querySelector('[data-mcp-field-rows]');
-            if (rows.children.length <= Number(editor.dataset.mcpMinFields)) return;
-            remove.closest('[data-mcp-field-row]').remove();
-            editor.querySelector('[data-mcp-field-add]').focus();
-        }
-        syncConfigurationFields(editor);
+            sync();
+            row.querySelector('[data-field-key]').focus();
+        });
+        rows.addEventListener('click', event => {
+            const button = event.target.closest('[data-field-delete]');
+            if (!button) return;
+            button.closest('[data-project-field-row]').remove();
+            if (!rows.children.length) {
+                rows.append(editor.querySelector('[data-project-field-template]').content.firstElementChild.cloneNode(true));
+            }
+            sync();
+            add.focus();
+        });
+        editor.addEventListener('input', sync);
+        editor.addEventListener('submit', sync);
+        sync();
+        save.disabled = false;
     });
-    document.addEventListener('submit', event => {
-        event.target.querySelectorAll('[data-mcp-field-editor]').forEach(syncConfigurationFields);
-    }, true);
-
-    const configurationForm = document.querySelector('[data-mcp-configuration-form]');
-    const configurationSummary = document.querySelector('[data-mcp-configuration-summary]');
-    const updateConfiguration = document.querySelector('[data-mcp-configuration-update]');
-    const cancelConfiguration = document.querySelector('[data-mcp-configuration-cancel]');
-    const configurationDialog = document.getElementById('project-configuration-dialog');
-    const confirmConfiguration = configurationDialog?.querySelector('[data-action-button]');
-    if (configurationForm && configurationDialog && confirmConfiguration) {
-        let confirmed = false;
-        let saving = false;
-
-        updateConfiguration?.addEventListener('click', () => {
-            configurationSummary.hidden = true;
-            configurationForm.hidden = false;
-            configurationForm.querySelector('input:not([type="hidden"]):not(:disabled)')?.focus();
-        });
-        cancelConfiguration?.addEventListener('click', () => {
-            configurationForm.reset();
-            configurationForm.hidden = true;
-            configurationSummary.hidden = false;
-            updateConfiguration?.focus();
-        });
-        configurationForm.addEventListener('submit', event => {
-            if (saving) {
-                event.preventDefault();
-                return;
-            }
-            if (confirmed) {
-                saving = true;
-                window.YuMesActionButton.start(confirmConfiguration);
-                confirmConfiguration.disabled = true;
-                configurationDialog.setAttribute('aria-busy', 'true');
-                return;
-            }
-            event.preventDefault();
-            if (configurationForm.reportValidity() && !configurationDialog.open) {
-                configurationDialog.showModal();
-            }
-        });
-        confirmConfiguration.addEventListener('click', () => {
-            if (saving) return;
-            confirmed = true;
-            configurationForm.requestSubmit();
-            confirmed = false;
-        });
-        configurationDialog.addEventListener('cancel', event => {
-            if (saving) event.preventDefault();
-        });
-        window.addEventListener('pageshow', event => {
-            if (!event.persisted || !saving) return;
-            saving = false;
-            confirmed = false;
-            window.YuMesActionButton.stop(confirmConfiguration);
-            confirmConfiguration.disabled = false;
-            configurationDialog.removeAttribute('aria-busy');
-            configurationDialog.close();
-        });
-    }
 
     const credentialForm = document.querySelector('[data-mcp-credential-form]');
     const credentialSummary = document.querySelector('[data-mcp-credential-summary]');
