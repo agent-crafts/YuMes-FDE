@@ -3403,7 +3403,7 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 16px 0 20px;
+    padding: 0px 0 10px;
     border: 0;
     background: transparent;
 }
@@ -3421,7 +3421,7 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 }
 .profile-workspace .studio-profile-hero h1 {
     margin: 0;
-    font-size: clamp(24px, 3vw, 32px);
+    font-size: clamp(24px, 3vw, 24px);
     font-weight: 650;
     letter-spacing: -.035em;
     overflow-wrap: anywhere;
@@ -3464,14 +3464,11 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
     background: transparent;
     color: var(--accent);
 }
-.profile-workspace-content {
-    padding-top: 20px;
-}
 .profile-workspace-section {
     min-width: 0;
-    padding: 18px;
+    padding: 15px;
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: 8px;
     background: var(--surface);
 }
 .profile-workspace-section + .profile-workspace-section {
