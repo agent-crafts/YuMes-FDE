@@ -10,19 +10,19 @@
     --surface: #ffffff;
     --sidebar: #f7f8fa;
     --sidebar-hover: #edf0f5;
-    --sidebar-selected: #eeedfc;
+    --sidebar-selected: #ecfdf5;
     --subtle: #f7f8fa;
-    --selected: #e9eaf5;
+    --selected: #e8f3ec;
     --line: #e3e8ef;
     --control-line: #8490a3;
-    --accent: #5951c9;
-    --accent-hover: #4840b5;
-    --accent-soft: #eeedfc;
-    --focus: #5951c9;
+    --accent: #047857;
+    --accent-hover: #065f46;
+    --accent-soft: #ecfdf5;
+    --focus: #047857;
     --brand-panel: #f7f8fa;
     --shadow-control: 0 1px 2px #2432470d;
     --shadow-panel: 0 1px 3px #24324708;
     --inverse: #243247;
     --inverse-ink: #f6f8fb;
-    --inverse-muted: #e9eaf5;
+    --inverse-muted: #e3e8ef;
 }
