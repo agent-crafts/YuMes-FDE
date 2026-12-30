@@ -1,4 +1,6 @@
 using Mediator;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Routing;
 using YuMes.Agentic;
 using YuMes.Application;
 using YuMes.Application.McpServers.Queries;
@@ -7,6 +9,11 @@ using YuMes.Domain.Services;
 using YuMes.Web.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.Configure<RouteOptions>(options =>
+{
+    options.LowercaseUrls = true;
+    options.LowercaseQueryStrings = false;
+});
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
@@ -58,6 +65,20 @@ app.Use(async (context, next) =>
     if (context.User.Identity?.IsAuthenticated == true)
     {
         context.Response.Headers.CacheControl = "no-store";
+    }
+
+    // Canonicalize MVC page URLs while preserving query values and non-GET requests.
+    var path = context.Request.Path.Value;
+    if ((HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
+        context.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>() is not null &&
+        path is not null && path.Any(character => character is >= 'A' and <= 'Z'))
+    {
+        var lowercasePath = new PathString(string.Concat(path.Select(character =>
+            character is >= 'A' and <= 'Z' ? char.ToLowerInvariant(character) : character)));
+        var location = context.Request.PathBase.Add(lowercasePath).ToUriComponent() +
+            context.Request.QueryString.ToUriComponent();
+        context.Response.Redirect(location, permanent: true, preserveMethod: true);
+        return;
     }
 
     await next(context);
