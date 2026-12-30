@@ -4,8 +4,8 @@
     <div class="directory-page-header">
         @await Html.PartialAsync("_DirectoryHeading", new YuMes.Web.ViewModels.Shared.DirectoryHeadingModel(
             "disciplines-heading", "Disciplines", "Administration", "Manage disciplines and their assigned agents."))
-        <button class="btn primary" type="button" data-discipline-dialog="discipline-create" aria-haspopup="dialog" aria-controls="discipline-create">
-            @await Html.PartialAsync("_SidebarIcon", "plus") Add discipline
+        <button class="btn primary directory-header-action" aria-label="Add discipline" type="button" data-discipline-dialog="discipline-create" aria-haspopup="dialog" aria-controls="discipline-create">
+            @await Html.PartialAsync("_SidebarIcon", "plus") <span class="directory-action-label">Add discipline</span>
         </button>
     </div>
     @if (TempData["DisciplineNotice"] is string notice)
