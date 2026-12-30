@@ -83,12 +83,12 @@
             <div data-profile-panel="agents" hidden="@(selected != "agents")">
                 <section class="studio-roster directory-list profile-agent-directory" aria-labelledby="model-agents-heading">
                     <div class="studio-group-heading">
-                        <h2 id="model-agents-heading">Assigned agents</h2>
+                        <h2 id="model-agents-heading">Referenced by agents</h2>
                         <div class="studio-roster-controls"><span>@agentCount assigned</span></div>
                     </div>
                     @if (agentCount == 0)
                     {
-                        <div class="studio-empty mcp-server-empty"><h3>No agents assigned</h3></div>
+                        <div class="studio-empty mcp-server-empty"><h3>No agent references available</h3></div>
                     }
                     else
                     {
