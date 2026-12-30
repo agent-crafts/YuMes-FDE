@@ -28,9 +28,13 @@ Application support and maintenance teams investigate incidents, fix defects, fu
 | Support productivity | Resolve more requests with less effort, reducing time to resolution and cost per ticket. |
 | Team intelligence | Coordinate investigations, share findings, and reduce duplicated work and coordination overhead. |
 | Application intelligence | Discover undocumented business rules, application behavior, and technical dependencies from evidence, enabling teams to understand and maintain legacy systems. |
-| Knowledge continuity | Preserve investigation history, traceable decisions, and verified solutions across staff changes; reduce dependency on individuals and accelerate handover and onboarding. |
+| Knowledge continuity | Preserve investigation history and verified solutions across staff changes, reducing dependency on individuals and retaining institutional knowledge. |
+| Intelligent handover and faster onboarding | Help new or reassigned engineers resume work without reconstructing context. |
+| Decision traceability | Preserve who made a decision, why, when, and the evidence available at the time. |
 | Resolution assurance | Assess change impact and effort, verify solutions against request requirements, and reduce rework and maintenance risks. |
-| Continuous improvement | Identify recurring problems, technical debt, modernization priorities, and cost drivers across applications to improve reliability, maintainability, and long-term maintenance costs. |
+| Recurring problem detection | Find related issues and investigate common causes rather than repeatedly addressing symptoms. |
+| Support portfolio intelligence | Understand effort and cost drivers across applications. |
+| Continuous improvement | Identify technical debt and modernization priorities to improve reliability, maintainability, and long-term maintenance costs. |
 
 These business values are hypotheses to validate, not claims of proven benefits or unique features.
 
