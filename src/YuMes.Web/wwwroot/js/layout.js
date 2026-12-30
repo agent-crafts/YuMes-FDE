@@ -1,5 +1,7 @@
 'use strict';
 const menu = document.getElementById('menu');
+const mobileHeaderToggle = document.querySelector('.mobile-sidebar-toggle');
+let navigationTrigger = menu;
 const sidebar = document.getElementById('sidebar');
 const sidebarClose = document.getElementById('sidebar-close');
 const shell = document.querySelector('.shell');
@@ -7,17 +9,22 @@ const mobile = window.matchMedia('(max-width: 720px)');
 function setNavigation(open) {
     document.body.classList.toggle('open', open);
     menu.setAttribute('aria-expanded', String(open));
+    mobileHeaderToggle?.setAttribute('aria-expanded', String(open));
     sidebar.inert = mobile.matches && !open;
     shell.inert = mobile.matches && open;
     if (mobile.matches && open) sidebarClose.focus();
 }
-menu.addEventListener('click', () => setNavigation(menu.getAttribute('aria-expanded') !== 'true'));
-sidebarClose.addEventListener('click', () => { setNavigation(false); menu.focus(); });
+menu.addEventListener('click', () => { navigationTrigger = menu; setNavigation(menu.getAttribute('aria-expanded') !== 'true'); });
+mobileHeaderToggle?.addEventListener('click', () => {
+    navigationTrigger = mobileHeaderToggle;
+    setNavigation(mobileHeaderToggle.getAttribute('aria-expanded') !== 'true');
+});
+sidebarClose.addEventListener('click', () => { setNavigation(false); navigationTrigger.focus(); });
 sidebar.addEventListener('click', event => { if (event.target.closest('a')) setNavigation(false); });
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !document.querySelector('dialog[open]') && document.body.classList.contains('open')) {
         setNavigation(false);
-        menu.focus();
+        navigationTrigger.focus();
     }
 });
 mobile.addEventListener('change', () => setNavigation(false));
