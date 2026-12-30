@@ -29,18 +29,6 @@ public sealed class McpConfigurationFieldsTests
         Assert.Equal(expected, McpConfigurationFields.ValidValues("{\"repository\":\"Repository\"}", json));
     }
 
-    [Theory]
-    [InlineData("github", "repository")]
-    [InlineData("jira", "projectKey")]
-    [InlineData("sentry", "projectId")]
-    public void New_integrations_have_an_editable_default_field(string brand, string key)
-    {
-        var server = McpServer.Create("Integration", "https://example.com/mcp", icon: brand);
-        Assert.True(McpConfigurationFields.TryParseDefinitions(server.ConfigurationFields, out var fields));
-        Assert.Single(fields);
-        Assert.True(fields.ContainsKey(key));
-    }
-
     [Fact]
     public void Empty_definitions_are_rejected()
     {

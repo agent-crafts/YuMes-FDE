@@ -4,7 +4,10 @@
     McpConfigurationFields.TryParseDefinitions(Model.ConfigurationFields, out var fields);
     if (fields.Count == 0)
     {
-        fields = McpConfigurationDefaults.ForBrand(Model.Icon);
+        fields = new Dictionary<string, McpConfigurationField>
+        {
+            [""] = new("", "")
+        };
     }
 }
 <form class="studio-form" asp-controller="McpServers" asp-action="ConfigurationFields"
