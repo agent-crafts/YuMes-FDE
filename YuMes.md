@@ -6,6 +6,8 @@ YuMes ASI (Application Support Intelligence) is an AI-native application support
 
 YuMes is a human-led solution. Its business purpose is to improve team productivity, retain application knowledge, and reduce the cost and risk of maintaining software. Agentic technology is a means to these outcomes, not the product's primary value proposition.
 
+![Traditional Support compared with YuMes ASI: manual investigation and potential knowledge loss versus intelligent collaboration, verified resolution and reviewed, reusable knowledge.](docs/images/agentic/yumes-support-comparison.svg)
+
 The [product definition](README.md#product-definition) establishes the product direction. This vision describes intended experiences and hypotheses, not implemented capabilities, validated commercial claims, or a committed MVP scope.
 
 ## The problem
@@ -18,8 +20,6 @@ Application support and maintenance teams investigate incidents, fix defects, fu
 - Teams struggle to establish why decisions were made, who made them, what has already been tried, and where relevant implementation details live.
 - Changes can have unexpected business and technical consequences.
 - Closing individual tickets does not necessarily prevent recurring problems or reduce the long-term cost of maintenance.
-
-![Traditional Support compared with YuMes ASI: manual investigation and potential knowledge loss versus intelligent collaboration, verified resolution and reviewed, reusable knowledge.](docs/images/agentic/yumes-support-comparison.svg)
 
 ## Target market
 
