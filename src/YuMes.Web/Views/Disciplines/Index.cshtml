@@ -26,7 +26,7 @@
     {
         <section class="studio-roster directory-list" aria-labelledby="discipline-list-heading">
             <div class="studio-group-heading">
-                <h2 id="discipline-list-heading">Discipline directory</h2>
+                <h2 id="discipline-list-heading">Discipline Registry</h2>
                 <div class="studio-roster-controls"><span>@Model.Count @(Model.Count == 1 ? "discipline" : "disciplines")</span></div>
             </div>
             @await Html.PartialAsync("_DirectoryTable", new YuMes.Web.ViewModels.Shared.DirectoryTableModel(

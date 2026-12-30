@@ -1466,7 +1466,6 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 .btn.primary:hover { background: var(--accent-hover); filter: none; }
 .panel, .metric { border-radius: 8px; box-shadow: var(--shadow-panel); }
 .mobile-brand .yumes-brand-mark { color: var(--accent); }
-@media (min-width: 721px) { .shell > main { padding-top: 24px; } }
 
 /* Account action beside the sidebar identity. */
 .identity > div { min-width: 0; }
@@ -1622,7 +1621,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 .sidebar-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (min-width: 721px) {
     body.sidebar-collapsed #sidebar { width: 50px; padding-inline: 5px 12px; }
-    body.sidebar-collapsed .shell { margin-left: 64px; }
+    body.sidebar-collapsed .shell { margin-left: 52px; }
     body.sidebar-collapsed .sidebar-brand-text,
     body.sidebar-collapsed .sidebar-brand-row .os,
     body.sidebar-collapsed #sidebar .navlabel,
