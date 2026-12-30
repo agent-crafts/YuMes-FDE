@@ -15,14 +15,14 @@
     <div class="directory-page-header">
         @await Html.PartialAsync("_DirectoryHeading", new DirectoryHeadingModel(
             "tools-heading", "Tools", "Agent Studio", "Browse and manage tools available to your agents."))
-        @if (owner && type == YuMes.Domain.Enums.ToolType.Native)
+        @if (owner)
         {
             <button type="button" class="btn primary directory-header-action" aria-label="Add native tool" aria-haspopup="dialog" aria-controls="add-tool-dialog" data-add-tool>
                 @await Html.PartialAsync("_SidebarIcon", "plus") <span class="directory-action-label">Add native tool</span>
             </button>
         }
     </div>
-    @if (owner && type == YuMes.Domain.Enums.ToolType.Native)
+    @if (owner)
     {
         @await Html.PartialAsync("_AddToolDialog", false)
     }
@@ -75,7 +75,7 @@
                         <p>@(owner ? "Add an integration, then discover its MCP tools." : "Ask the workspace owner to register an integration.")</p>
                         @if (owner)
                         {
-                            <button type="button" class="btn primary" data-add-tool aria-haspopup="dialog" aria-controls="add-tool-dialog">@await Html.PartialAsync("_SidebarIcon", "tool-mcp") Add integration</button>
+                            <a class="btn primary" asp-controller="McpServers" asp-action="Index" asp-route-projectId="@project?.Id">@await Html.PartialAsync("_SidebarIcon", "tool-mcp") Manage integrations</a>
                         }
                     }
                     else if (type == YuMes.Domain.Enums.ToolType.Mcp && selected is not null)
