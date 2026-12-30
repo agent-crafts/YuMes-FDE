@@ -3265,7 +3265,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 5px 12px;
-        align-items: center;
+        align-items: flex-start;
     }
     .discipline-directory .directory-heading-copy { display: contents; }
     .discipline-directory .directory-eyebrow { grid-column: 1 / -1; grid-row: 1; margin: 0; }
