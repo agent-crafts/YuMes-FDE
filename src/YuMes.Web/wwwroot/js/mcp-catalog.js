@@ -1,4 +1,46 @@
 (() => {
+    document.querySelectorAll('[data-project-fields-editor]').forEach(editor => {
+        const rows = editor.querySelector('[data-project-fields-rows]');
+        const json = editor.querySelector('[data-project-fields-json]');
+        const add = editor.querySelector('[data-field-add]');
+        const save = editor.querySelector('[data-field-save]');
+        const sync = () => {
+            const fields = Object.create(null);
+            const keys = [...rows.querySelectorAll('[data-field-key]')];
+            keys.forEach(key => {
+                key.setCustomValidity(key.value && keys.filter(other => other.value === key.value).length > 1
+                    ? 'Keys must be unique.' : '');
+            });
+            rows.querySelectorAll('[data-project-field-row]').forEach(row => {
+                const key = row.querySelector('[data-field-key]').value;
+                const label = row.querySelector('[data-field-label]').value.trim();
+                const placeholder = row.querySelector('[data-field-placeholder]').value.trim();
+                row.querySelector('[data-field-label]').setCustomValidity(label ? '' : 'Enter a label name.');
+                if (key) fields[key] = { label, placeholder };
+            });
+            json.value = JSON.stringify(fields);
+            add.disabled = keys.length >= 20;
+        };
+        add.addEventListener('click', () => {
+            if (rows.children.length >= 20) return;
+            const row = editor.querySelector('[data-project-field-template]').content.firstElementChild.cloneNode(true);
+            rows.append(row);
+            sync();
+            row.querySelector('[data-field-key]').focus();
+        });
+        rows.addEventListener('click', event => {
+            const button = event.target.closest('[data-field-delete]');
+            if (!button) return;
+            button.closest('[data-project-field-row]').remove();
+            sync();
+            add.focus();
+        });
+        editor.addEventListener('input', sync);
+        editor.addEventListener('submit', sync);
+        sync();
+        save.disabled = false;
+    });
+
     const credentialForm = document.querySelector('[data-mcp-credential-form]');
     const credentialSummary = document.querySelector('[data-mcp-credential-summary]');
     const updateCredential = document.querySelector('[data-mcp-credential-update]');

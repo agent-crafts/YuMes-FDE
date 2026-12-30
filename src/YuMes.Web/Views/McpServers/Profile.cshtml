@@ -231,8 +231,28 @@
                 </section>
                 <section class="panel studio-profile-panel mcp-project-configuration" aria-labelledby="project-fields-heading">
                     <h2 id="project-fields-heading">Project configuration</h2>
-                    <p class="studio-profile-description">The project uses the integration endpoint and transport shown above. Manage its authentication below.</p>
-                    <p>Tool arguments are supplied when an agent invokes a tool.</p>
+                    <p class="studio-profile-description">Define the non-secret fields available for project configuration. These definitions are shared across projects using this integration.</p>
+                    @if (User.IsInRole("Owner"))
+                    {
+                        <partial name="~/Views/McpServers/Forms/_ProjectConfigurationFields.cshtml" model="Model" />
+                    }
+                    else
+                    {
+                        YuMes.Domain.Services.McpConfigurationFields.TryParseDefinitions(Model.ConfigurationFields, out var definitions);
+                        @if (definitions.Count == 0)
+                        {
+                            <p>No project configuration fields have been defined.</p>
+                        }
+                        else
+                        {
+                            <dl class="studio-metadata">
+                                @foreach (var field in definitions)
+                                {
+                                    <div><dt>@field.Value.Label</dt><dd>@field.Key</dd></div>
+                                }
+                            </dl>
+                        }
+                    }
                 </section>
                 <section class="panel studio-profile-panel mcp-project-credentials" aria-labelledby="credential-heading">
                     <h2 id="credential-heading">Project credentials</h2>

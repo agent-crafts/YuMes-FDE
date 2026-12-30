@@ -169,6 +169,18 @@ public sealed class McpServersController(
     }
 
     [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
+    [HttpPost("{id:guid}/configuration-fields"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConfigurationFields(Guid id, Guid? projectId, string fields, CancellationToken token)
+    {
+        var saved = ModelState.IsValid &&
+            await sender.Send(new UpdateMcpConfigurationFieldsCommand(id, fields), token);
+        SetToolNotice(saved, saved
+            ? "Project configuration fields saved."
+            : "Unable to save fields. Check unique keys, labels and placeholders, then try again.");
+        return RedirectToAction(nameof(Profile), new { id, projectId, tab = "configurations" });
+    }
+
+    [Authorize(Policy = YuMesAuthentication.OwnerPolicy)]
     [HttpPost("{id:guid}/edit"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(Guid id, string name, string endpoint,
         McpAuthenticationType authenticationType, string icon, CancellationToken token, string? configurationFields = null)

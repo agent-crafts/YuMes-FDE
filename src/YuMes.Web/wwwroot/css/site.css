@@ -1398,3 +1398,45 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     display: block;
     margin-top: 4px;
 }
+
+.project-fields-header,
+.project-fields-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 36px;
+    gap: 8px;
+    align-items: center;
+}
+
+.project-fields-header {
+    font-weight: 600;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+}
+
+.project-fields-rows {
+    display: grid;
+    gap: 8px;
+}
+
+.project-fields-row input {
+    min-width: 0;
+}
+
+@media (max-width: 720px) {
+    .project-fields-header {
+        display: none;
+    }
+
+    .project-fields-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .project-fields-row input {
+        grid-column: 1;
+    }
+
+    .project-fields-row button {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}

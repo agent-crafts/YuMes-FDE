@@ -11,3 +11,5 @@ Catalog agent tool assignments provide defaults when a project agent is initiali
 The integration defines the shared MCP endpoint and transport. Each project manages its own authentication credentials and integration availability. Tool discovery reads the server's advertised tool schemas. Assignments and authorization determine which tools an agent may use.
 
 Tool arguments are supplied by the agent at invocation time. Legacy project configuration fields are not required for activation and are not injected into tool arguments. Existing stored values are retained for compatibility.
+
+Owners can define shared non-secret project configuration fields in the integration's Configurations tab. Each field has a unique key, a display label and an optional placeholder. Definitions are metadata and do not bind values to MCP tool arguments.
