@@ -1409,7 +1409,6 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 
 .project-fields-header {
     font-weight: 600;
-    border-bottom: 1px solid var(--line);
     padding-bottom: 8px;
 }
 
