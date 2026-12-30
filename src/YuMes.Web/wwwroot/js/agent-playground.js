@@ -88,13 +88,13 @@
         const modelLabel = document.getElementById('playground-model');
         const defaultModelText = modelLabel?.textContent ?? '';
 
-        function showVersion(number, model) {
+        function showVersion(number, model, effort) {
             if (!versionLabel || !persistent) return;
             versionLabel.textContent = !number ? defaultVersionText
                 : 'v' + number + (activeVersion && number !== activeVersion
                     ? ' · pinned (active v' + activeVersion + ')' : ' · pinned');
             // The footer shows the model the selected conversation actually runs on.
-            if (modelLabel) modelLabel.textContent = number && model ? model : defaultModelText;
+            if (modelLabel) modelLabel.textContent = number && model ? model + ' · Reasoning effort: ' + (effort || 'Default') : defaultModelText;
         }
 
         // Conversation loading is exclusive: while it runs, sending, resetting and switching are blocked, and a
@@ -265,7 +265,7 @@
                 picker.value = selectedId && items.some(item => item.id === selectedId) ? selectedId : '';
                 picker.disabled = !!current || !!loadingConversation;
                 const selected = items.find(item => item.id === picker.value);
-                if (selected) showVersion(selected.versionNumber, selected.model);
+                if (selected) showVersion(selected.versionNumber, selected.model, selected.reasoningEffort);
                 return items;
             } catch { /* The list is a convenience; sending still works without it. */ }
         }
@@ -316,7 +316,7 @@
             renderOlderControl(!!detail.hasOlderMessages);
             messages.scrollTop = messages.scrollHeight;
             conversationId = detail.id;
-            showVersion(detail.versionNumber, detail.model);
+            showVersion(detail.versionNumber, detail.model, detail.reasoningEffort);
             showUpgrade(detail.newerVersion, detail.versionNumber);
         }
 
@@ -410,7 +410,7 @@
                 messages.replaceChildren(welcome.cloneNode(true));
                 prompt.value = '';
                 resizePrompt();
-                showVersion(result.versionNumber, result.model);
+                showVersion(result.versionNumber, result.model, result.reasoningEffort);
                 showUpgrade(null);
                 status.textContent = idleStatus;
                 await refreshConversations(conversationId);
