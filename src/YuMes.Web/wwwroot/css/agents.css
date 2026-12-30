@@ -3268,22 +3268,22 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 }
 
 @media (max-width: 720px) {
-    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory) .directory-page-header {
+    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory, .agent-directory) .directory-page-header {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 5px 12px;
         align-items: flex-start;
     }
-    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory) .directory-heading-copy { display: contents; }
-    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory) .directory-eyebrow { grid-column: 1 / -1; grid-row: 1; margin: 0; }
-    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory) .directory-page-header h1 { grid-column: 1; grid-row: 2; margin: 0; }
-    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory) .directory-description { grid-column: 1 / -1; grid-row: 3; margin: 0; }
-    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory) .directory-header-action {
+    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory, .agent-directory) .directory-heading-copy { display: contents; }
+    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory, .agent-directory) .directory-eyebrow { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory, .agent-directory) .directory-page-header h1 { grid-column: 1; grid-row: 2; margin: 0; }
+    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory, .agent-directory) .directory-description { grid-column: 1 / -1; grid-row: 3; margin: 0; }
+    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory, .agent-directory) .directory-header-action {
         grid-column: 2; grid-row: 2;
         width: 40px; height: 40px; padding: 0;
         display: grid; place-items: center;
     }
-    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory) .directory-action-label { display: none; }
+    :is(.discipline-directory, .model-directory, .integration-catalog, .tool-directory, .agent-directory) .directory-action-label { display: none; }
 }
 
 .model-directory .directory-table th:nth-child(3) { width: 120px; }
@@ -3393,3 +3393,6 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
         min-height: 44px;
     }
 }
+
+.agent-directory .directory-table th:last-child { width: 110px; }
+.agent-directory .directory-table td:last-child { text-align: left; }
