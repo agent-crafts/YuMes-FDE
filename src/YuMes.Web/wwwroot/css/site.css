@@ -1117,7 +1117,7 @@ html.yumes-loading #yumes-page-loader { display:flex; position:fixed; inset:0; z
     flex: 1 1 auto;
     min-height: 0;
     /* Allow navigation items to use the available width when no scrollbar is needed. */
-    margin-right: -14px;
+    margin-right: -11px;
     padding-right: 5px;
     overflow-y: auto;
     overflow-x: hidden;
@@ -1626,7 +1626,10 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     body.sidebar-collapsed #sidebar .sidebar-navigation nav > :is(a, span[role="link"]) > span,
     body.sidebar-collapsed #sidebar .identity > div,
     body.sidebar-collapsed #sidebar .sidebar-project-selector label { display: none; }
-    body.sidebar-collapsed #sidebar .sidebar-navigation { padding: 0; }
+    body.sidebar-collapsed #sidebar .sidebar-navigation {
+        padding: 0;
+        margin-right: -14px;
+    }
     body.sidebar-collapsed #sidebar .sidebar-navigation nav > :is(a, span[role="link"]) {
         justify-content: center; padding: 9px 0; gap: 0;
     }
