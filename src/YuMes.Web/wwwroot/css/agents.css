@@ -360,7 +360,7 @@ dialog:not(.studio-playground) .studio-form {
 }
 
 dialog:not(.studio-playground) .studio-fields {
-    gap: 16px;
+    gap: 12px;
 }
 
 dialog:not(.studio-playground) .studio-fieldset + .studio-fieldset {
@@ -3285,12 +3285,12 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 
 /* Shared form sizing */
 dialog:not(.studio-playground) .studio-field { gap: 6px; }
-dialog:not(.studio-playground) .studio-field label { font-size: 14px; }
+dialog:not(.studio-playground) .studio-field label { font-size: 13px; }
 dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
     min-height: var(--modal-control-height);
-    padding: 9px 12px;
-    font-size: 15px;
+    padding: 7px 10px;
+    font-size: 14px;
 }
-#model-dialog .model-provider-value { font-size: 15px; padding: 9px 12px; }
+#model-dialog .model-provider-value { font-size: 14px; padding: 7px 10px; }
 #model-dialog .model-effort-options { gap: 8px; }
 #model-dialog .model-effort-option { padding: 8px 10px; font-size: 14px; }
