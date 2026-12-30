@@ -77,7 +77,7 @@
                 <p data-mcp-status-error role="alert" hidden></p>
                 <div class="studio-footer">
                     <button type="button" class="btn" data-mcp-manage-close>Cancel</button>
-                    <partial name="_ActionButton" model='(ActionButtonModel.Delete("Confirm " + statusAction.ToLowerInvariant()) with { Disabled = true })' />
+                    <partial name="_ActionButton" model='(ActionButtonModel.Confirm("Confirm delete", "Deleting…") with { Variant = "studio-danger", Disabled = true })' />
                 </div>
             </form>
         </shared-modal>
