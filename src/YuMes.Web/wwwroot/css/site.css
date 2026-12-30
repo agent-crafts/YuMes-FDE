@@ -1645,3 +1645,26 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 @media (max-width: 720px) { .sidebar-toggle { display: none; } }
 
 #sidebar > .sidebar-brand-row { flex-shrink: 0; }
+
+.sidebar-account-trigger { display: none; }
+.sidebar-account-menu {
+    position: fixed; inset: auto auto 16px 72px; margin: 0; padding: 8px;
+    min-width: 170px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface); color: var(--ink); box-shadow: 0 6px 20px #13231d1c;
+}
+.sidebar-account-menu strong { display: block; padding: 8px 10px; font-size: 13px; }
+.sidebar-account-menu button {
+    width: 100%; text-align: left; padding: 9px 10px; border: 0;
+    border-radius: 6px; background: transparent; color: var(--ink);
+}
+.sidebar-account-menu button:hover { background: var(--sidebar-hover); }
+@media (min-width: 721px) {
+    body.sidebar-collapsed .identity > .user-avatar,
+    body.sidebar-collapsed .identity > .sidebar-signout { display: none; }
+    body.sidebar-collapsed .sidebar-account-trigger {
+        display: grid; place-items: center; padding: 4px; border: 0;
+        border-radius: 50%; background: transparent;
+    }
+    .sidebar-account-trigger:hover { background: var(--sidebar-hover); }
+    .sidebar-account-trigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+}
