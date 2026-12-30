@@ -1491,3 +1491,19 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 .header-ask-yumes { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-size: 13px; font-weight: 600; }
 .header-ask-yumes svg { flex-shrink: 0; }
 @media (max-width: 720px) { .header-ask-yumes { margin-left: auto; white-space: nowrap; } }
+
+/* Shared minimal breadcrumb */
+.crumb { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.crumb-separator { width: 7px; height: 7px; border-top: 1.5px solid var(--control-line); border-right: 1.5px solid var(--control-line); transform: rotate(45deg); flex: 0 0 7px; }
+.crumb a { color: var(--muted); text-decoration: none; }
+.crumb a:hover { color: var(--accent); text-decoration: underline; }
+.crumb b { font-weight: 600; }
+
+.header-ask-yumes {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-height: 36px;
+    background: var(--surface);
+    box-sizing: border-box;
+}
