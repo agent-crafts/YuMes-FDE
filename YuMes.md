@@ -62,16 +62,38 @@ The ticket is the primary unit of work; the supported application is the primary
 Supported request types include incidents, bug reports, service requests, change requests, and enhancements.
 
 ```mermaid
-flowchart TD
-    R["Incoming request"] --> U["Understand"]
-    U --> I["Investigate"]
-    I --> C["Collaborate"]
-    C --> F["Resolve"]
-    F --> V["Validate"]
-    V --> L["Learn from approved outcomes"]
-    L --> K["Application knowledge"]
-    K --> U
-    K --> I
+flowchart TB
+    T["Incoming ticket<br/>Incident · Bug · Service request · Change · Enhancement"]
+    S["Authorized sources<br/>Code · Documentation · Tickets · Telemetry"]
+    K[("Application knowledge<br/>Business rules · Decisions · Verified solutions")]
+
+    subgraph WORK["YuMes ASI — Ticket workspace"]
+        direction LR
+        A["Understand<br/>& investigate"]
+        B["Collaborate<br/>& resolve"]
+        C["Validate<br/>the outcome"]
+        A --> B --> C
+    end
+
+    T --> WORK
+    S --> WORK
+    K -->|Reuse approved knowledge| WORK
+    WORK --> O["Resolution outcome"]
+    WORK --> P["Review & publish<br/>Findings · Evidence · Handover context"]
+    P -->|Authorized, approved artifacts only| K
+
+    classDef input fill:#F1F5F9,stroke:#94A3B8,color:#243447
+    classDef stage fill:#E8F2EA,stroke:#55906A,color:#173D2A,stroke-width:1.5px
+    classDef outcome fill:#E4F3EA,stroke:#36805B,color:#173D2A,stroke-width:1.5px
+    classDef review fill:#FFF7E6,stroke:#C28A34,color:#583B14
+    classDef knowledge fill:#173D2A,stroke:#173D2A,color:#FFFFFF,stroke-width:2px
+
+    class T,S input
+    class A,B,C stage
+    class O outcome
+    class P review
+    class K knowledge
+    style WORK fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,color:#243447
 ```
 
 The lifecycle is illustrative, not a mandatory orchestration sequence. Work can loop, be handed over, or end with an explanation, a recommendation, an approved change, or an evidence-backed conclusion.
