@@ -2,7 +2,7 @@
 
 *Designing, building and operating reliable AI agents.*
 
-Aligned with [M01 in the product roadmap](../../../ROADMAP.md). Learning progress is independent of product implementation status.
+Aligned with [M01 in the product milestones](../../../MILESTONES.md). Learning progress is independent of product implementation status.
 
 | Topic | Subtitle | Existing learning material | Status |
 | --- | --- | --- | --- |

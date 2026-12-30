@@ -48,7 +48,9 @@ The reusable [YuMes.Agentic SDK](sdk/README.md) builds on Microsoft Agent Framew
 
 The existing projects, agents, integrations, and runtime components provide an engineering foundation for the application support direction. Changes to runtime contracts, persistence, and product architecture require separate approval.
 
-## Learning and engineering
+## Product milestones, learning and engineering
+
+See [MILESTONES.md](MILESTONES.md) for incremental product releases and engineering mastery criteria.
 
 See the [Agentic AI Engineering Handbook](learning-hub/handbook/README.md), [progress tracker](learning-hub/handbook/outline.md), and [repository engineering instructions](AGENTS.md).
 
