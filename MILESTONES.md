@@ -32,7 +32,7 @@ Each milestone has two separately tracked outcomes.
 - **Product delivery.** Implement the agreed capabilities, validate the complete user journey and access boundaries, and release a usable increment to an authorized environment. Record the release version, deployment environment and evidence from a post-deployment smoke test or pilot. Deployment requires owner authorization.
 - **Engineering mastery.** Understand the concepts, design with explicit trade-offs, implement in YuMes or a representative lab, validate behavior and demonstrate competency through assessment and reproducible evidence. Record theory, implementation, verification and mastery independently in the [learning tracker](learning-hub/handbook/outline.md).
 
-A milestone is complete when both outcomes have verified evidence and agreed acceptance criteria are met. Deliverable scope, quality thresholds and deployment cadence are agreed incrementally. Security, privacy, human authorization and evaluation apply to every release. Establish usability and outcome baselines early, and measure subsequent releases against them.
+A milestone is complete when both outcomes have verified evidence and agreed acceptance criteria are met. Each release also extends the evaluation suite, execution tracing and durable runtime behavior from the previous release at a level appropriate to its capabilities. Record the evaluation cases, expected results, actual results, configuration identifiers, trace references and recovery test evidence. Reuse earlier regression cases and agree on measurable thresholds incrementally. These are planned requirements; implementation status is recorded separately. Durable runtime means recoverable execution state and safe continuation at explicit boundaries. Execution logs, conversation history and a complete durable workflow address different needs. Deliverable scope, quality thresholds and deployment cadence are agreed incrementally. Security, privacy, human authorization and evaluation apply to every release. Establish usability and outcome baselines early, and measure subsequent releases against them.
 
 ## Milestone details
 
@@ -83,6 +83,12 @@ Learning discipline — [Agent Foundation](learning-hub/handbook/01-agent-founda
 **Acceptance criteria**
 
 Authorized users can define, configure, version, test and reliably execute specialized agents within authorized boundaries. All essential component gaps are resolved, and usability, security and reliability are validated.
+
+**Evaluation, tracing & durable runtime**
+
+- **Agent evaluation** — Evaluate a configured agent on a small set of representative support questions with expected outcomes, including a successful read-only tool call, missing evidence, denied access and a tool failure. Record task success, tool/argument correctness, response schema validity and unsupported claims through assertions and human review. Keep the fixtures and configuration for reuse.
+- **Execution tracing** — Capture a run correlation identifier, agent/version and model identity, model/tool call sequence, elapsed time, outcome and sanitized failure. Use available runtime diagnostics and a development trace for each evaluation case. Do not capture private prompts, secrets or tool payloads by default.
+- **Durable runtime** — Keep execution bounded in-process with deadlines, cancellation and explicit terminal outcomes. Test failure and cancellation, and define the restart behavior for interrupted runs. An interrupted run must not be reported as successful or automatically repeat an external side effect. Persisted execution history and automatic resumption are later increments.
 
 **Release & deployment** — Target `v0.1.0`.
 
@@ -138,6 +144,12 @@ Learning discipline — [Execution & Observability](learning-hub/handbook/02-exe
 
 Authorized users can inspect successful, failed and cancelled executions with accurate agent, version, user and project attribution, correlated tool activity, timing and available model usage. Execution history and usage views use real data; cost estimates distinguish unavailable data from zero. Access boundaries, retention and redaction policies are enforced, and sensitive payloads are not recorded by default.
 
+**Evaluation, tracing & durable runtime**
+
+- **Agent evaluation** — Run the M01 evaluation suite against identified agent versions and repeat representative cases to establish task success, tool reliability, latency, available token usage and estimated cost baselines. Include simulated provider timeouts, tool errors and unavailable usage. Compare results and investigate regressions before release.
+- **Execution tracing** — Persist correlated run records and model/tool spans or equivalent events with timing, status, agent/version, authorized user/project attribution and available usage. Demonstrate successful, failed and cancelled runs through the monitoring experience; protect payloads and distinguish missing usage from zero.
+- **Durable runtime** — Persist execution lifecycle and terminal outcomes independently of the running process. Detect interrupted or orphaned runs after restart and reconcile them to an explicit recoverable or failed state. Verify that recording failures do not falsely report success and retries do not duplicate side effects. Run history alone does not provide workflow resumption.
+
 **Release & deployment** — Target `v0.2.0`.
 
 Deploy real execution history and monitoring for the M01 experience. A user completes a ticket investigation, finds its attributable run and traces authorized tool steps, including a failed execution. An authorized manager sees operational metrics without gaining access to private payloads.
@@ -191,6 +203,12 @@ Learning discipline — [Conversations & Sessions](learning-hub/handbook/03-conv
 **Acceptance criteria**
 
 Authorized users can create, continue and resume conversations across requests and application restarts without reconstructing history manually. Messages and execution outcomes are consistently associated, agent/version continuity rules and context limits are enforced, and failed or interrupted turns are handled predictably. Conversation ownership, project isolation, retention and deletion policies protect stored information. Users cannot read another user's private investigation solely because they share a ticket, application, project, or manager.
+
+**Evaluation, tracing & durable runtime**
+
+- **Agent evaluation** — Evaluate multi-turn ticket scenarios for context continuity, factual consistency, agent/version continuity, context limits and isolation. Reuse M01 cases across follow-up turns. Test concurrent requests, interrupted turns, history deletion and unauthorized access to another user's conversation.
+- **Execution tracing** — Correlate conversation, turn and runtime execution identifiers; retain ordered turn outcomes, context size and agent/version attribution without exposing private content in shared views. Trace a conversation resumed after restart and diagnose a failed turn from authorized records.
+- **Durable runtime** — Persist server-owned conversation history and turn state with stable identifiers and concurrency controls. After restart, resume from the last committed turn and handle interrupted turns explicitly. Test recovery without duplicate messages, tool actions or leaked context. Persisted conversation state does not imply resumption inside an in-flight model call.
 
 **Release & deployment** — Target `v0.3.0`.
 
@@ -248,6 +266,12 @@ Learning discipline — [Knowledge & Context Engineering](learning-hub/handbook/
 
 A support engineer can investigate a representative application support ticket using authorized sources and receive relevant, source-backed findings with explicit evidence gaps. Context remains within defined limits, source provenance and freshness are visible, and unauthorized or revoked information is excluded. Retrieval and grounding quality are validated against agreed use-case-specific criteria.
 
+**Evaluation, tracing & durable runtime**
+
+- **Agent evaluation** — Use representative incidents or bugs with known source evidence and withheld information. Evaluate retrieval relevance, citation accuracy, factual grounding, completeness, unsupported hypotheses and permission-aware evidence selection. Compare direct authorized source access and retrieval strategies where applicable.
+- **Execution tracing** — Associate each investigation run with its authorized ticket/application, source identifiers and versions when available, retrieval query metadata, selected evidence references, context budget and output references. Trace an answer to its sources while excluding restricted content from telemetry.
+- **Durable runtime** — Persist the approved ticket association and reviewable investigation artifacts with provenance. Reopen an interrupted investigation from committed work; re-fetch or revalidate evidence when freshness or access may have changed. Bound retries of transient retrieval failures, and test source deletion, permission revocation and restart without duplicating artifacts.
+
 **Release & deployment** — Target `v0.4.0`.
 
 Deploy a ticket-centered investigation experience for an agreed application and external ticket source. Retrieve authorized context, connect evidence to a source-backed cause hypothesis and generate a reviewable investigation finding. Evaluate representative tickets against the existing manual/Playground baseline.
@@ -302,6 +326,12 @@ Learning discipline — [Skills & Memory](learning-hub/handbook/05-skills-and-me
 **Acceptance criteria**
 
 An engineer can reuse a reviewed, attributable finding from an earlier ticket to investigate a related ticket. Authorized team members can review, correct and revoke shared knowledge. Private conversations stay private. Measure reuse and investigation effort against a baseline. Introduce broader memory and skills capabilities when validated needs justify them.
+
+**Evaluation, tracing & durable runtime**
+
+- **Agent evaluation** — Use paired tickets to measure whether approved knowledge and reusable skills improve accuracy, investigation effort and reuse against a baseline without those capabilities. Assess relevance, stale or contradictory knowledge, review quality, prevention of unauthorized or unreviewed memory retrieval, and skill activation correctness.
+- **Execution tracing** — Trace knowledge/skill selection, identifiers and versions, originating tickets, review or publication records, retrieved evidence and resulting outputs. Retain only authorized metadata and references; private conversation content must remain inaccessible to other users.
+- **Durable runtime** — Persist knowledge drafts, reviews, publications and revisions as explicit recoverable states. Make publication and applicable indexing/retrieval preparation repeatable without duplicate records, and recover interrupted work safely. Recheck source access on reuse; verify correction, revocation, freshness and deletion after restart.
 
 **Release & deployment** — Target `v0.5.0`.
 
@@ -358,6 +388,12 @@ Learning discipline — [Trust & Evaluation](learning-hub/handbook/06-trust-and-
 
 Sensitive actions cannot execute without required authorization and approvals; approval decisions and action outcomes are attributable and reviewable. Representative evaluations produce reproducible results against identified configurations, expose failure cases and regressions, and assess quality, safety, cost and human review burden against agreed criteria.
 
+**Evaluation, tracing & durable runtime**
+
+- **Agent evaluation** — Establish versioned, representative evaluation datasets and reusable regression runs. Combine deterministic checks for permissions, tool contracts and expected outcomes with human-reviewed rubrics for grounding and resolution quality; validate any model-based judge against human assessments. Test prompt injection, unauthorized actions, approval rejection/expiry and quality, cost and latency trade-offs. Agree on acceptance thresholds and record failures.
+- **Execution tracing** — Correlate each evaluation case and run with agent/model/tool configuration, dataset and rubric versions, trace reference, result, reviewer feedback and policy outcome. For sensitive actions trace the approval reference, scope, decision and authorized action outcome in an attributable audit trail.
+- **Durable runtime** — Persist pending approvals and evaluation run progress across restarts. When an approved action resumes, revalidate identity, permissions, scope, expiry and current conditions. Expired or rejected approvals never execute. Checkpoint evaluation batches where needed and prevent duplicate external actions even when outcomes are ambiguous; reconcile or request human review before retrying.
+
 **Release & deployment** — Target `v0.6.0`.
 
 Deploy a review and approval experience for an agreed support action and an evaluation view or reproducible evaluation report for the existing investigation flow. Demonstrate allowed, rejected and unauthorized actions and record quality, safety, cost and human review outcomes.
@@ -412,6 +448,12 @@ Learning discipline — [Multi-Agent Collaboration](learning-hub/handbook/07-mul
 
 Authorized users can select eligible specialists and review attributable findings. If automated delegation is justified, a representative investigation can be delegated with bounded authority, context and resource consumption; failures, cancellation and stopping conditions are enforced without privilege escalation or uncontrolled recursion. Record comparative evaluation evidence for the decision.
 
+**Evaluation, tracing & durable runtime**
+
+- **Agent evaluation** — Compare specialist selection and delegated collaboration with single-agent and deterministic baselines using identical support cases and explicit quality, latency, cost and review-effort criteria. Test conflicting findings, child failures, delegation budgets, stopping conditions and privilege escalation. Enable automatic delegation only if the evidence justifies it.
+- **Execution tracing** — Correlate parent, child and delegation identifiers, chosen specialists and versions, task/authorization references, timing, budget consumption, outcomes and provenance of integrated results. Trace failure propagation and identify which specialist contributed each finding.
+- **Durable runtime** — Where automatic delegation is enabled, persist parent/child task state, bounded delegation inputs or references, committed child results and cancellation state. Simulate a process interruption or child failure; reconcile incomplete tasks, reauthorize resumed work and reuse committed results without uncontrolled repetition or duplicate side effects. Demonstrate these behaviors in a lab even if production delegation remains optional.
+
 **Release & deployment** — Target `v0.7.0`.
 
 Deploy a Virtual Support Team experience with authorized specialists, attributable findings and visible execution lineage. For a representative support case, compare specialist collaboration with a single-agent baseline. Enable automated delegation where the comparison justifies it, and retain a usable specialist-selection experience otherwise.
@@ -465,17 +507,23 @@ Learning discipline — [Missions & Workflows](learning-hub/handbook/08-missions
 
 **Acceptance criteria**
 
-An agreed support workflow can be executed and reviewed with visible progress, attributable deliverables, and required approvals. Where durable execution is justified, interruptions, resumption, cancellation, recovery and retries must be verified without unintended duplicate actions. Assess completion against agreed objectives.
+An agreed support workflow can be executed and reviewed with visible progress, attributable deliverables, and required approvals. For at least one bounded support workflow, interruptions, resumption, cancellation, recovery and retries must be verified without unintended duplicate actions. Assess completion against agreed objectives.
+
+**Evaluation, tracing & durable runtime**
+
+- **Agent evaluation** — Test an end-to-end support workflow against known completion criteria, including interruption at each critical checkpoint, failure injection, retries, rejected approvals, cancellation and duplicate-action prevention. Compare a deterministic orchestration baseline with agentic decisions where applicable; assess completion quality, recovery, time, cost and human effort.
+- **Execution tracing** — Record a workflow/mission identifier, task and attempt identifiers, state transitions, dependencies, checkpoints, approvals, execution traces and attributable deliverables. Use the trace to reconstruct an interrupted workflow and explain recovery decisions without exposing sensitive payloads.
+- **Durable runtime** — Deploy one bounded durable support workflow with persisted task state, explicit checkpoints and human waits. Recover after process restart from the last committed state, recheck authorization, apply bounded retries and use idempotency or reconciliation for external effects. Verify duplicate dispatch, ambiguous outcomes, cancellation and recovery. The implementation can be deterministic, and storage and orchestration technology remain design decisions.
 
 **Release & deployment** — Target `v0.8.0`.
 
-Deploy a repeatable workflow for an agreed support request, such as incident investigation or change assessment, using authorized tools and human checkpoints. Demonstrate progress, review and completion. Introduce durable agent orchestration if necessary for the validated workflow; verify cancellation, recovery and duplicate-action safeguards.
+Deploy a repeatable workflow for an agreed support request, such as incident investigation or change assessment, using authorized tools and human checkpoints. Demonstrate progress, review and completion. Demonstrate durable execution and recovery for the selected workflow; introduce autonomous orchestration only if justified. Verify cancellation, recovery and duplicate-action safeguards.
 
 Deployment evidence — Pending verification.
 
 **Mastery criteria**
 
-Model the workflow as explicit state and transitions, implement or demonstrate durable recovery and idempotent actions, test failures and human checkpoints, and defend orchestration trade-offs using measured support outcomes.
+Model the workflow as explicit state and transitions, implement and demonstrate durable recovery and idempotent actions, test failures and human checkpoints, and defend orchestration trade-offs using measured support outcomes.
 
 Mastery evidence — Tracked separately in the handbook. No completion is assumed here.
 
@@ -521,6 +569,12 @@ Learning discipline — [Forward Deployed Engineering](learning-hub/handbook/09-
 **Acceptance criteria**
 
 An authorized engineer investigates a representative ticket from an existing system and produces a source-backed finding or resolution proposal. Another authorized team member can resume work using explicitly shared artifacts without gaining access to private conversations. Resolution evidence and approved knowledge contributions are traceable to the ticket. Validate improvement against an agreed support baseline.
+
+**Evaluation, tracing & durable runtime**
+
+- **Agent evaluation** — Evaluate shared ticket journeys with multiple support engineers, including handover quality, resolution assurance, decision traceability, knowledge contribution, rework, access isolation and leakage from private conversations. Compare completion and handover effort with earlier releases; verify review and publication policies across users.
+- **Execution tracing** — Connect authorized ticket/application context, reviewed artifacts, decision revisions, handover events, approval references and associated run/workflow traces. Demonstrate that an authorized team member can understand shared progress while private execution details remain restricted.
+- **Durable runtime** — Carry durable workflow and artifact state into collaborative work. Persist review and handover checkpoints, protect against concurrent edits and duplicate publication, and revalidate ownership and permissions when another authorized user resumes shared work. Test restart and ownership changes without exposing private state.
 
 **Release & deployment** — Target `v0.9.0`.
 
@@ -570,6 +624,12 @@ Learning discipline — [Integrated capstone and final assessment](learning-hub/
 **Acceptance criteria**
 
 Support managers and engineers can review evidence-backed recurring issues or improvement opportunities, trace each recommendation to authorized sources, and assess results against agreed baselines. Insights respect application and project access boundaries.
+
+**Evaluation, tracing & durable runtime**
+
+- **Agent evaluation** — Run an integrated regression and representative pilot suite covering earlier releases and recurring-issue or improvement recommendations. Evaluate accuracy, false associations, source provenance, security, reliability, latency, cost per ticket, handover time and verified knowledge reuse against agreed baselines. Review long-term outcome changes and residual risks rather than assuming commercial value.
+- **Execution tracing** — Link authorized portfolio insights to application/ticket evidence and associated execution, workflow, evaluation and review records. Monitor operational reliability, recovery rate, failed runs and available costs; verify retention, redaction, access control and the ability to investigate incidents using traces.
+- **Durable runtime** — Validate production recovery of the integrated runtime, including persisted workflows, approvals, delegated work where enabled and knowledge processing. Checkpoint long-running insight computation where needed. Exercise controlled restart, backup/restore and interrupted external actions; reconcile ambiguous effects, prevent duplicate work, and record recovery targets and observed results.
 
 **Release & deployment** — Target `v1.0.0 candidate`.
 
