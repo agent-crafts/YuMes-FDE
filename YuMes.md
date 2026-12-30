@@ -38,12 +38,6 @@ Application support and maintenance teams investigate incidents, fix defects, fu
 
 These business values are hypotheses to validate, not claims of proven benefits or unique features.
 
-## Target market
-
-The initial market hypothesis is application support and maintenance teams, particularly software services companies, outsourcing companies, managed service providers, and enterprise teams supporting multiple applications.
-
-Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
-
 ## Target work model
 
 The ticket is the primary unit of work; the supported application is the primary unit of accumulated application knowledge.
@@ -63,6 +57,12 @@ Support staff work independently or together with agents, compare options, share
 ### Validate and learn
 
 Review resolution evidence against the request and applicable acceptance criteria. Capture approved findings, decisions, verified solutions, relevant business rules, and handover context so future work starts with better information. Keep source attribution, application scope, review state, and freshness visible; do not treat unverified outputs as authoritative knowledge.
+
+## Target market
+
+The initial market hypothesis is application support and maintenance teams, particularly software services companies, outsourcing companies, managed service providers, and enterprise teams supporting multiple applications.
+
+Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
 
 ## Privacy and collaboration
 
