@@ -37,7 +37,7 @@ Specific integrations, ownership of synchronized records, and application-to-pro
 
 ## Engineering architecture
 
-YuMes is built with .NET 10, ASP.NET Core MVC, EF Core, and PostgreSQL. The application follows a layered architecture with CQRS and vertical slices in the Application layer.
+YuMes is built with .NET 10, ASP.NET Core MVC, EF Core, and PostgreSQL. The application follows a clean architecture with CQRS and vertical slices in the Application layer.
 
 - **Domain** — Entities, business rules, and repository contracts.
 - **Application** — Commands, queries, and application use cases.
