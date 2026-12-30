@@ -1,5 +1,6 @@
 @model YuMes.Application.ProviderModels.Queries.ProviderModelProfile
 @using YuMes.Domain.Enums
+@using YuMes.Web.ViewModels.Shared
 @{
     ViewData["Title"] = Model.Model.DisplayName;
     ViewData["BrowserTitle"] = $"{Model.Model.DisplayName} · Model";
@@ -9,47 +10,34 @@
             ? "agents" : "overview";
     var agentCount = Model.Agents.Count + Model.ProjectAgents.Count;
 }
-<section class="agent-studio studio-profile" aria-labelledby="model-heading">
+<section class="agent-studio studio-profile profile-workspace" aria-labelledby="model-heading">
     @if (TempData["ModelNotice"] is string notice)
     {
         var error = TempData["ModelNoticeError"] is true;
         <partial name="_Toast" model="(notice, error)" />
     }
 
-    <div class="panel">
-        <profile-header>
-            <div class="studio-profile-identity">
-                <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "server")</span>
-                <div>
-                    <h1 id="model-heading">@Model.Model.DisplayName</h1>
-                    <div class="studio-profile-labels">
-                        <span>Model</span>
-                        <span class="studio-pill" data-status="@(Model.Model.IsEnabled ? "Active" : "Disabled")">
-                            @(Model.Model.IsEnabled ? "Enabled" : "Disabled")
-                        </span>
-                    </div>
-                </div>
-            </div>
-            <div class="studio-row-actions">
-                <a class="btn studio-icon-button" asp-action="Edit" asp-route-id="@Model.Model.Id"
-                   asp-route-returnToProfile="true" data-model-dialog aria-label="Edit model"
-                   title="Edit model" aria-haspopup="dialog" aria-controls="model-dialog">
-                    @await Html.PartialAsync("_SidebarIcon", "edit")
-                </a>
-            </div>
-        </profile-header>
-    </div>
-
+    <profile-header>
+        @await Html.PartialAsync("_ProfileIdentity", new ProfileIdentityModel("model-heading", Model.Model.DisplayName, "Model", "server"))
+        <div class="studio-row-actions">
+            <span class="studio-pill" data-status="@(Model.Model.IsEnabled ? "Active" : "Disabled")">@(Model.Model.IsEnabled ? "Enabled" : "Disabled")</span>
+            <a class="btn primary profile-header-action" asp-action="Edit" asp-route-id="@Model.Model.Id"
+               asp-route-returnToProfile="true" data-model-dialog aria-label="Edit model" title="Edit model"
+               aria-haspopup="dialog" aria-controls="model-dialog">
+                @await Html.PartialAsync("_SidebarIcon", "edit") <span class="profile-action-label">Edit model</span>
+            </a>
+        </div>
+    </profile-header>
     <profile-layout data-profile-tabs>
         @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Model profile sections", new[]
         {
             new ProfileNavigationItem("Overview", "overview", Url.Action("Profile", new { id = Model.Model.Id, tab = "overview" })!, selected == "overview"),
             new ProfileNavigationItem("Agents", "agents", Url.Action("Profile", new { id = Model.Model.Id, tab = "agents" })!, selected == "agents")
         }))
-        <div class="studio-profile-stack">
-            <div class="studio-profile-stack" data-profile-panel="overview" hidden="@(selected != "overview")">
-                <section class="panel studio-profile-panel" aria-labelledby="model-information-heading">
-                    <h2 id="model-information-heading">Model information</h2>
+        <div class="profile-workspace-content">
+            <div data-profile-panel="overview" hidden="@(selected != "overview")">
+                <section class="profile-workspace-section" aria-labelledby="model-information-heading">
+                    @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel("model-information-heading", "Model information"))
                     <dl class="studio-metadata">
                         <div><dt>Provider</dt><dd>@Model.Model.Provider</dd></div>
                         <div><dt>Model ID</dt><dd><code>@Model.Model.ModelId</code></dd></div>
@@ -70,98 +58,44 @@
                         </div>
                     }
                 </section>
-
-                <div class="mcp-management-grid">
-                    <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="model-availability-heading">
-                        <h2 id="model-availability-heading">Model availability</h2>
-                        <p>
-                            @(Model.Model.IsEnabled
-                            ? "Available for new agent draft saves."
-                            : "Unavailable for new agent draft saves. Existing versions retain their settings.")
-                        </p>
-                        <div class="mcp-management-actions">
-                            <button type="button" class="btn @(Model.Model.IsEnabled ? "outline-danger" : "outline-primary")"
-                                    data-model-availability-open aria-haspopup="dialog" aria-controls="model-availability-dialog">
-                                @(Model.Model.IsEnabled ? "Disable model" : "Enable model")
-                            </button>
-                        </div>
-                    </section>
-
-                    <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="delete-model-heading">
-                        <h2 id="delete-model-heading">Delete model</h2>
-                        <p>
-                            @(Model.IsReferenced ? "This model is used in agent versions. Disable it instead." : "Delete this model. Its record is retained.")
-                        </p>
-                        <div class="mcp-management-actions">
-                            <span title="@(Model.IsReferenced ? "This model is used in agent versions. Disable it instead." : null)">
-                                <button type="button" class="btn studio-danger" data-model-delete-open
-                                        aria-haspopup="dialog" aria-controls="model-delete-dialog" disabled="@Model.IsReferenced">
-                                    Delete model
-                                </button>
-                            </span>
-                        </div>
-                    </section>
-                </div>
+                <section class="profile-workspace-section" aria-labelledby="model-availability-heading">
+                    @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel("model-availability-heading", "Model availability",
+                        Model.Model.IsEnabled ? "Available for new agent draft saves." : "Unavailable for new agent draft saves. Existing versions retain their settings."))
+                    <div class="profile-workspace-section-action">
+                        <button type="button" class="btn" data-model-availability-open aria-haspopup="dialog" aria-controls="model-availability-dialog">
+                            @(Model.Model.IsEnabled ? "Disable model" : "Enable model")
+                        </button>
+                    </div>
+                </section>
+                <section class="profile-workspace-section" aria-labelledby="delete-model-heading">
+                    @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel("delete-model-heading", "Delete model",
+                        Model.IsReferenced ? "This model is used in agent versions. Disable it instead." : "Delete this model. Its record is retained."))
+                    <div class="profile-workspace-section-action">
+                        <button type="button" class="btn studio-danger" data-model-delete-open aria-haspopup="dialog"
+                                aria-controls="model-delete-dialog" disabled="@Model.IsReferenced">
+                            @await Html.PartialAsync("_SidebarIcon", "trash") Delete model
+                        </button>
+                    </div>
+                </section>
             </div>
-
             <div data-profile-panel="agents" hidden="@(selected != "agents")">
-                <section class="panel studio-profile-panel studio-roster" aria-labelledby="model-agents-heading">
-                    <div class="studio-profile-panel-heading">
-                        <div class="studio-profile-heading-copy">
-                            <h2 id="model-agents-heading">Agents</h2>
-                            <p class="studio-profile-description">Agents assigned to this model.</p>
-                        </div>
-                        <p class="studio-card-role">@agentCount assigned</p>
+                <section class="studio-roster directory-list profile-agent-directory" aria-labelledby="model-agents-heading">
+                    <div class="studio-group-heading">
+                        <h2 id="model-agents-heading">Assigned agents</h2>
+                        <div class="studio-roster-controls"><span>@agentCount assigned</span></div>
                     </div>
                     @if (agentCount == 0)
                     {
-                        <div class="panel studio-empty">
-                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
-                            <h2>No agents assigned</h2>
-                            <p>Agents using this model in their active version.</p>
-                        </div>
+                        <div class="studio-empty mcp-server-empty"><h3>No agents assigned</h3></div>
                     }
                     else
                     {
-                        <ul class="studio-card-grid" role="list" aria-label="Agents assigned to this model">
-                            @foreach (var agent in Model.Agents)
-                            {
-                                <li class="panel studio-agent-card mcp-server-card">
-                                    <div class="studio-person">
-                                        <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
-                                        <div class="mcp-server-identity">
-                                            <h3><a asp-controller="Agents" asp-action="Profile" asp-route-id="@agent.Id">@agent.Name</a></h3>
-                                        </div>
-                                    </div>
-                                    <div class="studio-card-footer">
-                                        <div class="mcp-card-badges">
-                                            <span class="studio-model-badge">Catalog agent</span>
-                                            <span class="studio-model-badge">@(agent.ActiveVersionNumber is int version ? $"Active version {version}" : $"Used in {agent.VersionCount} versions")</span>
-                                        </div>
-                                    </div>
-                                </li>
-                            }
-                            @foreach (var agent in Model.ProjectAgents)
-                            {
-                                <li class="panel studio-agent-card mcp-server-card">
-                                    <div class="studio-person">
-                                        <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
-                                        <div class="mcp-server-identity">
-                                            <h3>
-                                                <a asp-controller="Agents" asp-action="ProjectProfile"
-                                                   asp-route-id="@agent.AgentId" asp-route-projectId="@agent.ProjectId">@agent.AgentName</a>
-                                            </h3>
-                                        </div>
-                                    </div>
-                                    <div class="studio-card-footer">
-                                        <div class="mcp-card-badges">
-                                            <span class="studio-model-badge">Project: @agent.ProjectName</span>
-                                            <span class="studio-model-badge">@(agent.ActiveVersionNumber is int version ? $"Active version {version}" : $"Used in {agent.VersionCount} versions")</span>
-                                        </div>
-                                    </div>
-                                </li>
-                            }
-                        </ul>
+                        var rows = Model.Agents.Select(a => (a.Id, a.Name, (Guid?)null, "Catalog agent",
+                            a.ActiveVersionNumber is int v ? $"Active version {v}" : $"Used in {a.VersionCount} versions"))
+                            .Concat(Model.ProjectAgents.Select(a => (a.AgentId, a.AgentName, (Guid?)a.ProjectId, a.ProjectName,
+                                a.ActiveVersionNumber is int v ? $"Active version {v}" : $"Used in {a.VersionCount} versions")));
+                        @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog("model-agents-heading",
+                            new[] { "Name", "Scope", "Version" }, "_ModelAgentRow", rows.Cast<object>()))
                     }
                 </section>
             </div>
