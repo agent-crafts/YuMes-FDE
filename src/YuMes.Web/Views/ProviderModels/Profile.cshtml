@@ -58,6 +58,7 @@
                         </div>
                     }
                 </section>
+                <div class="model-management-grid">
                 <section class="profile-workspace-section" aria-labelledby="model-availability-heading">
                     @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel("model-availability-heading", "Model availability",
                         Model.Model.IsEnabled ? "Available for new agent draft saves." : "Unavailable for new agent draft saves. Existing versions retain their settings."))
@@ -77,6 +78,7 @@
                         </button>
                     </div>
                 </section>
+                </div>
             </div>
             <div data-profile-panel="agents" hidden="@(selected != "agents")">
                 <section class="studio-roster directory-list profile-agent-directory" aria-labelledby="model-agents-heading">
