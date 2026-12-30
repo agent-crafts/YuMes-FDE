@@ -3309,3 +3309,27 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 .integration-catalog .directory-table td:nth-child(2) .studio-pill { margin-block: 2px; }
 .integration-catalog .directory-list > .studio-group-heading { flex-wrap: wrap; }
 .integration-catalog .studio-roster-controls { margin: 0; align-items: center; }
+
+/* Integration catalog toolbar */
+.integration-catalog .directory-list > .studio-group-heading {
+    min-height: 48px;
+    padding: 8px 14px;
+    gap: 10px;
+}
+.integration-catalog .directory-list .studio-roster-controls { gap: 10px; }
+.integration-catalog .directory-list .studio-role-filter {
+    box-sizing: border-box;
+    width: auto;
+    height: 32px;
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 13px;
+    line-height: 1.3;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+}
+@media (pointer: coarse) {
+    .integration-catalog .directory-list .studio-role-filter { min-height: 44px; }
+}
