@@ -1668,3 +1668,19 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
     .sidebar-account-trigger:hover { background: var(--sidebar-hover); }
     .sidebar-account-trigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 }
+
+/* In the collapsed rail, the logo becomes the expand control on hover or focus. */
+@media (min-width: 721px) {
+    body.sidebar-collapsed .sidebar-brand-row { position: relative; gap: 0; }
+    body.sidebar-collapsed .sidebar-brand-row .sidebar-toggle {
+        position: absolute; inset: 50% auto auto 50%;
+        transform: translate(-50%, -50%);
+        width: 34px; height: 34px; opacity: 0;
+    }
+    body.sidebar-collapsed .sidebar-brand-row:hover .sidebar-toggle,
+    body.sidebar-collapsed .sidebar-brand-row .sidebar-toggle:focus-visible { opacity: 1; }
+    body.sidebar-collapsed .sidebar-brand-row:hover .brand .yumes-brand-mark,
+    body.sidebar-collapsed .sidebar-brand-row:has(.sidebar-toggle:focus-visible) .brand .yumes-brand-mark {
+        visibility: hidden;
+    }
+}
