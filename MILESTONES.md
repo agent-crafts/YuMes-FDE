@@ -82,7 +82,10 @@ Learning discipline — [Agent Foundation](learning-hub/handbook/01-agent-founda
 
 **Acceptance criteria**
 
-Authorized users can define, configure, version, test and reliably execute specialized agents within authorized boundaries. All essential component gaps are resolved, and usability, security and reliability are validated.
+- **Project administrators** — Configure, version, test and enable specialist agents and their authorized tools, so the team has reliable, reusable support assistants.
+- **Support engineers** — Select an enabled agent in the Playground, investigate a representative ticket through an approved tool and receive a useful response.
+- **Project administrators and support engineers** — Verify that agents execute only within authorized project and tool boundaries, including denied access, unavailable dependencies and cancellation.
+- **Release reviewers** — Confirm essential component gaps are resolved and usability, security and reliability meet agreed criteria.
 
 **Evaluation, tracing & durable runtime**
 
@@ -132,7 +135,10 @@ Learning discipline — [Execution & Observability](learning-hub/handbook/02-exe
 
 **Acceptance criteria**
 
-Authorized users can inspect successful, failed and cancelled executions with accurate agent, version, user and project attribution, correlated tool activity, timing and available model usage. Execution history and usage views use real data; cost estimates distinguish unavailable data from zero. Access boundaries, retention and redaction policies are enforced, and sensitive payloads are not recorded by default.
+- **Support engineers** — Inspect their authorized execution history and identify why a run succeeded, failed or was cancelled, reducing troubleshooting effort.
+- **Authorized managers** — Review real execution and usage summaries with timing, available token usage and estimated cost to understand support effort. Unknown costs remain distinct from zero.
+- **Authorized operators** — Trace model and tool activity to the relevant agent, version, user and project without exposing restricted payloads.
+- **Release reviewers** — Verify accurate run attribution, access control, retention and redaction.
 
 **Evaluation, tracing & durable runtime**
 
@@ -182,7 +188,10 @@ Learning discipline — [Conversations & Sessions](learning-hub/handbook/03-conv
 
 **Acceptance criteria**
 
-Authorized users can create, continue and resume conversations across requests and application restarts without reconstructing history manually. Messages and execution outcomes are consistently associated, agent/version continuity rules and context limits are enforced, and failed or interrupted turns are handled predictably. Conversation ownership, project isolation, retention and deletion policies protect stored information. Users cannot read another user's private investigation solely because they share a ticket, application, project, or manager.
+- **Support engineers** — Create, continue and resume private investigations across requests and restarts without reconstructing ticket context manually.
+- **Support engineers** — Review their conversation and execution history, continue from the last committed turn and recover predictably from interrupted turns.
+- **Conversation owners** — Manage their history under agreed retention and deletion policies.
+- **Release reviewers** — Verify context limits, agent/version continuity, concurrent turn handling and privacy across users, tickets, applications and projects.
 
 **Evaluation, tracing & durable runtime**
 
@@ -234,7 +243,10 @@ Learning discipline — [Knowledge & Context Engineering](learning-hub/handbook/
 
 **Acceptance criteria**
 
-A support engineer can investigate a representative application support ticket using authorized sources and receive relevant, source-backed findings with explicit evidence gaps. Context remains within defined limits, source provenance and freshness are visible, and unauthorized or revoked information is excluded. Retrieval and grounding quality are validated against agreed use-case-specific criteria.
+- **Support engineers** — Open a representative application support ticket and investigate it using authorized ticket details, code, documentation and operational evidence.
+- **Support engineers** — Receive relevant findings with source references, possible causes, missing information and explicit uncertainties, enabling informed next steps.
+- **Support engineers** — Inspect source provenance and freshness, and verify a finding against accessible evidence.
+- **Release reviewers** — Measure retrieval relevance and grounding against agreed cases, enforce context limits and exclude revoked or unauthorized evidence.
 
 **Evaluation, tracing & durable runtime**
 
@@ -285,7 +297,10 @@ Learning discipline — [Skills & Memory](learning-hub/handbook/05-skills-and-me
 
 **Acceptance criteria**
 
-An engineer can reuse a reviewed, attributable finding from an earlier ticket to investigate a related ticket. Authorized team members can review, correct and revoke shared knowledge. Private conversations stay private. Measure reuse and investigation effort against a baseline. Introduce broader memory and skills capabilities when validated needs justify them.
+- **Support engineers** — Reuse approved, attributable findings, business rules and verified solutions from earlier tickets to reduce repeated investigation.
+- **Authorized knowledge contributors and reviewers** — Submit, review, publish, correct and revoke application knowledge while preserving evidence and review history.
+- **Support teams** — Benefit from shared application knowledge without receiving access to private conversations or restricted sources.
+- **Release reviewers** — Measure knowledge reuse and investigation effort against a baseline. Introduce broader memory and skills where their value is demonstrated.
 
 **Evaluation, tracing & durable runtime**
 
@@ -336,7 +351,10 @@ Learning discipline — [Trust & Evaluation](learning-hub/handbook/06-trust-and-
 
 **Acceptance criteria**
 
-Sensitive actions cannot execute without required authorization and approvals; approval decisions and action outcomes are attributable and reviewable. Representative evaluations produce reproducible results against identified configurations, expose failure cases and regressions, and assess quality, safety, cost and human review burden against agreed criteria.
+- **Support engineers** — Review agent findings and resolution evidence, and request approval for a sensitive support action.
+- **Authorized approvers** — Review the proposed action, evidence and scope, then approve or reject it before execution. Decisions and outcomes remain attributable.
+- **Support leads** — Review reproducible evaluation results and understand quality, safety, cost, regressions and human review effort.
+- **Release reviewers** — Verify agreed quality criteria and demonstrate that denied, expired or unauthorized actions cannot execute.
 
 **Evaluation, tracing & durable runtime**
 
@@ -386,7 +404,10 @@ Learning discipline — [Multi-Agent Collaboration](learning-hub/handbook/07-mul
 
 **Acceptance criteria**
 
-Authorized users can select eligible specialists and review attributable findings. If automated delegation is justified, a representative investigation can be delegated with bounded authority, context and resource consumption; failures, cancellation and stopping conditions are enforced without privilege escalation or uncontrolled recursion. Record comparative evaluation evidence for the decision.
+- **Support engineers** — Select authorized specialist agents to investigate different aspects of a support request and review their attributable findings.
+- **Support engineers** — Use coordinated specialist results where automated delegation demonstrates value, with clear evidence, uncertainties and execution boundaries.
+- **Support leads** — Compare specialist collaboration with single-agent and deterministic approaches to assess quality, cost and effort.
+- **Release reviewers** — Verify bounded authority, context and resource usage, cancellation and failure handling without privilege escalation or uncontrolled recursion. Enable automated delegation only where justified.
 
 **Evaluation, tracing & durable runtime**
 
@@ -437,7 +458,10 @@ Learning discipline — [Missions & Workflows](learning-hub/handbook/08-missions
 
 **Acceptance criteria**
 
-An agreed support workflow can be executed and reviewed with visible progress, attributable deliverables, and required approvals. For at least one bounded support workflow, interruptions, resumption, cancellation, recovery and retries must be verified without unintended duplicate actions. Assess completion against agreed objectives.
+- **Support engineers** — Start an agreed support workflow, follow its progress and review attributable deliverables through completion.
+- **Support engineers and authorized approvers** — Review human checkpoints and approve sensitive actions within their roles.
+- **Support leads** — Assess workflow completion, quality and effort against the agreed objectives.
+- **Authorized operators** — Recover a bounded workflow after interruption, resume or cancel it, and verify retries do not repeat external actions unintentionally.
 
 **Evaluation, tracing & durable runtime**
 
@@ -488,7 +512,10 @@ Learning discipline — [Forward Deployed Engineering](learning-hub/handbook/09-
 
 **Acceptance criteria**
 
-An authorized engineer investigates a representative ticket from an existing system and produces a source-backed finding or resolution proposal. Another authorized team member can resume work using explicitly shared artifacts without gaining access to private conversations. Resolution evidence and approved knowledge contributions are traceable to the ticket. Validate improvement against an agreed support baseline.
+- **Support engineers** — Investigate a ticket from an existing system and produce a source-backed finding or resolution proposal.
+- **Authorized team members** — Share reviewed artifacts and resume work during handover without reconstructing investigation context or gaining access to private conversations.
+- **Support leads and authorized reviewers** — Review attributable decisions, resolution evidence and approved knowledge contributions linked to the ticket.
+- **Release reviewers** — Measure handover and resolution outcomes against an agreed support baseline and verify privacy, team permissions and source access.
 
 **Evaluation, tracing & durable runtime**
 
@@ -533,7 +560,10 @@ Learning discipline — [Integrated capstone and final assessment](learning-hub/
 
 **Acceptance criteria**
 
-Support managers and engineers can review evidence-backed recurring issues or improvement opportunities, trace each recommendation to authorized sources, and assess results against agreed baselines. Insights respect application and project access boundaries.
+- **Support managers** — Review evidence-backed recurring issues, effort and cost drivers across authorized applications to prioritize support improvements.
+- **Engineering leads** — Inspect maintainability, reliability and technical debt opportunities with attributable evidence to inform improvement decisions.
+- **Support engineers** — Use related ticket findings and verified application knowledge to investigate recurring problems and propose preventive actions.
+- **Support managers and release reviewers** — Compare improvement outcomes with agreed baselines, trace recommendations to authorized sources and verify application and project access boundaries.
 
 **Evaluation, tracing & durable runtime**
 
