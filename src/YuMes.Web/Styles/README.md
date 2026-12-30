@@ -10,7 +10,7 @@ The workspace uses a light workspace foundation with warm off-white (#F5F7F2) na
 
 ## Compact dialogs
 
-Use the shared native `dialog` styles and `--modal-*` tokens in `site.css` for form and confirmation dialogs. Default width is 460px, padding 24px, controls 42px (44px for coarse pointers), and gap 16px. Shared form fields use 14px labels and 15px input text. Specialized dialogs retain their own widths. Keep wide draft editors and the Playground workspace at their existing specialized dimensions. Avoid duplicating control sizing in individual features; keep feature CSS for layout and behavior only.
+Use the shared native `dialog` styles and `--modal-*` tokens in `site.css` for form and confirmation dialogs. Default width is 460px, padding 20px, controls 38px (44px for coarse pointers), and gap 12px. Shared form fields use 13px labels and 14px input text. Specialized dialogs retain their own widths. Keep wide draft editors and the Playground workspace at their existing specialized dimensions. Avoid duplicating control sizing in individual features; keep feature CSS for layout and behavior only.
 
 ## Button loading
 
