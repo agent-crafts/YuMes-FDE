@@ -199,6 +199,7 @@
     }
 
     function openProfile() {
+        window.YuMesNameConfirmation?.initialize(dialog);
         dialog.querySelectorAll('[data-model-settings]').forEach(initializeModelSettings);
         dialog.querySelectorAll('[data-instruction-tabs]').forEach(initializeInstructionEditor);
         dialog.showModal();
