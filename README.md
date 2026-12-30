@@ -37,14 +37,6 @@ YuMes complements existing systems rather than replacing them.
 
 Specific integrations, ownership of synchronized records, and application-to-project mapping remain design decisions.
 
-## Product principles
-
-- Human-led assistance with accountability for decisions, external commitments, and sensitive actions.
-- Private by default, collaborative by design: share selected, reviewed artifacts through explicit authorization.
-- Enforce permissions, source confidentiality, and tenant isolation server-side.
-- Ground findings in attributable evidence and distinguish verified facts, assumptions, and unknowns.
-- Complement existing work systems and favor bounded, verifiable agent execution.
-
 ## Engineering architecture and progress
 
 YuMes uses .NET 10, ASP.NET Core MVC, PostgreSQL, Microsoft Agent Framework, and Microsoft.Extensions.AI. Its reusable [YuMes.Agentic SDK](sdk/README.md) separates application-facing contracts from framework and provider details and remains independent of the product domain.
