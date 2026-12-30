@@ -31,7 +31,7 @@
                 <div class="studio-roster-controls"><span>@Model.Count @(Model.Count == 1 ? "discipline" : "disciplines")</span></div>
             </div>
             @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
-                "discipline-list-heading", new[] { "Name", "Agents" }, "_DisciplineDirectoryRow", Model.Cast<object>())))
+                "discipline-list-heading", new[] { "Name", "Agents" }, "_DisciplineDirectoryRow", Model.Cast<object>()))
         </section>
     }
     <shared-modal id="discipline-create" aria-labelledby="discipline-create-title">
