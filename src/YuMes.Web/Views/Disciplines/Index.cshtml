@@ -2,11 +2,8 @@
 @{ ViewData["Title"] = "Disciplines"; }
 <section class="agent-studio discipline-directory" aria-labelledby="disciplines-heading">
     <div class="directory-page-header">
-        <div>
-            <p class="directory-eyebrow">Administration</p>
-            <h1 id="disciplines-heading">Disciplines</h1>
-            <p class="directory-description">Manage disciplines and their assigned agents.</p>
-        </div>
+        @await Html.PartialAsync("_DirectoryHeading", new YuMes.Web.ViewModels.Shared.DirectoryHeadingModel(
+            "disciplines-heading", "Disciplines", "Administration", "Manage disciplines and their assigned agents."))
         <button class="btn primary" type="button" data-discipline-dialog="discipline-create" aria-haspopup="dialog" aria-controls="discipline-create">
             @await Html.PartialAsync("_SidebarIcon", "plus") Add discipline
         </button>
@@ -34,7 +31,7 @@
             </div>
             @await Html.PartialAsync("_DirectoryTable", new YuMes.Web.ViewModels.Shared.DirectoryTableModel(
                 "discipline-list-heading", new[] { "Name", "Description", "Agents" },
-                "_DisciplineDirectoryRow", Model))
+                "_DisciplineDirectoryRow", Model.Cast<object>()))
         </section>
     }
     <shared-modal id="discipline-create" aria-labelledby="discipline-create-title">
