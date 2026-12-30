@@ -5,8 +5,8 @@
     var disabled = Model.Status == AgentStatus.Disabled;
     var statusAction = disabled ? "Enable" : "Disable";
 }
-<div class="mcp-management-grid">
-    <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="agent-availability-heading">
+<div class="model-management-grid">
+    <section class="profile-workspace-section studio-management-panel" aria-labelledby="agent-availability-heading">
         <h2 id="agent-availability-heading">Agent availability</h2>
         @if (Model.ProjectId is null)
         {
@@ -42,11 +42,11 @@
     </section>
     @if (User.IsInRole("Owner"))
     {
-    <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="agent-deletion-heading">
+    <section class="profile-workspace-section studio-management-panel" aria-labelledby="agent-deletion-heading">
         <h2 id="agent-deletion-heading">Delete agent</h2>
         <p>Remove this agent from the catalog and all projects. Its record and version history are retained.</p>
         <div class="mcp-management-actions">
-            <a class="btn studio-danger" asp-action="Delete" asp-route-id="@Model.Id" asp-route-projectVersions="@projectVersions" data-agent-dialog-link aria-controls="agent-profile-dialog">Delete agent</a>
+            <a class="btn studio-danger" asp-action="Delete" asp-route-id="@Model.Id" asp-route-projectVersions="@projectVersions" data-agent-dialog-link aria-controls="agent-profile-dialog">@await Html.PartialAsync("_SidebarIcon", "trash") Delete agent</a>
         </div>
     </section>
     }
