@@ -167,13 +167,9 @@
                 <partial name="_UserAvatar" model="@YuMes.Web.ViewModels.Shared.AvatarViewModel.FromSession(User)" />
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <button type="button" class="sidebar-account-trigger" popovertarget="sidebar-account-menu" aria-label="Account menu for @sidebarName">
+                    <button type="button" class="sidebar-account-trigger" aria-label="Expand sidebar" title="Expand sidebar" aria-controls="sidebar">
                         <partial name="_UserAvatar" model="@YuMes.Web.ViewModels.Shared.AvatarViewModel.FromSession(User)" />
                     </button>
-                    <div id="sidebar-account-menu" class="sidebar-account-menu" popover>
-                        <strong>@sidebarName</strong>
-                        <button type="button" data-sidebar-signout>Sign out</button>
-                    </div>
                 }
                 <div>
                     <strong>@sidebarName</strong>
