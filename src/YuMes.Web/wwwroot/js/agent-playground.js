@@ -94,7 +94,7 @@
                 : 'v' + number + (activeVersion && number !== activeVersion
                     ? ' · pinned (active v' + activeVersion + ')' : ' · pinned');
             // The footer shows the model the selected conversation actually runs on.
-            if (modelLabel) modelLabel.textContent = number && model ? model + ' · Reasoning effort: ' + (effort || 'Default') : defaultModelText;
+            if (modelLabel) modelLabel.textContent = number && model ? model + ' · ' + (effort || 'Default') : defaultModelText;
         }
 
         // Conversation loading is exclusive: while it runs, sending, resetting and switching are blocked, and a
