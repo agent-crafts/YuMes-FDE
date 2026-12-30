@@ -1,0 +1,129 @@
+@using YuMes.Domain.Services
+@using YuMes.Domain.Enums
+@using YuMes.Web.ViewModels.Shared
+@model YuMes.Application.ProjectMcpServers.Queries.ProjectIntegrationPage
+@{
+    ViewData["Title"] = Model.Integration.Name;
+    var integration = Model.Integration;
+    McpConfigurationFields.TryParseDefinitions(integration.ConfigurationFields, out var fields);
+    var values = McpConfigurationFields.ReadValues(integration.ConfigurationValues);
+}
+<section class="agent-studio" aria-labelledby="project-integration-heading">
+    <a class="btn" asp-controller="Projects" asp-action="Profile" asp-route-id="@Model.ProjectId" asp-route-tab="integrations">Back to project</a>
+    <div class="studio-group-heading">
+        <div><h1 id="project-integration-heading">@integration.Name</h1><p>@Model.ProjectName · Project integration</p></div>
+    </div>
+    @if (TempData["ProjectMcpServerCredentialNotice"] is string notice)
+    {
+        <partial name="_Toast" model='(notice, TempData["ProjectMcpServerCredentialNoticeError"] is true)' />
+    }
+    <div class="studio-profile-stack">
+        <section class="panel studio-profile-panel">
+            <h2>Overview</h2>
+            <dl class="studio-metadata">
+                <div><dt>Status</dt><dd>@(integration.IsEnabled ? "Enabled" : "Disabled")</dd></div>
+                <div><dt>Endpoint</dt><dd style="overflow-wrap:anywhere">@integration.Endpoint</dd></div>
+                <div><dt>Authentication</dt><dd>@integration.AuthenticationType</dd></div>
+            </dl>
+            <form asp-action="Status" asp-route-projectId="@Model.ProjectId" asp-route-serverId="@integration.ServerId" method="post">
+                <input type="hidden" name="enabled" value="@(!integration.IsEnabled ? "true" : "false")" />
+                <input type="hidden" name="confirmationName" value="@integration.Name" />
+                <partial name="_ActionButton" model='(ActionButtonModel.Confirm(integration.IsEnabled ? "Disable integration" : "Enable integration", "Updating…"))' />
+            </form>
+        </section>
+        <section class="panel studio-profile-panel">
+            <h2>Project configuration</h2>
+            <p class="studio-profile-description">Values apply to this project only. The workspace owner manages the field definitions.</p>
+            @if (fields.Count == 0)
+            {
+                <p>No project configuration fields are defined.</p>
+            }
+            else
+            {
+                <form class="studio-form" asp-action="SaveFields" asp-route-projectId="@Model.ProjectId" asp-route-serverId="@integration.ServerId" method="post">
+                    <div class="studio-fields">
+                        @foreach (var field in fields)
+                        {
+                            <div class="studio-field">
+                                <label for="project-value-@field.Key">@field.Value.Label</label>
+                                <input id="project-value-@field.Key" name="values[@field.Key]" maxlength="500"
+                                       placeholder="@field.Value.Placeholder" value="@values.GetValueOrDefault(field.Key)" />
+                            </div>
+                        }
+                    </div>
+                    <div class="studio-footer"><partial name="_ActionButton" model='ActionButtonModel.Save()' /></div>
+                </form>
+            }
+        </section>
+        <section class="panel studio-profile-panel">
+            <h2>Project credentials</h2>
+            @if (integration.AuthenticationType == McpAuthenticationType.None)
+            {
+                <p>Anonymous connection. No credentials required.</p>
+            }
+            else
+            {
+                <p>@(integration.HasCredential ? "Credential configured." : "No credential configured.")</p>
+                <form class="studio-form" asp-action="Credential" asp-route-projectId="@Model.ProjectId" asp-route-serverId="@integration.ServerId" method="post">
+                    <div class="studio-fields">
+                        @if (integration.AuthenticationType == McpAuthenticationType.BearerToken)
+                        {
+                            <div class="studio-field"><label for="token">Bearer token</label><input id="token" name="bearerToken" type="password" autocomplete="new-password" required /></div>
+                        }
+                        else if (integration.AuthenticationType == McpAuthenticationType.Basic)
+                        {
+                            <div class="studio-field"><label for="username">Username</label><input id="username" name="username" autocomplete="off" required /></div>
+                            <div class="studio-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" required /></div>
+                        }
+                        else if (integration.AuthenticationType == McpAuthenticationType.ApiKey)
+                        {
+                            <div class="studio-field"><label for="header">Header name</label><input id="header" name="apiKeyHeader" value="X-API-Key" required /></div>
+                            <div class="studio-field"><label for="api-key">API key</label><input id="api-key" name="apiKey" type="password" autocomplete="new-password" required /></div>
+                        }
+                        <div class="studio-field"><label for="expiry">Expiration date (UTC, optional)</label><input id="expiry" name="expirationDate" type="date" /></div>
+                    </div>
+                    <div class="studio-footer"><partial name="_ActionButton" model='ActionButtonModel.Save()' /></div>
+                </form>
+                @if (integration.HasCredential)
+                {
+                    <button type="button" class="btn studio-danger" data-integration-dialog="remove-project-credential"
+                            aria-haspopup="dialog" aria-controls="remove-project-credential">Remove credential</button>
+                    <shared-modal id="remove-project-credential" aria-labelledby="remove-project-credential-title">
+                        <form asp-action="Credential" asp-route-projectId="@Model.ProjectId" asp-route-serverId="@integration.ServerId"
+                              method="post" class="studio-form" data-confirmation-save>
+                            <input type="hidden" name="remove" value="true" />
+                            <h2 id="remove-project-credential-title">Remove credential?</h2>
+                            <p>This removes the stored credential for this project.</p>
+                            <div class="studio-footer">
+                                <button type="button" class="btn" data-integration-dialog-close>Cancel</button>
+                                <partial name="_ActionButton" model='ActionButtonModel.Delete("Confirm removal")' />
+                            </div>
+                        </form>
+                    </shared-modal>
+                }
+            }
+        </section>
+        <section class="panel studio-profile-panel">
+            <h2>Connection test</h2>
+            <form asp-action="Test" asp-route-projectId="@Model.ProjectId" asp-route-serverId="@integration.ServerId" method="post">
+                <partial name="_ActionButton" model='ActionButtonModel.Test()' />
+            </form>
+        </section>
+        <section class="panel studio-profile-panel">
+            <h2>Catalog tools</h2>
+            <p class="studio-profile-description">Assign tools from the project agent's Tools tab.</p>
+            @if (Model.Tools.Count == 0)
+            {
+                <p>No tools imported into the catalog.</p>
+            }
+            else
+            {
+                <ul>@foreach (var tool in Model.Tools) { <li>@tool</li> }</ul>
+            }
+        </section>
+    </div>
+</section>
+
+@section Scripts {
+    <script defer src="~/js/mcp-catalog.js" asp-append-version="true"></script>
+}

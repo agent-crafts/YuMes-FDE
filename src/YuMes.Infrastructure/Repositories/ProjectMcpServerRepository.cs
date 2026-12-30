@@ -19,6 +19,7 @@ internal sealed class ProjectMcpServerRepository(YuMesDbContext context, IDbCont
             config == null ? null : config.ExpiresAtUtc)
         {
             Endpoint = server.Endpoint,
+            ConfigurationFields = server.ConfigurationFields,
             ToolCount = context.McpTools.Count(m => m.McpServerId == server.Id &&
                 context.Tools.Any(t => t.Id == m.ToolId && t.Type == ToolType.Mcp && t.IsActive) &&
                 context.ProjectAgents.Any(p => p.ProjectId == projectId && p.Status == AgentStatus.Active &&

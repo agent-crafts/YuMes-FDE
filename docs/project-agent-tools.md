@@ -12,6 +12,8 @@ The integration defines the shared MCP endpoint and transport. Each project mana
 
 Tool arguments are supplied by the agent at invocation time. Legacy project configuration fields are not required for activation and are not injected into tool arguments. Existing stored values are retained for compatibility.
 
-Owners can define shared non-secret project configuration fields in the integration's Configurations tab. Each field has a unique key, a display label and an optional placeholder. Definitions are metadata and do not bind values to MCP tool arguments.
+Owners can define shared non-secret project configuration fields in the integration's Configurations tab. Each field has a unique key, a display label and an optional placeholder. Definitions do not bind values directly to MCP tool arguments.
 
 Project configuration fields are optional. The editor displays one blank row when no fields exist. Owners can save an empty set.
+
+Project integration details are available from the project's Integrations list. Managers enter non-secret values on the project page and manage credentials and availability there. The runtime supplies declared values from enabled integrations as context for agents with authorized tools from that integration. The model uses this context to construct tool arguments. This context does not enforce a remote repository boundary.

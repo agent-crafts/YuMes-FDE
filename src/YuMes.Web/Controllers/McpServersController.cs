@@ -158,6 +158,9 @@ public sealed class McpServersController(
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Profile(Guid id, CancellationToken token, Guid? projectId = null)
     {
+        if (projectId.HasValue)
+            return RedirectToAction("Profile", "ProjectMcpServers", new { serverId = id, projectId });
+
         var profile = await sender.Send(new GetIntegrationProfileQuery(id, projectId, User.IsInRole("Owner")), token);
         if (profile is null) return NotFound();
 
