@@ -34,15 +34,6 @@ Each milestone has two separately tracked outcomes.
 
 A milestone is complete when both outcomes meet the agreed acceptance criteria and have verified evidence.
 
-Each release must advance the following capabilities at an appropriate level.
-
-- **Evaluation** — Extend the regression suite and record results against agreed baselines and quality thresholds.
-- **Tracing** — Record execution and configuration references to support reproducible evaluation and diagnosis.
-- **Durable runtime** — Verify recovery and safe continuation at the boundaries defined for the release.
-- **Governance** — Agree on scope and deployment cadence. Enforce security, privacy and human authorization.
-
-Implementation status is tracked separately.
-
 ## Milestone details
 
 ### M01 — Agent Management & Playground
