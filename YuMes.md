@@ -27,7 +27,7 @@ The initial market hypothesis is application support and maintenance teams, part
 
 Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
 
-## Core product pillars & business value
+## Core Product Pillars
 
 | Product pillar | Business value |
 | --- | --- |
