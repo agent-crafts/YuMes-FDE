@@ -4,14 +4,21 @@ namespace YuMes.Web.ViewModels.Shared;
 
 public sealed record GridColumn(string Label, string? SortKey = null);
 public sealed record GridViewModel(string Url, string HeadingId, string Search, string SearchPlaceholder,
-    string Sort, bool Descending, PageInfo Pagination, IReadOnlyList<GridColumn> Columns,
-    string RowsPartial, object Rows)
+    string Sort, bool Descending, PageInfo? Pagination, IReadOnlyList<GridColumn> Columns,
+    string RowsPartial, object Rows, bool SearchEnabled = true, bool SortingEnabled = true, bool PaginationEnabled = true)
 {
-    public int Page => Pagination.Page;
-    public int Total => Pagination.Total;
-    public int LastPage => Pagination.LastPage;
-    public int FirstRow => Pagination.FirstRow;
-    public int LastRow => Pagination.LastRow;
+    public static GridViewModel ForCatalog(string headingId, string[] columns, string rowsPartial, IEnumerable<object> rows)
+    {
+        return new GridViewModel("", headingId, "", "", "", false, null,
+            columns.Select(label => new GridColumn(label)).ToArray(), rowsPartial, rows.ToArray(),
+            SearchEnabled: false, SortingEnabled: false, PaginationEnabled: false);
+    }
+
+    public int Page => Pagination?.Page ?? 1;
+    public int Total => Pagination?.Total ?? (Rows as object[])?.Length ?? 0;
+    public int LastPage => Pagination?.LastPage ?? 1;
+    public int FirstRow => Pagination?.FirstRow ?? (Total > 0 ? 1 : 0);
+    public int LastRow => Pagination?.LastRow ?? Total;
 
     public IEnumerable<int> VisiblePages()
     {
