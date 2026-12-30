@@ -90,12 +90,6 @@ The differentiation hypothesis is a unified, human-led experience combining tick
 
 Integrations should complement current systems of record and execution rather than require teams to migrate all their tools. The product has a bounded commercial purpose with flexible agentic execution inside authorized tasks.
 
-## Target market
-
-The initial market hypothesis is application support and maintenance teams, particularly software services companies, outsourcing companies, managed service providers, and enterprise teams supporting multiple applications.
-
-Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
-
 ## Success criteria
 
 Product success will be measured through real-world application support and maintenance outcomes.
@@ -111,6 +105,12 @@ Product success will be measured through real-world application support and main
 - Unauthorized access and information disclosure incidents.
 
 Performance will be assessed against established baselines, with measurable targets defined during product validation.
+
+## Target market
+
+The initial market hypothesis is application support and maintenance teams, particularly software services companies, outsourcing companies, managed service providers, and enterprise teams supporting multiple applications.
+
+Potential buyers include support managers, delivery directors, engineering managers, and CTOs. Buyer demand, differentiation, willingness to pay, and pricing require validation.
 
 ## Product evolution
 
