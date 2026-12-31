@@ -15,7 +15,10 @@ public sealed class AskYuMesTests
 
         var answer = await handler.Handle(new AskYuMesCommand("How do I use it?", history), cancellation.Token);
 
-        Assert.Equal("Guidance", answer);
+        Assert.NotNull(answer);
+        Assert.Equal("Guidance", answer.Intro);
+        Assert.Single(answer.Steps);
+        Assert.Single(answer.Suggestions);
         var request = Assert.IsType<AgentRunRequest>(runner.Request);
         Assert.Contains("# YuMes ASI", request.Agent.Instructions);
         Assert.Equal(history, request.History);
@@ -56,7 +59,7 @@ public sealed class AskYuMesTests
         {
             Request = request;
             Token = cancellationToken;
-            return Task.FromResult(new AgentRunResponse("Guidance"));
+            return Task.FromResult(new AgentRunResponse("""{"intro":"Guidance","steps":["Open Agents"],"closing":"","suggestions":["What next?"]}"""));
         }
 
         public Task<AgentRunResponse<T>> RunAsync<T>(
