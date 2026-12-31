@@ -72,6 +72,7 @@ public sealed class YuMesDbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        AiUsageConfiguration.Apply(modelBuilder);
         modelBuilder.ApplyConfiguration(new UserConfiguration());
         modelBuilder.ApplyConfiguration(new AgentConfiguration());
         modelBuilder.ApplyConfiguration(new ToolConfiguration());

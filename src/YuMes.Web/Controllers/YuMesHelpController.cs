@@ -1,3 +1,4 @@
+using YuMes.Application.AiUsage;
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -23,6 +24,10 @@ public sealed class YuMesHelpController(ISender sender, ILogger<YuMesHelpControl
             return answer is null
                 ? BadRequest(new { error = "Enter a question within the allowed length." })
                 : Json(answer);
+        }
+        catch (AiUsageDeniedException exception)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { error = exception.Message });
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {

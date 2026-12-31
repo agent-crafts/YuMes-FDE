@@ -290,6 +290,7 @@
     @if (User.Identity?.IsAuthenticated == true)
     {
         <partial name="_AskYuMes" />
+        <script defer src="~/js/ai-usage.js" asp-append-version="true"></script>
     }
     @await RenderSectionAsync("Scripts", required: false)
 </body>

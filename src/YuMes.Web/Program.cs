@@ -1,3 +1,5 @@
+using YuMes.Application.AiUsage;
+using YuMes.Domain.Repositories;
 using Mediator;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Routing;
@@ -38,6 +40,7 @@ builder.Services.AddAgenticAI(options =>
     options.UseExecutionBudget(budget => budget.MaxToolInvocations = 10);
 });
 
+builder.Services.AddAiUsageLimits();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddYuMesAuthentication(builder.Configuration);
 
@@ -84,6 +87,34 @@ app.Use(async (context, next) =>
     await next(context);
 });
 app.UseMiddleware<ProjectContextMiddleware>();
+app.Use(async (context, next) =>
+{
+    var reservations = context.RequestServices.GetRequiredService<AiUsageReservations>();
+    var completed = false;
+    try
+    {
+        await next(context);
+        completed = context.Response.StatusCode < 400 && !context.RequestAborted.IsCancellationRequested;
+    }
+    finally
+    {
+        if (!completed && reservations.Entries.Count > 0)
+        {
+            var usage = context.RequestServices.GetRequiredService<IAiUsageRepository>();
+            foreach (var entry in reservations.Entries)
+            {
+                try
+                {
+                    await usage.ReleaseAsync(entry, CancellationToken.None);
+                }
+                catch (Exception exception)
+                {
+                    app.Logger.LogWarning(exception, "Could not release an AI usage reservation.");
+                }
+            }
+        }
+    }
+});
 app.MapStaticAssets();
 app.MapControllerRoute("overview", "overview", new { controller = "Home", action = "Index" });
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}")

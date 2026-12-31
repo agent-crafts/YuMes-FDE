@@ -1,0 +1,27 @@
+@model YuMes.Web.Controllers.UserAiUsageViewModel
+@{
+    ViewData["Title"] = "AI usage";
+}
+<section class="agent-studio users-directory">
+    <div class="directory-page-header">
+        <h1>AI usage</h1>
+        <p>Manage the daily message allowance for this user.</p>
+    </div>
+    <div class="panel">
+        <p>Used today (UTC) · @Model.Used</p>
+        <form asp-action="Index" asp-route-userId="@Model.UserId" method="post">
+            <p>
+                <label for="daily-limit">Daily message limit</label>
+                <input id="daily-limit" name="DailyLimit" type="number" min="0" max="10000" required value="@Model.DailyLimit" />
+            </p>
+            <p>
+                <label><input type="checkbox" name="Enabled" value="true" checked="@Model.Enabled" /> Enable AI access</label>
+            </p>
+            <p>
+                <label><input type="checkbox" name="ResetToday" value="true" /> Reset today's usage</label>
+            </p>
+            <button class="btn primary" type="submit">Save</button>
+            <a class="btn" asp-controller="Users" asp-action="Index">Back to users</a>
+        </form>
+    </div>
+</section>
