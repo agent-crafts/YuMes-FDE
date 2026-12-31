@@ -1015,9 +1015,41 @@ dialog:not(.studio-playground) .studio-fieldset legend {
         font-size: 12px;
     }
 
-.playground-conversation-select {
+.playground-conversation-picker {
+    position: relative;
     flex: 0 1 220px;
     min-width: 0;
+}
+
+.playground-conversation-picker::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-75%) rotate(45deg);
+    pointer-events: none;
+}
+
+.playground-conversation-select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    appearance: none;
+    background-image: none;
+    padding-right: 30px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (forced-colors: active) {
+    .playground-conversation-picker::after {
+        border-color: ButtonText;
+    }
 }
 
 .playground-upgrade {
