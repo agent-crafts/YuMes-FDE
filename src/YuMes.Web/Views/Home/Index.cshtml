@@ -9,7 +9,7 @@
 <section class="office-preview agent-studio" aria-labelledby="office-title">
     <div class="directory-page-header office-page-header">
         @await Html.PartialAsync("_DirectoryHeading", new YuMes.Web.ViewModels.Shared.DirectoryHeadingModel(
-            "office-title", "Headquarters", "Workspace", "Explore your support team and its operational status."))
+            "office-title", "Overview", "Workspace", "Explore your support team and its operational status."))
     </div>
     <ul class="office-status-overview" aria-label="Operational status counts">
         @foreach (var status in statuses)
