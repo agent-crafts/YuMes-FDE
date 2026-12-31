@@ -11,9 +11,13 @@
         <h1 id="coming-soon-title">@Model.Title</h1>
         <p class="coming-soon-description">@Model.Description</p>
         <div class="coming-soon-illustration" aria-hidden="true">
-            <span class="coming-soon-ring"></span>
-            <span class="coming-soon-ring"></span>
-            <span class="coming-soon-center"></span>
+            <div class="coming-soon-diagram">
+                <span class="coming-soon-node">@await Html.PartialAsync("_SidebarIcon", "directory")</span>
+                <span class="coming-soon-connector"></span>
+                <span class="coming-soon-node coming-soon-node-active">@await Html.PartialAsync("_SidebarIcon", Model.Icon)</span>
+                <span class="coming-soon-connector"></span>
+                <span class="coming-soon-node">@await Html.PartialAsync("_SidebarIcon", "check")</span>
+            </div>
         </div>
     </div>
     <div class="panel coming-soon-capabilities">
