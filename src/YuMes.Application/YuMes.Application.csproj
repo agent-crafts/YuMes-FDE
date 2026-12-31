@@ -21,6 +21,9 @@
     <None Remove="Work\**" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../README.md" LogicalName="YuMes.Application.AskYuMes.Reference.md" />
+  </ItemGroup>
+  <ItemGroup>
     <Folder Include="Users/Queries/" />
   </ItemGroup>
   <ItemGroup>

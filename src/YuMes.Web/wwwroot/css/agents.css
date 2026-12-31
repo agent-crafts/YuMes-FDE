@@ -3743,3 +3743,9 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 .project-integration-roster .studio-roster-controls {
     flex-wrap: wrap;
 }
+
+.studio-playground .playground-message-body,
+.studio-playground .playground-composer textarea {
+    font-size: 15px;
+    line-height: 1.65;
+}

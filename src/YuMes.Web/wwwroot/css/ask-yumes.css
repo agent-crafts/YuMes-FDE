@@ -1,0 +1,228 @@
+.ask-yumes-dialog {
+    box-sizing: border-box;
+    width: min(960px, 96vw);
+    height: 85dvh;
+    max-width: none;
+    max-height: 96dvh;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 12px 40px #13231d26;
+}
+.ask-yumes-dialog[open] { display: flex; flex-direction: column; }
+.ask-yumes-dialog::backdrop { background: #13231d80; }
+.ask-yumes-dialog.is-expanded { width: 96vw; height: 96dvh; }
+.ask-yumes-heading {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+}
+.ask-yumes-icon, .ask-yumes-welcome-icon, .ask-yumes-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    background: var(--subtle);
+    border-radius: 10px;
+}
+.ask-yumes-icon { width: 36px; height: 36px; }
+.ask-yumes-identity { flex: 1; min-width: 0; }
+.ask-yumes-heading h2, .ask-yumes-welcome h3 { margin: 0; font-size: 16px; }
+.ask-yumes-heading p, .ask-yumes-welcome p {
+    margin: 0px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+.ask-yumes-dialog .ask-yumes-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    min-height: 0;
+    padding: 0;
+}
+.ask-yumes-dialog .ask-yumes-icon-button svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2;
+}
+.ask-yumes-messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    gap: 28px;
+    padding: 24px max(20px, calc((100% - 740px) / 2));
+}
+.ask-yumes-welcome { margin: auto; text-align: center; }
+.ask-yumes-welcome-icon { width: 52px; height: 52px; margin-bottom: 12px; }
+.ask-yumes-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+}
+.ask-yumes-suggestions button {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--accent);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+}
+.ask-yumes-suggestions button:hover { background: var(--subtle); }
+.ask-yumes-message { overflow-wrap: anywhere; }
+.ask-yumes-user {
+    align-self: flex-end;
+    max-width: 85%;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--subtle);
+}
+.ask-yumes-assistant {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+}
+.ask-yumes-avatar { width: 30px; height: 30px; border-radius: 8px; }
+.ask-yumes-message strong { color: var(--accent); font-size: 13px; }
+.ask-yumes-user strong { display: none; }
+.ask-yumes-message p { margin: 3px 0 0; white-space: pre-wrap; line-height: 1.65; }
+.ask-yumes-user p { margin: 0; }
+.ask-yumes-composer {
+    flex: none;
+    padding: 12px max(20px, calc((100% - 740px) / 2));
+    border-top: 1px solid var(--line);
+}
+.ask-yumes-input {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 8px 10px 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+}
+.ask-yumes-input:focus-within { border-color: var(--accent); }
+.ask-yumes-input textarea {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    max-height: 140px;
+    padding: 8px 0;
+    border: 0;
+    outline: none;
+    resize: vertical;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+}
+.ask-yumes-send {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+}
+.ask-yumes-send:disabled { opacity: .5; cursor: wait; }
+.ask-yumes-dialog button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ask-yumes-disclaimer { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.ask-yumes-error { margin: 6px 0 0; color: #a33229; font-size: 13px; }
+.ask-yumes-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+@media (max-width: 600px) {
+    .ask-yumes-dialog, .ask-yumes-dialog.is-expanded {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+    }
+    .ask-yumes-heading { padding: 12px 16px; }
+    .ask-yumes-messages { padding: 16px; }
+    .ask-yumes-composer { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); }
+    .ask-yumes-expand { display: none !important; }
+}
+
+.ask-yumes-message-body { min-width: 0; }
+.ask-yumes-message-body ol { margin: 10px 0; padding-inline-start: 24px; line-height: 1.65; }
+.ask-yumes-message-body li + li { margin-top: 6px; }
+.ask-yumes-message-body > p + p { margin-top: 10px; }
+.ask-yumes-followups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+}
+.ask-yumes-followups-title {
+    flex-basis: 100%;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+.ask-yumes-suggestions button,
+.ask-yumes-followups button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid #86a594;
+    border-radius: 10px;
+    background: #e7f0e9;
+    color: #173d2b;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+}
+.ask-yumes-suggestions button::after,
+.ask-yumes-followups button::after {
+    content: "→";
+    flex: none;
+    font-size: 18px;
+    line-height: 1;
+}
+.ask-yumes-suggestions button:hover,
+.ask-yumes-followups button:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: white;
+}
+
+.ask-yumes-message-body > p,
+.ask-yumes-message-body ol,
+.ask-yumes-input textarea {
+    font-size: 15px;
+    line-height: 1.65;
+}

@@ -1,0 +1,46 @@
+<dialog id="ask-yumes-dialog" class="ask-yumes-dialog" aria-labelledby="ask-yumes-title"
+        data-endpoint="@Url.Action("Ask", "YuMesHelp")">
+    <header class="ask-yumes-heading">
+        <span class="ask-yumes-icon" aria-hidden="true">@await Html.PartialAsync("_YuMesMark", 24)</span>
+        <div class="ask-yumes-identity">
+            <h2 id="ask-yumes-title">Ask YuMes</h2>
+            <p>Your guide to the workspace</p>
+        </div>
+        <button type="button" class="btn ask-yumes-icon-button" data-ask-new aria-label="New chat" title="New chat">
+            @await Html.PartialAsync("_SidebarIcon", "plus")
+        </button>
+        <button type="button" class="btn ask-yumes-icon-button ask-yumes-expand" data-ask-expand
+                aria-label="Expand chat" title="Expand chat" aria-pressed="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg>
+        </button>
+        <button type="button" class="btn ask-yumes-icon-button" data-ask-close aria-label="Close Ask YuMes" title="Close">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m4 4 16 16M20 4 4 20"/></svg>
+        </button>
+    </header>
+    <div class="ask-yumes-messages" role="log" aria-live="polite" aria-label="Conversation">
+        <div class="ask-yumes-welcome">
+            <span class="ask-yumes-welcome-icon" aria-hidden="true">@await Html.PartialAsync("_YuMesMark", 32)</span>
+            <h3>How can I help?</h3>
+            <p>Ask about YuMes or how to use a workspace feature.</p>
+            <div class="ask-yumes-suggestions">
+                <button type="button" data-ask-suggestion>What is YuMes?</button>
+                <button type="button" data-ask-suggestion>How do I create an agent?</button>
+                <button type="button" data-ask-suggestion>How do integrations work?</button>
+            </div>
+        </div>
+    </div>
+    <form class="ask-yumes-composer">
+        @Html.AntiForgeryToken()
+        <label class="ask-yumes-sr-only" for="ask-yumes-question">Your question</label>
+        <div class="ask-yumes-input">
+        <textarea id="ask-yumes-question" name="question" rows="1" maxlength="2000"
+                  placeholder="Ask about YuMes…" required></textarea>
+        <button type="submit" class="ask-yumes-send" aria-label="Send message" title="Send message">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+            </button>
+        </div>
+        <p class="ask-yumes-disclaimer">Conversation clears when you close this window.</p>
+        <p class="ask-yumes-error" role="alert" hidden></p>
+    </form>
+    <template data-ask-avatar><span class="ask-yumes-avatar" aria-hidden="true">@await Html.PartialAsync("_YuMesMark", 18)</span></template>
+</dialog>
