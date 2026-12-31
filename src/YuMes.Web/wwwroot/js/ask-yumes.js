@@ -34,6 +34,10 @@
         if (answer.suggestions.length) {
             const suggestions = document.createElement('div');
             suggestions.className = 'ask-yumes-followups';
+            const title = document.createElement('span');
+            title.className = 'ask-yumes-followups-title';
+            title.textContent = document.documentElement.lang.startsWith('ar') ? 'أسئلة مقترحة' : 'Suggested questions';
+            suggestions.append(title);
             answer.suggestions.forEach(suggestion => {
                 const button = document.createElement('button');
                 button.type = 'button';
