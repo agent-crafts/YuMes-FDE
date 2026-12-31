@@ -189,6 +189,7 @@
     font-size: 13px;
     font-weight: 600;
 }
+.ask-yumes-suggestions button,
 .ask-yumes-followups button {
     display: inline-flex;
     align-items: center;
@@ -205,12 +206,14 @@
     text-align: start;
     cursor: pointer;
 }
+.ask-yumes-suggestions button::after,
 .ask-yumes-followups button::after {
     content: "→";
     flex: none;
     font-size: 18px;
     line-height: 1;
 }
+.ask-yumes-suggestions button:hover,
 .ask-yumes-followups button:hover {
     border-color: var(--accent);
     background: var(--accent);
