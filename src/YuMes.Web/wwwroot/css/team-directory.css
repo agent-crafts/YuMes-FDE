@@ -171,3 +171,76 @@
 
 /* Preserve layout measurements while the initial connections are drawn. */
 .td-tree[data-chart-pending] { visibility: hidden; }
+
+/* Workspace directory and reporting chart. */
+.td-page .directory-page-header { margin-bottom: 18px; }
+.td-chart-panel {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+}
+.td-chart-panel .td-toolbar {
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+}
+.td-chart-panel .td-toolbar h2 { font-size: 17px; font-weight: 600; }
+.td-chart-panel .td-toolbar .sub { font-size: 13px; color: var(--muted); }
+.td-chart-panel .td-canvas {
+    height: clamp(420px, calc(100dvh - 300px), 800px);
+    min-height: 0;
+    background-color: var(--subtle);
+    background-image: radial-gradient(var(--line) 1px, transparent 1px);
+}
+.td-chart-panel .td-footer { padding: 10px 16px; color: var(--muted); }
+.td-chart-panel .td-root {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    align-items: center;
+}
+.td-chart-panel .td-root small { color: #e3ebe2; }
+.td-chart-panel .td-root .td-avatar { background: var(--accent-soft); color: var(--accent); }
+.td-chart-panel .td-member-card {
+    width: 220px;
+    min-width: 220px;
+    max-width: 220px;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow-panel);
+}
+.td-chart-panel .td-member-card .td-node { padding: 2px 0; gap: 10px; }
+.td-chart-panel .td-member-card .td-avatar {
+    width: 36px;
+    height: 36px;
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+.td-chart-panel .td-member-title { color: var(--muted); }
+.td-chart-panel .td-member-footer {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding-top: 7px;
+    border-top: 1px solid var(--line);
+}
+.td-member-meta { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.td-chart-panel .td-member-action {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+}
+.td-chart-panel .td-member-action:hover { background: var(--subtle); }
+.td-chart-panel .td-member-actions { gap: 2px; }
+.td-chart-panel .td-org-member > .td-report-toggle {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--accent);
+}
+@media (max-width: 600px) {
+    .td-chart-panel .td-toolbar, .td-chart-panel .td-footer { padding-inline: 12px; }
+    .td-chart-panel .td-canvas { height: 55dvh; min-height: 300px; }
+}
