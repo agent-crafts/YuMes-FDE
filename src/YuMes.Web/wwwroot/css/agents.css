@@ -1038,16 +1038,23 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     pointer-events: none;
 }
 
-.playground-conversation-select {
+/* Override the shared base-select enhancement for this compact header control. */
+.playground-conversation-picker select:not([multiple]):not([size]) {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     min-width: 0;
+    -webkit-appearance: none;
     appearance: none;
     background-image: none;
     padding-right: 30px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.playground-conversation-picker select::picker-icon {
+    display: none;
 }
 
 @media (forced-colors: active) {
