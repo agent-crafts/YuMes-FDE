@@ -188,3 +188,124 @@
 @media (max-width:720px) {
     .office-insights .office-dock strong { justify-self:end; text-align:right; font-weight:400; }
 }
+
+/* Headquarters workspace. */
+.office-preview {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+}
+.office-preview .office-page-header { margin: 0; }
+.office-preview .office-status-overview {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    overflow: visible;
+    padding: 0;
+}
+.office-preview .office-status-card {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-height: 82px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow-panel);
+}
+.office-preview .office-status-label { font-size: 13px; }
+.office-preview .office-status-card strong {
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 650;
+}
+.office-preview .office-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: 14px;
+    align-items: start;
+}
+.office-preview .office-floor-panel, .office-preview .office-approvals {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow-panel);
+    overflow: hidden;
+}
+.office-preview .office-approvals {
+    position: static;
+    width: auto;
+    max-height: none;
+}
+.office-preview .office-panel-heading {
+    padding: 14px 16px;
+    background: var(--surface);
+}
+.office-preview .office-panel-heading :is(h2, h3) {
+    margin: 0;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 600;
+}
+.office-preview .office-panel-heading small {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 13px;
+}
+.office-preview .office-3d {
+    height: clamp(380px, 58vh, 720px);
+    min-height: 0;
+    background: var(--subtle);
+}
+.office-preview .office-camera-menu .btn,
+.office-preview .office-fullscreen-toggle {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--ink-secondary);
+}
+.office-preview .office-camera-menu .btn:hover,
+.office-preview .office-fullscreen-toggle:hover { background: var(--subtle); color: var(--accent); }
+.office-preview .office-insights { padding: 14px 16px; }
+.office-preview .office-insights-heading h3 { font-size: 16px; font-weight: 600; }
+.office-preview .office-insights-heading small { font-size: 12px; }
+.office-preview .office-dock button {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 10px 12px;
+    background: var(--subtle);
+    border-radius: 8px;
+    text-align: left;
+}
+.office-preview .office-dock button span { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.office-preview .office-dock button strong { text-align: right; font-size: 20px; font-variant-numeric: tabular-nums; }
+.office-preview .office-dock button:hover { border-color: var(--control-line); background: var(--selected); }
+.office-preview .office-approvals-content { padding: 16px; }
+.office-preview .office-approvals-footer { padding: 12px 16px; }
+.office-preview .office-team-summary { margin-top: 0; }
+.office-preview .office-team-summary > .office-insights-heading { margin-bottom: 12px; }
+.office-preview .office-summary-card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow-panel);
+}
+.office-preview .office-summary-person { border-bottom: 1px solid var(--line); }
+.office-preview .office-summary-metrics > div { background: var(--subtle); }
+.office-preview .office-summary-body { gap: 12px; padding: 14px 16px; }
+.office-preview .office-summary-discipline { background: var(--accent-soft); color: var(--accent); }
+.office-preview .office-person-dialog { background: var(--surface); box-shadow: var(--shadow-panel); }
+.office-preview #office-living-panel:fullscreen .office-3d { height: auto; }
+@media (max-width: 1100px) {
+    .office-preview .office-status-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .office-preview .office-workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+    .office-preview { gap: 12px; }
+    .office-preview .office-status-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .office-preview .office-status-card { min-height: 66px; padding: 9px 12px; }
+    .office-preview .office-panel-heading, .office-preview .office-insights { padding: 12px; }
+    .office-preview .office-3d { height: 440px; }
+}
