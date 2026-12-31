@@ -216,3 +216,10 @@
     background: var(--accent);
     color: white;
 }
+
+.ask-yumes-message-body > p,
+.ask-yumes-message-body ol,
+.ask-yumes-input textarea {
+    font-size: 17px;
+    line-height: 1.65;
+}
