@@ -5,16 +5,24 @@
 }
 <main class="entry">
     <section class="studio" aria-label="YuMes ASI support workspace">
-        <a class="brand" asp-controller="Home" asp-action="Index" aria-label="YuMes ASI home"><img src="~/images/yumes-mark.svg" asp-append-version="true" width="30" height="30" alt="" /> YuMes <small>ASI</small></a>
+        <a class="brand" asp-controller="Home" asp-action="Index" aria-label="YuMes ASI home">@await Html.PartialAsync("_YuMesMark", 30) YuMes <small>ASI</small></a>
         <div class="studio-copy"><span class="eyebrow">Application Support Intelligence</span><h2>Your engineering<br />team, in one place.</h2><p>Plan the work, meet your agents, and keep a record of what ships.</p></div>
-        <svg class="floorplan" viewBox="0 0 400 156" aria-hidden="true" focusable="false" fill="none">
-            <g transform="translate(192 13) matrix(1 .42 -1 .42 0 0)" stroke="currentColor" stroke-width="1.7">
-                <path fill="#244438" d="M0 0h170v130H0z"/><path d="M0 48h55m18 0h97M65 0v48m25 0v35m0 15v32M0 90h66"/>
-                <g fill="#52745a"><path d="M12 10h30v15H12zM81 10h24v15H81zM119 10h24v15h-24zM16 59h28v14H16zM103 66h18v25h-18zM136 66h18v25h-18z"/></g>
-                <path stroke="#c6eb96" stroke-dasharray="4 4" d="M25 110h52V38h75"/>
-            </g>
-        </svg>
-        <span class="plate">YUMES STUDIO &nbsp; / &nbsp; FLOOR PLAN 01</span>
+        <div class="workspace-illustration" aria-hidden="true">
+            <svg viewBox="0 0 360 154" fill="none" focusable="false">
+                <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path class="illustration-link" d="M96 77h42m82 0h42" stroke-dasharray="4 4" />
+                    <rect class="illustration-card" x="22" y="45" width="74" height="64" rx="10" />
+                    <path d="M42 62h34v29H42zM49 70h20m-20 7h15m-15 7h11" />
+                    <rect class="illustration-main" x="138" y="34" width="82" height="86" rx="12" />
+                    <rect x="158" y="56" width="42" height="34" rx="7" />
+                    <path d="M179 56v-7m-4 0h8m-17 17v4m26-4v4m-24 10h22m-34-13h4m38 0h4" />
+                    <rect class="illustration-card" x="262" y="45" width="74" height="64" rx="10" />
+                    <circle cx="299" cy="77" r="17" />
+                    <path d="m291 77 6 6 11-13" />
+                </g>
+            </svg>
+        </div>
+        <span class="plate">YuMes ASI <span aria-hidden="true">/</span> Support workspace</span>
     </section>
     <section id="sign-in" class="access" tabindex="-1" aria-labelledby="access-heading">
         <div class="access-inner"><span class="eyebrow">Workspace access</span><h1 id="access-heading">Sign in to YuMes</h1>

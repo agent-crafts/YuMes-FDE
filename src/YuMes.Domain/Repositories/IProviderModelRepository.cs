@@ -16,7 +16,13 @@ public interface IProviderModelRepository : IGenericRepository<ProviderModel>
 }
 
 public sealed record ProviderModelAgentSummary(
-    Guid Id, string Name, int VersionCount, int? ActiveVersionNumber);
+    Guid Id, string Name, int VersionCount, int? ActiveVersionNumber)
+{
+    public string? DisciplineName { get; init; }
+}
 
 public sealed record ProviderModelProjectAgentSummary(
-    Guid AgentId, Guid ProjectId, string AgentName, string ProjectName, int VersionCount, int? ActiveVersionNumber);
+    Guid AgentId, Guid ProjectId, string AgentName, string ProjectName, int VersionCount, int? ActiveVersionNumber)
+{
+    public string? DisciplineName { get; init; }
+}

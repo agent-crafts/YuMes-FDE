@@ -1,4 +1,5 @@
 @using YuMes.Domain.Enums
+@using YuMes.Web.ViewModels.Shared
 @model YuMes.Web.ViewModels.Projects.ProjectProfileViewModel
 @{
     var project = Model.Project;
@@ -11,37 +12,35 @@
     var selected = ViewData["OpenAssignMembers"] is true ? "Members" :
         tabs.FirstOrDefault(tab => string.Equals(tab, Context.Request.Query["tab"].ToString(), StringComparison.OrdinalIgnoreCase)) ?? "Overview";
 }
-<section class="agent-studio studio-profile" aria-labelledby="project-heading">
+<section class="agent-studio studio-profile profile-workspace project-workspace-profile" aria-labelledby="project-heading">
     @if (TempData["ProjectNotice"] is string notice)
     {
         var error = TempData["ProjectNoticeError"] is true;
         <partial name="_Toast" model="(notice, error)" />
     }
-    <div class="panel">
-        <profile-header>
-            <div class="studio-person">
+    <profile-header>
+            <div class="studio-profile-identity">
                 <span class="studio-icon">
                     @if (!string.IsNullOrWhiteSpace(project.LogoUrl) && YuMes.Web.ViewModels.Projects.ProjectForm.IsSafeLogo(project.LogoUrl))
                     { <img src="@project.LogoUrl" alt="" width="32" height="32" referrerpolicy="no-referrer" /> }
                     else { @await Html.PartialAsync("_SidebarIcon", "overview") }
                 </span>
-                <div><h1 id="project-heading">@project.Name</h1><span class="studio-pill" data-status="Active">Active</span></div>
+                <div><h1 id="project-heading">@project.Name</h1><div class="studio-profile-labels"><span>Project</span><span class="studio-pill" data-status="Active">Active</span></div></div>
             </div>
             @if (canManage)
             {
             <div class="studio-row-actions">
-                <button class="btn studio-icon-button" type="button" data-project-dialog="project-edit-@project.Id" aria-label="Edit project" title="Edit project" aria-haspopup="dialog">@await Html.PartialAsync("_SidebarIcon", "edit")</button>
+                <button class="btn primary profile-header-action" type="button" data-project-dialog="project-edit-@project.Id" aria-label="Edit project" title="Edit project" aria-haspopup="dialog">@await Html.PartialAsync("_SidebarIcon", "edit") <span class="profile-action-label">Edit project</span></button>
             </div>
             }
-        </profile-header>
-    </div>
+    </profile-header>
     <profile-layout>
         @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Project profile sections", tabs.Select(tab => new ProfileNavigationItem(tab, tab == "Overview" ? "overview" : tab == "Members" ? "users" : tab == "Agents" ? "agents" : "tool-mcp", Url.Action("Profile", new { id = project.Id, tab = tab.ToLowerInvariant() })!, selected == tab, ProjectTab: tab.ToLowerInvariant())).ToArray()))
-        <div>
+        <div class="profile-workspace-content">
             <div class="studio-profile-stack" data-project-profile-panel="overview" hidden="@(selected != "Overview")">
-            <section class="panel studio-profile-panel" aria-labelledby="about-heading">
-                <h2 id="about-heading">About</h2>
-                <p class="studio-profile-description">@(project.Description ?? "No description added.")</p>
+            <section class="profile-workspace-section" aria-labelledby="about-heading">
+                @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel("about-heading", "About"))
+                <p class="profile-workspace-facts">@(project.Description ?? "No description added.")</p>
                 <dl class="studio-metadata">
                     @if (canManage)
                     {
@@ -54,11 +53,11 @@
             </section>
             @if (User.IsInRole("Owner"))
             {
-            <section class="panel studio-profile-panel" aria-labelledby="manage-heading">
-                <h2 id="manage-heading">Manage project</h2>
+            <section class="profile-workspace-section" aria-labelledby="manage-heading">
+                @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel("manage-heading", "Delete project"))
                 <div class="studio-profile-management"><div>
                     <p>Remove the project from available projects. Its record is retained.</p>
-                    <button class="btn studio-danger-link" type="button" data-project-dialog="project-delete-@project.Id" aria-haspopup="dialog">Delete project</button>
+                    <button class="btn studio-danger" type="button" data-project-dialog="project-delete-@project.Id" aria-haspopup="dialog">@await Html.PartialAsync("_SidebarIcon", "trash") Delete project</button>
                 </div></div>
             </section>
             }
@@ -69,52 +68,111 @@
                 <partial name="_ProjectAgents" model="@(ViewData["ProjectAgents"] as IReadOnlyList<YuMes.Domain.Repositories.ProjectAgentSummary> ?? Array.Empty<YuMes.Domain.Repositories.ProjectAgentSummary>())" />
             </div>
             <div class="studio-profile-stack" data-project-profile-panel="members" hidden="@(selected != "Members")">
-    <section class="panel studio-profile-panel studio-roster" aria-labelledby="assigned-heading">
-        <div class="studio-profile-panel-heading"><div class="studio-profile-heading-copy"><h2 id="assigned-heading">Assigned members</h2><p class="studio-profile-description">Workspace members assigned to this project.</p></div><div class="studio-row-actions">@if (canManage) { <button class="btn primary studio-icon-button" type="button" data-project-dialog="project-assign" aria-label="Assign members" title="Assign members" aria-haspopup="dialog" aria-controls="project-assign">@await Html.PartialAsync("_SidebarIcon", "plus")</button> }</div></div>
+    <section class="studio-roster directory-list profile-agent-directory" aria-labelledby="assigned-heading">
+        <div class="studio-group-heading">
+            <h2 id="assigned-heading">Assigned members</h2>
+            <div class="studio-roster-controls">
+                <span>@Model.Members.Count @(Model.Members.Count == 1 ? "member" : "members")</span>
+                <button class="btn primary studio-icon-button" type="button" data-project-dialog="project-assign" aria-label="Assign members" title="Assign members" aria-haspopup="dialog" aria-controls="project-assign">
+                    @await Html.PartialAsync("_SidebarIcon", "plus")
+                </button>
+            </div>
+        </div>
         @if (Model.Members.Count == 0)
         {
-            <div class="panel studio-empty"><strong>No members assigned</strong><p>Assign workspace members to this project.</p></div>
+            <div class="studio-empty mcp-server-empty"><h3>No members assigned</h3><p>Assign workspace members to this project.</p></div>
         }
         else
         {
-            <ul class="studio-card-grid project-member-cards" role="list" aria-label="Assigned members list">
-                @foreach (var member in Model.Members.OrderByDescending(m => m.Role == UserRole.ProjectManager))
-                {
-                    <li class="panel studio-agent-card mcp-server-card project-member-card">
-                        <div class="studio-person project-member-identity">
-                            @await Html.PartialAsync("_UserAvatar", new YuMes.Web.ViewModels.Shared.AvatarViewModel(member.DisplayName, member.PictureUrl))
-                            <div class="mcp-server-identity"><h3>@YuMes.Web.Formatting.AccountName.ForDisplay(member.DisplayName)</h3><p class="studio-card-role">@member.Email</p></div>
-                        </div>
-                        <div class="studio-card-footer">
-                            <div class="mcp-card-badges">
+            <div class="server-grid-scroll">
+                <table class="server-grid-table directory-table" aria-labelledby="assigned-heading">
+                    <thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Actions</th></tr></thead>
+                    <tbody>
+                    @foreach (var member in Model.Members.OrderByDescending(m => m.Role == UserRole.ProjectManager))
+                    {
+                        <tr>
+                            <td><div class="directory-name">
+                                @await Html.PartialAsync("_UserAvatar", new YuMes.Web.ViewModels.Shared.AvatarViewModel(member.DisplayName, member.PictureUrl))
+                                <div class="directory-name-copy"><strong>@YuMes.Web.Formatting.AccountName.ForDisplay(member.DisplayName)</strong><span class="directory-subtext">@member.Email</span></div>
+                            </div></td>
+                            <td>
                                 @if (User.IsInRole("Owner") && member.Role != UserRole.ProjectManager)
                                 {
                                     <select class="project-card-role-select" data-project-role-change="project-role-@member.UserId" aria-label="Project role for @member.DisplayName">
-                                        <option value="User">User</option>
-                                        <option value="ProjectManager">Project Manager</option>
+                                        <option value="User">User</option><option value="ProjectManager">Project Manager</option>
                                     </select>
                                 }
-                                else
+                                else { <span class="studio-model-badge">@(member.Role == UserRole.ProjectManager ? "Project Manager" : "User")</span> }
+                            </td>
+                            <td>
+                                @if (member.Role != UserRole.ProjectManager)
                                 {
-                                    <span class="studio-model-badge">Role: @(member.Role == UserRole.ProjectManager ? "Project Manager" : "User")</span>
+                                    <button class="btn studio-icon-button studio-danger-link" type="button" data-project-dialog="project-remove-@member.UserId" aria-label="Remove @member.DisplayName" aria-haspopup="dialog" aria-controls="project-remove-@member.UserId" title="Remove member">
+                                        @await Html.PartialAsync("_SidebarIcon", "trash")
+                                    </button>
                                 }
-                            </div>
-                            @if (canManage && member.Role != UserRole.ProjectManager)
-                            {
-                                <button class="btn studio-icon-button studio-danger-link" type="button" data-project-dialog="project-remove-@member.UserId" aria-label="Remove @member.DisplayName" aria-haspopup="dialog" aria-controls="project-remove-@member.UserId" title="Remove member">@await Html.PartialAsync("_SidebarIcon", "trash")</button>
-                            }
-                        </div>
-                    </li>
-                }
-            </ul>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
         }
     </section>
             </div>
             <div class="studio-profile-stack" data-project-profile-panel="integrations" hidden="@(selected != "Integrations")">
-                <section class="panel studio-profile-panel project-integration-roster" aria-labelledby="project-integrations-heading">
-                    <h2 id="project-integrations-heading">Integrations</h2>
-                    <p class="studio-profile-description">Manage integrations available to this project, configure their credentials, and review their availability, expiration status, and tools.</p>
-                    <partial name="~/Views/ProjectMcpServers/_List.cshtml" model="@(new YuMes.Web.ViewModels.Integrations.ProjectMcpServerListModel(project.Id, project.Name, Model.Integrations))" />
+                <section class="studio-roster directory-list project-integration-roster" aria-labelledby="project-integrations-heading">
+                    <div class="studio-group-heading">
+                        <h2 id="project-integrations-heading">Integration catalog</h2>
+                        <div class="studio-roster-controls">
+                            <span role="status" data-project-integration-count>@Model.Integrations.Count @(Model.Integrations.Count == 1 ? "integration" : "integrations")</span>
+                            @if (Model.Integrations.Count > 0)
+                            {
+                                <select class="studio-role-filter" aria-label="Filter integrations by status" data-project-integration-filter>
+                                    <option value="all">All statuses</option>
+                                    <option value="enabled">Enabled</option>
+                                    <option value="disabled">Disabled</option>
+                                </select>
+                            }
+                        </div>
+                    </div>
+                    @if (Model.Integrations.Count == 0)
+                    {
+                        <div class="studio-empty mcp-server-empty">
+                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "tool-mcp")</span>
+                            <h3>No integrations registered</h3>
+                            <p>Ask the workspace owner to register an integration.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="server-grid-scroll">
+                            <table class="server-grid-table directory-table" aria-labelledby="project-integrations-heading">
+                                <thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Tools</th></tr></thead>
+                                <tbody>
+                                @foreach (var item in Model.Integrations)
+                                {
+                                    <tr data-project-integration-status="@(item.IsEnabled ? "enabled" : "disabled")">
+                                        <td><div class="directory-name">
+                                            <span class="directory-icon" aria-hidden="true">@await Html.PartialAsync("_McpServerIcon", item.Icon)</span>
+                                            <div class="directory-name-copy">
+                                                <a asp-controller="ProjectMcpServers" asp-action="Profile" asp-route-projectId="@project.Id" asp-route-serverId="@item.ServerId">@item.Name</a>
+                                                @if (Uri.TryCreate(item.Endpoint, UriKind.Absolute, out var endpoint))
+                                                { <span class="directory-subtext">@endpoint.Host</span> }
+                                            </div>
+                                        </div></td>
+                                        <td><span class="studio-pill" data-status="@(item.IsEnabled ? "Active" : "Disabled")">@(item.IsEnabled ? "Enabled" : "Disabled")</span></td>
+                                        <td>@item.ToolCount</td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="studio-empty mcp-server-empty" data-project-integration-empty hidden>
+                            <h3>No matching integrations</h3>
+                            <button type="button" class="btn" data-project-integration-clear>Clear filter</button>
+                        </div>
+                    }
                 </section>
             </div>
             }
@@ -127,7 +185,7 @@
         <dialog class="studio-profile-dialog" id="project-remove-@member.UserId" aria-labelledby="project-remove-title-@member.UserId">
             <form class="studio-form" asp-action="Remove" asp-route-id="@project.Id" method="post" data-agent-save>
                 <input type="hidden" name="userId" value="@member.UserId" />
-                <div class="studio-dialog-heading"><h2 id="project-remove-title-@member.UserId">Remove member?</h2></div>
+                <partial name="_ModalHeading" model='new ModalModel($"project-remove-title-{member.UserId}", "Remove member?", "trash")' />
                 <div class="studio-delete-message">
                     <p>Removes this member's assignment to @project.Name. Their user account and other project assignments are retained.</p>
                     <dl class="studio-metadata studio-confirmation-details">
@@ -138,7 +196,7 @@
                 @await Html.PartialAsync("_DeleteNameConfirmation", ($"project-remove-confirmation-{member.UserId}", member.DisplayName, "member"))
                 <div class="studio-footer">
                     <button type="button" class="btn" data-close-project-dialog>Cancel</button>
-                    <button type="submit" class="btn studio-danger"><partial name="_SaveButtonIndicator" /> Remove member</button>
+                    <partial name="_ActionButton" model='(ActionButtonModel.Confirm("Confirm remove", "Removing…") with { Variant = "studio-danger", Disabled = true })' />
                 </div>
             </form>
         </dialog>
@@ -228,7 +286,7 @@
     </shared-modal>
     <dialog class="studio-profile-dialog" id="project-edit-@project.Id" aria-labelledby="project-edit-title-@project.Id">
         <form class="studio-form" asp-action="Edit" asp-route-id="@project.Id" method="post" data-agent-save>
-            <div class="studio-dialog-heading"><h2 id="project-edit-title-@project.Id">Edit project</h2></div>
+            <partial name="_ModalHeading" model='new ModalModel($"project-edit-title-{project.Id}", "Edit project", "edit")' />
             @await Html.PartialAsync("_ProjectFields", ($"project-edit-{project.Id}", project.Name, project.Description, project.LogoUrl))
             <div class="studio-footer">
                 <button type="button" class="btn" data-close-project-dialog>Cancel</button>
@@ -244,21 +302,19 @@
     {
     <dialog class="studio-profile-dialog" id="project-delete-@project.Id" aria-labelledby="project-delete-title-@project.Id">
         <form class="studio-form" asp-action="Delete" asp-route-id="@project.Id" method="post" data-agent-save>
-            <div class="studio-dialog-heading"><h2 id="project-delete-title-@project.Id">Delete project?</h2></div>
+            <partial name="_ModalHeading" model='new ModalModel($"project-delete-title-{project.Id}", "Delete project?", "trash")' />
             @await Html.PartialAsync("_DeleteConfirmationDetails", ("Removes the project from the available projects. Its record and existing member assignments are retained, but it can no longer be edited or managed in Projects.", project.Name))
                     @await Html.PartialAsync("_DeleteNameConfirmation", ($"project-confirmation-{project.Id}", project.Name, "project"))
             <div class="studio-footer">
                 <button type="button" class="btn" data-close-project-dialog>Cancel</button>
-                <button type="submit" class="btn studio-danger">
-                    <partial name="_SaveButtonIndicator" />
-                    Delete project
-                </button>
+                <partial name="_ActionButton" model='(ActionButtonModel.Confirm("Confirm delete", "Deleting…") with { Variant = "studio-danger", Disabled = true })' />
             </div>
         </form>
     </dialog>
     }
 </section>
 @section Scripts {
+    <script defer src="~/js/delete-name-confirmation.js" asp-append-version="true"></script>
     <script defer src="~/js/projects.js" asp-append-version="true"></script>
     @if (canManage)
     {

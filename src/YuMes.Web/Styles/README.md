@@ -4,9 +4,13 @@ The shared Razor layout uses local Tailwind utilities for sidebar navigation. Th
 
 From this web project directory, run `npm ci` and then `npm run css:watch` while editing Razor classes. For a one-time production build, run `npm run css:build`. Keep the generated `wwwroot/css/utilities.css` alongside the sources so a normal .NET build or publish does not require Node.js. Use complete utility class names in Razor so the scanner can find them.
 
+## Visual identity
+
+The workspace uses a light workspace foundation with warm off-white (#F5F7F2) navigation and white (#FFFFFF) canvas, forest typography and a Forest Green (#23553C) accent, inspired by Attio and Stripe. `wwwroot/css/theme.css` defines shared semantic tokens and is loaded by both authenticated and authentication layouts. Use `--paper`, `--surface`, `--subtle`, `--line`, and the ink tokens for neutral surfaces and text; reserve `--accent` for primary actions and meaningful interaction. Use visible labels in addition to color for statuses. Existing role, operational, validation, syntax-highlight, and connector-brand colors remain independent of the brand palette. Use the existing YuMes mark with `currentColor` for inline branding and the standalone SVG/PNG variants for standalone assets. Keep the current navigation, routes, permissions, and responsive behavior intact. The light-mode refresh does not introduce a new application-wide dark mode.
+
 ## Compact dialogs
 
-Use the shared native `dialog` styles and `--modal-*` tokens in `site.css` for form and confirmation dialogs. Default width is 460px, padding 16px, controls 34px (44px for coarse pointers), and gap 8px. Keep wide draft editors and the Playground workspace at their existing specialized dimensions. Avoid duplicating control sizing in individual features; keep feature CSS for layout and behavior only.
+Use the shared native `dialog` styles and `--modal-*` tokens in `site.css` for form and confirmation dialogs. Default width is 460px, padding 20px, controls 38px (44px for coarse pointers), and gap 12px. Shared form fields use 13px labels and 14px input text. Specialized dialogs retain their own widths. Keep wide draft editors and the Playground workspace at their existing specialized dimensions. Avoid duplicating control sizing in individual features; keep feature CSS for layout and behavior only.
 
 ## Button loading
 
@@ -25,3 +29,7 @@ Integration brand glyphs are locally served SVGs. Prefer original full-color art
 ## Sidebar navigation
 
 The [YuMes prototype](https://agent-crafts.github.io/YuMes-Prototype/) defines the approved sidebar group order: Workspace, Project Management, Agent Studio, Administration and Settings. Use production routes for existing pages, preserve their role visibility and active state, and represent planned destinations as disabled entries without links. The existing project selector and authenticated account footer remain live; the prototype's mock data and functionality are not part of the production layout.
+
+## Directory tables
+
+Integrations, Models and Disciplines use the shared `_ServerGrid`, `_DirectoryHeading`, and `_DirectoryName` partials. `GridViewModel.ForCatalog` disables search, sorting and pagination. Member management enables all three features with server-backed data. Catalogs retain their own row partials and any domain-specific filters. Tables scroll horizontally within their containers on narrow screens.

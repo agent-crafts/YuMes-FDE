@@ -14,7 +14,10 @@ public interface IAgentRepository : IGenericRepository<Agent>
 }
 
 /// <summary>Global catalog identity and published catalog version.</summary>
-public sealed record AgentSummary(Guid Id, string Name, string DisciplineName, int? ActiveVersionNumber, string? ActiveModel, string? Description = null);
+public sealed record AgentSummary(Guid Id, string Name, string DisciplineName, int? ActiveVersionNumber, string? ActiveModel, string? Description = null)
+{
+    public int ToolCount { get; init; }
+}
 
 public enum AgentSaveResult { Saved, NotFound, DuplicateName, Conflict, InvalidTransition, ConfirmationMismatch, InvalidDiscipline }
 public sealed record ProjectAgentSummary(Guid Id, string Name, string DisciplineName, AgentStatus Status, int? ActiveVersionNumber, int ActiveToolCount, string? ActiveModel = null);

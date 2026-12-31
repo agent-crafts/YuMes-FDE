@@ -1,0 +1,8 @@
+@model YuMes.Domain.Repositories.DisciplineAgentSummary
+<tr>
+    <td>
+        @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(
+            Model.Name, Url.Action("Profile", "Agents", new { id = Model.Id })!, "_SidebarIcon", "agents", ViewData["AgentDisciplineName"] as string))
+    </td>
+    <td>Catalog</td>
+</tr>

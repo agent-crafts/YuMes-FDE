@@ -1,0 +1,33 @@
+@model YuMes.Domain.Repositories.ProjectSummary
+@using YuMes.Web.ViewModels.Projects
+@{
+    var badges = ViewData["ProjectCardBadges"] as IReadOnlyDictionary<Guid, (int Agents, int Integrations, string Models)>;
+}
+<tr>
+    <td>
+        <div class="directory-name">
+            <span class="directory-icon" aria-hidden="true">
+                @if (!string.IsNullOrWhiteSpace(Model.LogoUrl) && ProjectForm.IsSafeLogo(Model.LogoUrl))
+                {
+                    <img src="@Model.LogoUrl" alt="" width="24" height="24" referrerpolicy="no-referrer" />
+                }
+                else
+                {
+                    @await Html.PartialAsync("_SidebarIcon", "overview")
+                }
+            </span>
+            <div class="directory-name-copy">
+                <a asp-controller="Projects" asp-action="Profile" asp-route-id="@Model.Id" title="@Model.Description">@Model.Name</a>
+            </div>
+        </div>
+    </td>
+    @if (badges is not null && badges.TryGetValue(Model.Id, out var summary))
+    {
+        <td>@summary.Agents</td>
+        <td>@summary.Integrations</td>
+    }
+    else
+    {
+        <td>—</td><td>—</td>
+    }
+</tr>

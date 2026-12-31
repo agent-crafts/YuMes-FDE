@@ -28,7 +28,7 @@ public sealed class ProjectContextMiddleware(RequestDelegate next)
         if ((controller == "Home" || controller == "TeamDirectory") && application.ProjectId is null && context.User.Identity?.IsAuthenticated == true)
         {
             if (context.User.IsInRole("Owner") && HttpMethods.IsGet(context.Request.Method))
-                context.Response.Redirect("/Projects");
+                context.Response.Redirect($"{context.Request.PathBase}/projects");
             else
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;

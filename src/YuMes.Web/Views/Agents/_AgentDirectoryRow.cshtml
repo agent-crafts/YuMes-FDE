@@ -1,0 +1,39 @@
+@model YuMes.Domain.Repositories.AgentSummary
+@using YuMes.Domain.Enums
+@{
+    var statuses = ViewData["CatalogProjectStatuses"] as IReadOnlyDictionary<Guid, AgentStatus>;
+    var projectId = ViewData["StatusProjectId"] as Guid?;
+    var status = statuses is not null && statuses.TryGetValue(Model.Id, out var assigned)
+        ? assigned : AgentStatus.Disabled;
+}
+<tr data-agent-discipline="@Model.DisciplineName">
+    <td>
+        @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(
+            Model.Name, Url.Action("Profile", "Agents", new { id = Model.Id })!,
+            "_SidebarIcon", "agents", Model.DisciplineName, Model.Description))
+    </td>
+    <td>@(Model.ActiveModel ?? "None")</td>
+    <td>@Model.ToolCount</td>
+    @if (statuses is not null)
+    {
+        <td><span class="studio-pill" data-status="@status" title="Availability in @ViewData["StatusProjectName"]">@(status == AgentStatus.Active ? "Enabled" : "Disabled")</span></td>
+    }
+    <td>
+        @if (projectId is Guid id)
+        {
+            <button type="button" class="btn studio-icon-button"
+                    data-playground-url="@Url.Action("CatalogPlayground", "Agents", new { id = Model.Id, projectId = id })"
+                    aria-label="Open Playground for @Model.Name" title="Open Playground"
+                    aria-haspopup="dialog" aria-controls="agent-playground-dialog">
+                @await Html.PartialAsync("_SidebarIcon", "playground")
+            </button>
+        }
+        else
+        {
+            <button type="button" class="btn studio-icon-button" disabled
+                    aria-label="Select a project to open Playground" title="Select a project to open Playground">
+                @await Html.PartialAsync("_SidebarIcon", "playground")
+            </button>
+        }
+    </td>
+</tr>

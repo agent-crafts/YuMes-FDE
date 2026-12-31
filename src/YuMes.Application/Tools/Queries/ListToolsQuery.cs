@@ -46,7 +46,10 @@ public sealed record ToolCatalogResult(
     ToolType Type,
     IReadOnlyList<ToolSummary> Tools,
     IReadOnlyList<McpServer> Servers,
-    McpServer? SelectedServer);
+    McpServer? SelectedServer)
+{
+    public bool HasAnyTools { get; init; }
+}
 
 public sealed class ListToolsHandler(
     IToolRepository tools,
@@ -69,6 +72,7 @@ public sealed class ListToolsHandler(
         var projectAgentIds = !query.IncludeAssignments && query.ProjectId is Guid scopedProject
             ? (await projectAgents.ListStatusesAsync(scopedProject, token)).Keys.ToHashSet()
             : new HashSet<Guid>();
+        var hasAnyTools = catalog.Count > 0 || await tools.HasAnyToolsAsync(token);
         return new ToolCatalogResult(query.Type, catalog.Select(tool =>
         {
             var summary = ToolSummary.From(tool,
@@ -78,6 +82,6 @@ public sealed class ListToolsHandler(
                 AssignedAgentCount = tool.Permissions.Select(p => p.AgentId).Distinct().Count(projectAgentIds.Contains)
             };
         }).ToArray(),
-            availableServers, selectedServer);
+            availableServers, selectedServer) { HasAnyTools = hasAnyTools };
     }
 }

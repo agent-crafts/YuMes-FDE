@@ -52,6 +52,6 @@
     </div>
     <modal-footer>
         <a class="btn" asp-action="@(!delete && projectVersions ? "ProjectProfile" : "Profile")" asp-route-projectId="@(!delete ? Model.Agent.ProjectId : null)" asp-route-id="@Model.Agent.Id" asp-route-tab="@(activate ? "versions" : null)" asp-route-versionId="" data-close-agent-dialog>Cancel</a>
-        <partial name="_ActionButton" model='(ActionButtonModel.Confirm(activate ? "Confirm activation" : $"Confirm {verb.ToLowerInvariant()}") with { Variant = enable || activate ? "primary" : "studio-danger" })' />
+        <partial name="_ActionButton" model='(ActionButtonModel.Confirm(activate ? "Confirm activation" : $"Confirm {verb.ToLowerInvariant()}") with { Variant = enable || activate ? "primary" : "studio-danger", Disabled = true })' />
     </modal-footer>
 </form>

@@ -1,5 +1,7 @@
 'use strict';
 const menu = document.getElementById('menu');
+const mobileHeaderToggle = document.querySelector('.mobile-sidebar-toggle');
+let navigationTrigger = menu;
 const sidebar = document.getElementById('sidebar');
 const sidebarClose = document.getElementById('sidebar-close');
 const shell = document.querySelector('.shell');
@@ -7,17 +9,22 @@ const mobile = window.matchMedia('(max-width: 720px)');
 function setNavigation(open) {
     document.body.classList.toggle('open', open);
     menu.setAttribute('aria-expanded', String(open));
+    mobileHeaderToggle?.setAttribute('aria-expanded', String(open));
     sidebar.inert = mobile.matches && !open;
     shell.inert = mobile.matches && open;
     if (mobile.matches && open) sidebarClose.focus();
 }
-menu.addEventListener('click', () => setNavigation(menu.getAttribute('aria-expanded') !== 'true'));
-sidebarClose.addEventListener('click', () => { setNavigation(false); menu.focus(); });
+menu.addEventListener('click', () => { navigationTrigger = menu; setNavigation(menu.getAttribute('aria-expanded') !== 'true'); });
+mobileHeaderToggle?.addEventListener('click', () => {
+    navigationTrigger = mobileHeaderToggle;
+    setNavigation(mobileHeaderToggle.getAttribute('aria-expanded') !== 'true');
+});
+sidebarClose.addEventListener('click', () => { setNavigation(false); navigationTrigger.focus(); });
 sidebar.addEventListener('click', event => { if (event.target.closest('a')) setNavigation(false); });
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !document.querySelector('dialog[open]') && document.body.classList.contains('open')) {
         setNavigation(false);
-        menu.focus();
+        navigationTrigger.focus();
     }
 });
 mobile.addEventListener('change', () => setNavigation(false));
@@ -152,5 +159,47 @@ if (sidebarNavigation) {
         childList: true,
         attributes: true,
         attributeFilter: ['aria-label']
+    });
+})();
+
+/* Desktop sidebar preference */
+(() => {
+    const toggle = sidebar.querySelector('.sidebar-toggle');
+    if (!toggle) return;
+    const desktop = window.matchMedia('(min-width: 721px)');
+    let collapsed = false;
+    try { collapsed = localStorage.getItem('yumes.sidebar.collapsed') === 'true'; } catch {}
+    const links = sidebar.querySelectorAll('.sidebar-navigation nav > :is(a, span[role="link"])');
+    links.forEach(link => {
+        const name = link.querySelector('span')?.textContent.trim();
+        if (name) {
+            link.setAttribute('aria-label', name);
+            link.setAttribute('title', name);
+        }
+    });
+    const render = () => {
+        const compact = desktop.matches && collapsed;
+        document.body.classList.toggle('sidebar-collapsed', compact);
+        toggle.setAttribute('aria-expanded', String(!compact));
+        const label = compact ? 'Expand sidebar' : 'Collapse sidebar';
+        toggle.setAttribute('aria-label', label);
+        toggle.title = label;
+    };
+    toggle.addEventListener('click', () => {
+        collapsed = !collapsed;
+        try { localStorage.setItem('yumes.sidebar.collapsed', String(collapsed)); } catch {}
+        render();
+    });
+    desktop.addEventListener('change', render);
+    render();
+})();
+
+(() => {
+    const trigger = sidebar.querySelector('.sidebar-account-trigger');
+    const toggle = sidebar.querySelector('.sidebar-toggle');
+    trigger?.addEventListener('click', () => {
+        if (!document.body.classList.contains('sidebar-collapsed')) return;
+        toggle?.click();
+        toggle?.focus();
     });
 })();

@@ -1,27 +1,36 @@
+@using YuMes.Web.ViewModels.Shared
 @model IReadOnlyList<YuMes.Domain.Entities.McpServer>
 @{
     ViewData["Title"] = "Integrations";
     var projectId = ViewData["ProjectId"] as Guid?;
-    var statuses = ViewData["IntegrationStatuses"] as IReadOnlyDictionary<Guid, bool> ?? new Dictionary<Guid, bool>();
-    var credentials = ViewData["IntegrationCredentials"] as IReadOnlyDictionary<Guid, YuMes.Domain.Repositories.ProjectMcpServerItem> ?? new Dictionary<Guid, YuMes.Domain.Repositories.ProjectMcpServerItem>();
-    var counts = ViewData["IntegrationCounts"] as IReadOnlyDictionary<Guid, YuMes.Domain.Repositories.IntegrationCatalogCounts> ?? new Dictionary<Guid, YuMes.Domain.Repositories.IntegrationCatalogCounts>();
     var enabled = ViewData["EnabledFilter"] as bool?;
 }
 @if (TempData["McpToolsNotice"] is string notice)
 {
     <partial name="_Toast" model='(notice, TempData["McpToolsNoticeError"] is true)' />
 }
-<section class="agent-studio" aria-labelledby="integrations-heading">
-    @await Html.PartialAsync("_StudioCatalogHeader", "Integrations")
+<section class="agent-studio integration-catalog" aria-labelledby="integrations-heading">
+    <div class="directory-page-header">
+        @await Html.PartialAsync("_DirectoryHeading", new YuMes.Web.ViewModels.Shared.DirectoryHeadingModel(
+            "integrations-heading", "Integrations", "Agent Studio", "Manage connections and discover tools for your agents."))
+        @if (User.IsInRole("Owner"))
+        {
+            <button type="button" class="btn primary integration-add directory-header-action" aria-label="Add integration" aria-haspopup="dialog" aria-controls="add-tool-dialog" data-add-tool>
+                @await Html.PartialAsync("_SidebarIcon", "plus") <span class="directory-action-label">Add integration</span>
+            </button>
+        }
+    </div>
     @if (User.IsInRole("Owner"))
     {
         @await Html.PartialAsync("_AddToolDialog", true)
     }
-    <section class="studio-roster" aria-labelledby="server-list-heading">
+    @if (Model.Count > 0 || (projectId.HasValue && enabled.HasValue))
+    {
+    <section class="studio-roster directory-list" aria-labelledby="server-list-heading">
         <div class="studio-group-heading">
-            <h2 id="server-list-heading">Integration Catalog</h2>
+            <h2 id="server-list-heading">Integration catalog</h2>
             <form class="studio-roster-controls" asp-action="Index" method="get" data-mcp-filter-form>
-                <span role="status">@Model.Count integrations</span>
+                <span role="status">@Model.Count @(Model.Count == 1 ? "integration" : "integrations")</span>
                 <select name="enabled" class="studio-role-filter" aria-label="Filter integrations by project status" data-mcp-status-filter disabled="@(!projectId.HasValue)">
                     <option value="" selected="@(!enabled.HasValue)">All statuses</option>
                     <option value="true" selected="@(enabled == true)">Enabled</option>
@@ -32,61 +41,30 @@
         </div>
         @if (Model.Count > 0)
         {
-            <ul id="mcp-server-card-grid" class="studio-card-grid mcp-server-grid" role="list">
-                @foreach (var server in Model)
-                {
-                    <li class="panel studio-agent-card mcp-server-card">
-                        <div class="studio-person">
-                            <span class="studio-icon">@await Html.PartialAsync("_McpServerIcon", server.Icon)</span>
-                            <div class="mcp-server-identity">
-                                <h3><a asp-action="Profile" asp-route-id="@server.Id">@server.Name</a></h3>
-                                <p class="studio-card-role">@(new Uri(server.Endpoint).Host)</p>
-                            </div>
-                        </div>
-                        @if (projectId.HasValue)
-                        {
-                            var active = statuses.GetValueOrDefault(server.Id);
-                            <span class="studio-pill" data-status="@(active ? "Active" : "Disabled")">@(active ? "Enabled" : "Disabled")</span>
-                        }
-                        <div class="studio-card-footer">
-                            <div class="mcp-card-badges">
-                                @if (counts.TryGetValue(server.Id, out var count))
-                                {
-                                    <span class="studio-model-badge" title="Catalog agents assigned to this integration's tools">Agents: @count.AgentCount</span>
-                                    <span class="studio-model-badge" title="Registered catalog tools">Tools: @count.ToolCount</span>
-                                }
-                                @if (projectId.HasValue && server.AuthenticationType != YuMes.Domain.Enums.McpAuthenticationType.None)
-                                {
-                                    var credential = credentials.GetValueOrDefault(server.Id) ?? new YuMes.Domain.Repositories.ProjectMcpServerItem(server.Id, server.Name, server.Icon, false, "", server.AuthenticationType, false, null);
-                                    @await Html.PartialAsync("_McpCredentialExpirationBadge", credential)
-                                }
-                            </div>
-                        </div>
-                    </li>
-                }
-            </ul>
+            @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
+                "server-list-heading", new[] { "Name", "Status", "Agents", "Tools" }, "_IntegrationDirectoryRow", Model.Cast<object>()))
         }
         else
         {
-            <div class="panel studio-empty mcp-server-empty">
-                <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "tool-mcp")</span>
-                @if (projectId.HasValue && enabled.HasValue)
-                {
-                    <strong>No matching integrations</strong>
-                    <a class="btn" asp-action="Index">Clear filter</a>
-                }
-                else
-                {
-                    <h2>No integrations registered</h2>
-                    <p>@(User.IsInRole("Owner") ? "Add an integration, then configure its connection and tools." : "Ask the workspace owner to register an integration.")</p>
-                    @if (User.IsInRole("Owner"))
-                    {
-                        <button type="button" class="btn primary" data-add-tool aria-haspopup="dialog" aria-controls="add-tool-dialog">@await Html.PartialAsync("_SidebarIcon", "tool-mcp") Add integration</button>
-                    }
-                }
-            </div>
+        <div class="studio-empty mcp-server-empty">
+            <strong>No matching integrations</strong>
+            <a class="btn" asp-action="Index">Clear filter</a>
+        </div>
         }
     </section>
+    }
+    else
+    {
+        <div class="studio-empty mcp-server-empty">
+            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "tool-mcp")</span>
+            <h2>No integrations registered</h2>
+            <p>@(User.IsInRole("Owner") ? "Add an integration, then configure its connection and tools." : "Ask the workspace owner to register an integration.")</p>
+            @if (User.IsInRole("Owner"))
+            {
+                <button type="button" class="btn primary" data-add-tool aria-haspopup="dialog" aria-controls="add-tool-dialog">@await Html.PartialAsync("_SidebarIcon", "tool-mcp") Add integration</button>
+            }
+        </div>
+    }
 </section>
 
 @section Scripts {

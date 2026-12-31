@@ -1,0 +1,10 @@
+@model YuMes.Application.ProviderModels.Queries.ProviderModelDetails
+<tr>
+    <td>
+        @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(
+            Model.DisplayName, Url.Action("Profile", "ProviderModels", new { id = Model.Id })!, "_SidebarIcon", "server", Model.Provider.ToString()))
+    </td>
+    <td><code>@Model.ModelId</code></td>
+    <td><span class="studio-pill" data-status="@(Model.IsEnabled ? "Active" : "Archived")">@(Model.IsEnabled ? "Enabled" : "Disabled")</span></td>
+    <td>@Model.AgentCount</td>
+</tr>

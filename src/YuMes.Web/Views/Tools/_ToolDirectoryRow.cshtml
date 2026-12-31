@@ -1,0 +1,18 @@
+@model YuMes.Application.Tools.Queries.ToolSummary
+@{
+    var projectId = ViewData["ToolDirectoryProjectId"] as Guid?;
+    var serverName = ViewData["ToolDirectoryServerName"] as string;
+    var showAgents = User.IsInRole("Owner") || projectId.HasValue;
+}
+<tr>
+    <td>
+        @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(
+            Model.DisplayName, Url.Action("Profile", "Tools", new { id = Model.Id, projectId })!,
+            "_SidebarIcon", "tools", serverName, Model.Description))
+    </td>
+    <td><span class="studio-pill">@(Model.Type == YuMes.Domain.Enums.ToolType.Mcp ? "MCP" : "Native")</span></td>
+    @if (showAgents)
+    {
+        <td>@Model.AssignedAgentCount</td>
+    }
+</tr>

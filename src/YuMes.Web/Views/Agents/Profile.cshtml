@@ -30,16 +30,17 @@
     var disabled = Model.Status == AgentStatus.Disabled;
     var assignedTools = ViewData["AgentTools"] as IReadOnlyList<YuMes.Application.Agents.Queries.AgentToolSummary> ?? [];
 }
-<section class="agent-studio studio-profile" aria-labelledby="agent-heading">
+<section class="agent-studio studio-profile profile-workspace" aria-labelledby="agent-heading">
     <partial name="_AgentToast" />
 
-    <div class="panel">
-        <profile-header>
-            <partial name="_AgentIdentity" model="Model" />
+    <profile-header>
+            @await Html.PartialAsync("_ProfileIdentity", new ProfileIdentityModel("agent-heading", Model.Name,
+                Model.DisciplineName ?? "Agent", "agents", projectVersions ? (disabled ? "Disabled" : "Enabled") : "Catalog template",
+                disabled ? "Disabled" : "Active"))
             <div class="studio-row-actions">
                 @if (canManageCatalogTools)
                 {
-                    <a class="btn studio-icon-button" asp-action="Edit" asp-route-id="@Model.Id" asp-route-projectVersions="@projectVersions" aria-label="Edit profile" title="Edit profile" data-agent-dialog-link>@await Html.PartialAsync("_SidebarIcon", "edit")</a>
+                    <a class="btn primary profile-header-action" asp-action="Edit" asp-route-id="@Model.Id" asp-route-projectVersions="@projectVersions" aria-label="Edit agent" title="Edit agent" data-agent-dialog-link>@await Html.PartialAsync("_SidebarIcon", "edit") <span class="profile-action-label">Edit agent</span></a>
                 }
                 @if (!projectVersions &&
                     ViewData["PlaygroundProject"] is YuMes.Domain.Entities.Project selectedProject)
@@ -56,8 +57,7 @@
                     <button type="button" class="btn studio-icon-button" data-playground-url="@Url.Action("Playground", new { id = Model.Id, projectId = Model.ProjectId })" aria-label="Open Playground" title="Open Playground" aria-haspopup="dialog" aria-controls="agent-playground-dialog">@await Html.PartialAsync("_SidebarIcon", "playground")</button>
                 }
             </div>
-        </profile-header>
-    </div>
+    </profile-header>
 
     <dialog id="agent-playground-dialog" class="studio-profile-dialog studio-playground" aria-label="Agent Playground"></dialog>
     <shared-modal id="agent-profile-dialog" class="studio-profile-dialog" aria-labelledby="agent-profile-title"></shared-modal>
@@ -91,9 +91,9 @@
 
     <profile-layout data-profile-tabs>
         @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Agent profile sections", tabs.Select(tab => new ProfileNavigationItem(tab, tab switch { "Overview" => "overview", "Versions" => "versions", "Tools" => "tools", "Usage" => "reports", "Executions" => "clipboard-list", _ => "directory" }, (Model.ProjectId.HasValue ? Url.Action("ProjectProfile", new { id = Model.Id, projectId = Model.ProjectId, tab = TabKey(tab) }) : Url.Action("Profile", new { id = Model.Id, tab = TabKey(tab) }))!, selected == tab)).ToArray()))
-        <div class="studio-profile-stack">
+        <div class="profile-workspace-content studio-profile-stack">
             <div class="studio-profile-stack" data-profile-panel="overview" hidden="@(selected != "Overview")">
-                <section class="panel studio-profile-panel" aria-labelledby="configuration-heading">
+                <section class="profile-workspace-section" aria-labelledby="configuration-heading">
                     <div class="studio-profile-panel-heading">
                         <h2 id="configuration-heading">@(projectVersions ? "Project Agent Configuration" : "Catalog Agent Configuration")</h2>
                     </div>
@@ -122,7 +122,7 @@
                 <p class="panel studio-empty" role="status">Open the Versions tab to load version history.</p>
             </div>
             <div data-profile-panel="tools" hidden="@(selected != "Tools")">
-                <section class="panel studio-profile-panel studio-roster" aria-labelledby="agent-tools-heading">
+                <section class="profile-workspace-section studio-roster" aria-labelledby="agent-tools-heading">
                     <div class="studio-profile-panel-heading">
                         <div class="studio-profile-heading-copy">
                             <h2 id="agent-tools-heading">Tools</h2>
@@ -279,7 +279,7 @@
                 <partial name="_AgentExecutionsPreview" />
             </div>
             <div data-profile-panel="about" hidden="@(selected != "About")">
-                <section class="panel studio-profile-panel" aria-labelledby="about-heading">
+                <section class="profile-workspace-section" aria-labelledby="about-heading">
                     <h2 id="about-heading">About</h2>
                     <p class="studio-profile-description">@(Model.Description ?? "No description added.")</p>
                     <dl class="studio-metadata">
@@ -310,6 +310,7 @@
 </section>
 
 @section Scripts {
+    <script defer src="~/js/delete-name-confirmation.js" asp-append-version="true"></script>
     <script type="module" src="~/js/playground-rich-content.js" asp-append-version="true"></script>
     <script defer src="~/js/agent-playground.js" asp-append-version="true"></script>
     <script defer src="~/js/profile-tabs.js" asp-append-version="true"></script>

@@ -1,23 +1,19 @@
+@using YuMes.Web.ViewModels.Shared
 @model IReadOnlyList<YuMes.Domain.Repositories.ProjectSummary>
 @{
     ViewData["Title"] = "Projects";
-    var badges = ViewData["ProjectCardBadges"] as IReadOnlyDictionary<Guid, (int Agents, int Integrations, string Models)>;
 }
-<section class="agent-studio" aria-labelledby="projects-heading">
-    <div class="panel studio-roster-header">
-        <div class="panelhead flex-wrap border-0">
-            <div class="flex items-center gap-[12px]">
-                <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "overview")</span>
-                <div>
-                    <h1 id="projects-heading" class="m-0 text-[18px] tracking-tight">Projects</h1>
-                    <p class="studio-roster-description">Manage projects and their assigned members.</p>
-                </div>
-            </div>
-            @if (User.IsInRole("Owner"))
-            {
-                <button class="btn primary studio-add-agent studio-icon-button" aria-label="Add project" title="Add project" type="button" data-project-dialog="project-create" aria-haspopup="dialog">@await Html.PartialAsync("_SidebarIcon", "plus")</button>
-            }
-        </div>
+<section class="agent-studio project-directory" aria-labelledby="projects-heading">
+    <div class="directory-page-header">
+        @await Html.PartialAsync("_DirectoryHeading", new DirectoryHeadingModel(
+            "projects-heading", "Projects", "Workspace", "Manage projects and their assigned members."))
+        @if (User.IsInRole("Owner"))
+        {
+            <button class="btn primary directory-header-action" aria-label="Add project" title="Add project"
+                    type="button" data-project-dialog="project-create" aria-haspopup="dialog" aria-controls="project-create">
+                @await Html.PartialAsync("_SidebarIcon", "plus") <span class="directory-action-label">Add project</span>
+            </button>
+        }
     </div>
     @if (TempData["ProjectNotice"] is string notice)
     {
@@ -26,71 +22,42 @@
     }
     @if (Model.Count == 0)
     {
-        <div class="panel studio-empty">
-            <span class="studio-icon">@await Html.PartialAsync("_SidebarIcon", "overview")</span>
+        <div class="panel studio-empty mcp-server-empty">
+            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "overview")</span>
             <h2>No projects yet</h2>
             <p>@(User.IsInRole("Owner") ? "Add a project to organize your engineering work." : "No projects have been assigned to you.")</p>
             @if (User.IsInRole("Owner"))
             {
-                <button type="button" class="btn primary" data-project-dialog="project-create" aria-haspopup="dialog" aria-controls="project-create">@await Html.PartialAsync("_SidebarIcon", "overview") Add project</button>
+                <button type="button" class="btn primary" data-project-dialog="project-create" aria-haspopup="dialog" aria-controls="project-create">
+                    @await Html.PartialAsync("_SidebarIcon", "plus") Add project
+                </button>
             }
         </div>
     }
     else
     {
-        <section class="studio-roster" aria-labelledby="project-roster-heading">
+        <section class="studio-roster directory-list" aria-labelledby="project-list-heading">
             <div class="studio-group-heading">
-                <h2 id="project-roster-heading">Projects</h2>
-                <div class="studio-roster-controls"><span>@Model.Count projects</span></div>
+                <h2 id="project-list-heading">Project directory</h2>
+                <div class="studio-roster-controls"><span>@Model.Count @(Model.Count == 1 ? "project" : "projects")</span></div>
             </div>
-            <ul class="studio-card-grid" role="list">
-                @foreach (var project in Model)
-                {
-                    <li class="panel studio-agent-card project-card">
-                        <div class="studio-person">
-                            <span class="studio-icon">
-                                @if (!string.IsNullOrWhiteSpace(project.LogoUrl) && YuMes.Web.ViewModels.Projects.ProjectForm.IsSafeLogo(project.LogoUrl))
-                                {
-                                    <img src="@project.LogoUrl" alt="" width="32" height="32" referrerpolicy="no-referrer" />
-                                }
-                                else
-                                {
-
-                                    @await Html.PartialAsync("_SidebarIcon", "overview")
-                                }
-                            </span>
-                            <div><h3><a asp-action="Profile" asp-route-id="@project.Id">@project.Name</a></h3><p title="@project.Description">@project.Description</p></div>
-                        </div>
-                        <div class="studio-card-footer">
-                            @if (badges is not null && badges.TryGetValue(project.Id, out var summary))
-                            {
-                                <div class="mcp-card-badges">
-                                    <span class="studio-model-badge">Agents: @summary.Agents</span>
-                                    <span class="studio-model-badge">Integrations: @summary.Integrations</span>
-                                    <span class="studio-model-badge" style="overflow-wrap: anywhere">@(string.IsNullOrEmpty(summary.Models) ? "Models: None" : $"Models: {summary.Models}")</span>
-                                </div>
-                            }
-                        </div>
-                    </li>
-                }
-            </ul>
+            @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
+                "project-list-heading", new[] { "Name", "Agents", "Integrations" },
+                "_ProjectDirectoryRow", Model.Cast<object>()))
         </section>
     }
     @if (User.IsInRole("Owner"))
     {
-        <dialog class="studio-profile-dialog" id="project-create" aria-labelledby="project-create-title">
+        <shared-modal id="project-create" aria-labelledby="project-create-title">
             <form class="studio-form" asp-action="Create" method="post" data-agent-save>
-                <div class="studio-dialog-heading"><h2 id="project-create-title">Add project</h2></div>
+                <partial name="_ModalHeading" model='new ModalModel("project-create-title", "Add project", "plus")' />
                 @await Html.PartialAsync("_ProjectFields", ("project-create", "", (string?)null, (string?)null))
-                <div class="studio-footer">
+                <modal-footer>
                     <button type="button" class="btn" data-close-project-dialog>Cancel</button>
-                    <button type="submit" class="btn primary">
-                        <partial name="_SaveButtonIndicator" />
-                        Add project
-                    </button>
-                </div>
+                    <partial name="_ActionButton" model='(ActionButtonModel.Save() with { Label = "Add project" })' />
+                </modal-footer>
             </form>
-        </dialog>
+        </shared-modal>
     }
 </section>
 @section Scripts {

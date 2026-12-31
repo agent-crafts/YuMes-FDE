@@ -1,17 +1,13 @@
+@using YuMes.Web.ViewModels.Shared
 @model IReadOnlyList<YuMes.Application.ProviderModels.Queries.ProviderModelDetails>
 @{ ViewData["Title"] = "Models"; }
-<section class="agent-studio" aria-labelledby="models-heading">
-    <div class="panel studio-roster-header">
-        <div class="panelhead flex-wrap border-0">
-            <div class="flex items-center gap-[12px]">
-                <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "server")</span>
-                <div>
-                    <h1 id="models-heading" class="m-0 text-[18px] tracking-tight">Models</h1>
-                    <p class="studio-roster-description">Manage models, capabilities, and availability.</p>
-                </div>
-            </div>
-            <a class="btn primary studio-add-agent studio-icon-button" asp-action="Edit" data-model-dialog aria-label="Add model" title="Add model" aria-haspopup="dialog" aria-controls="model-dialog">@await Html.PartialAsync("_SidebarIcon", "plus")</a>
-        </div>
+<section class="agent-studio model-directory" aria-labelledby="models-heading">
+    <div class="directory-page-header">
+        @await Html.PartialAsync("_DirectoryHeading", new YuMes.Web.ViewModels.Shared.DirectoryHeadingModel(
+            "models-heading", "Models", "Administration", "Manage models, capabilities, and availability."))
+        <a class="btn primary directory-header-action" asp-action="Edit" data-model-dialog aria-label="Add model" title="Add model" aria-haspopup="dialog" aria-controls="model-dialog">
+            @await Html.PartialAsync("_SidebarIcon", "plus") <span class="directory-action-label">Add model</span>
+        </a>
     </div>
     @if (TempData["ModelNotice"] is string notice)
     {
@@ -29,32 +25,14 @@
     }
     else
     {
-        <section class="studio-roster" aria-labelledby="models-heading">
+        <section class="studio-roster directory-list" aria-labelledby="model-list-heading">
             <div class="studio-group-heading">
-                <h2>Manage Models</h2>
+                <h2 id="model-list-heading">Model Registry</h2>
                 <div class="studio-roster-controls"><span>@Model.Count @(Model.Count == 1 ? "model" : "models")</span></div>
             </div>
-            <ul class="studio-card-grid" role="list">
-                @foreach (var item in Model)
-                {
-                    <li class="panel studio-agent-card">
-                        <div class="studio-person">
-                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "server")</span>
-                            <div>
-                                <h3><a asp-action="Profile" asp-route-id="@item.Id">@item.DisplayName</a></h3>
-                                <p class="studio-card-role">@item.Provider</p>
-                            </div>
-                        </div>
-                        <span class="studio-pill" data-status="@(item.IsEnabled ? "Active" : "Archived")">@(item.IsEnabled ? "Enabled" : "Disabled")</span>
-                        <div class="studio-card-footer">
-                            <div class="mcp-card-badges">
-                                <span class="studio-model-badge">Agents: @item.AgentCount</span>
-                                <span class="studio-model-badge">Model: <code>@item.ModelId</code></span>
-                            </div>
-                        </div>
-                    </li>
-                }
-            </ul>
+            @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
+                "model-list-heading", new[] { "Name", "Model ID", "Status", "Agents" }, "_ModelDirectoryRow", Model.Cast<object>()))
+
         </section>
     }
     <shared-modal id="model-dialog" aria-labelledby="model-dialog-title">

@@ -1,0 +1,28 @@
+/* YuMes light workspace identity. Keep operational status and third-party brand colors independent. */
+:root {
+    color-scheme: light;
+    --font-sans: Inter, "Segoe UI", system-ui, Arial, sans-serif;
+    --font-mono: Consolas, "Courier New", monospace;
+    --ink: #13231d;
+    --ink-secondary: #34443c;
+    --muted: #61726b;
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --sidebar: #f5f7f2;
+    --sidebar-hover: #edf1eb;
+    --sidebar-selected: #e3ebe2;
+    --subtle: #f5f7f2;
+    --selected: #e8efe8;
+    --line: #dce3dc;
+    --control-line: #85958a;
+    --accent: #23553c;
+    --accent-hover: #1b432f;
+    --accent-soft: #e3ebe2;
+    --focus: #23553c;
+    --brand-panel: #f5f7f2;
+    --shadow-control: 0 1px 2px #13231d0d;
+    --shadow-panel: 0 1px 3px #13231d08;
+    --inverse: #13231d;
+    --inverse-ink: #f5f7f2;
+    --inverse-muted: #dce3dc;
+}

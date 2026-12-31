@@ -1,36 +1,32 @@
 @model YuMes.Domain.Repositories.DisciplineProfile
-@using YuMes.Domain.Enums
 @using YuMes.Web.ViewModels.Disciplines
+@using YuMes.Web.ViewModels.Shared
 @{
     ViewData["Title"] = Model.Name;
     ViewData["BrowserTitle"] = $"{Model.Name} · Discipline";
     ViewData["ShowDisciplinesBreadcrumb"] = true;
+    ViewData["AgentDisciplineName"] = Model.Name;
     var hasAssignments = Model.Agents.Count > 0 || Model.HasTeamMembers;
     var form = ViewData["DisciplineForm"] as DisciplineForm ?? new DisciplineForm { Name = Model.Name, Description = Model.Description };
     var selected = ViewData["DisciplineForm"] is null && string.Equals(Context.Request.Query["tab"].ToString(), "agents", StringComparison.OrdinalIgnoreCase)
         ? "agents" : "overview";
 }
-<section class="agent-studio studio-profile" aria-labelledby="discipline-heading">
+<section class="agent-studio studio-profile profile-workspace discipline-profile" aria-labelledby="discipline-heading">
     @if (TempData["DisciplineNotice"] is string notice)
     {
         var error = TempData["DisciplineNoticeError"] is true;
         <partial name="_Toast" model="(notice, error)" />
     }
 
-    <div class="panel">
-        <profile-header>
-            <div class="studio-profile-identity">
-                <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "shapes")</span>
-                <div>
-                    <h1 id="discipline-heading">@Model.Name</h1>
-                    <div class="studio-profile-labels"><span>Discipline</span></div>
-                </div>
-            </div>
-            <div class="studio-row-actions">
-                <button type="button" class="btn studio-icon-button" data-discipline-dialog="discipline-edit" aria-label="Edit profile" title="Edit profile" aria-haspopup="dialog" aria-controls="discipline-edit">@await Html.PartialAsync("_SidebarIcon", "edit")</button>
-            </div>
-        </profile-header>
-    </div>
+    <profile-header>
+        @await Html.PartialAsync("_ProfileIdentity", new ProfileIdentityModel("discipline-heading", Model.Name, "Discipline", "shapes"))
+        <div class="studio-row-actions">
+            <button type="button" class="btn primary profile-header-action" data-discipline-dialog="discipline-edit"
+                    aria-label="Edit discipline" title="Edit discipline" aria-haspopup="dialog" aria-controls="discipline-edit">
+                @await Html.PartialAsync("_SidebarIcon", "edit") <span class="profile-action-label">Edit discipline</span>
+            </button>
+        </div>
+    </profile-header>
 
     <profile-layout data-profile-tabs>
         @await Html.PartialAsync("_ProfileNavigation", new ProfileNavigationModel("Discipline profile sections", new[]
@@ -38,68 +34,49 @@
             new ProfileNavigationItem("Overview", "overview", Url.Action("Profile", new { id = Model.Id, tab = "overview" })!, selected == "overview"),
             new ProfileNavigationItem("Agents", "agents", Url.Action("Profile", new { id = Model.Id, tab = "agents" })!, selected == "agents")
         }))
-        <div class="studio-profile-stack">
-            <div class="studio-profile-stack" data-profile-panel="overview" hidden="@(selected != "overview")">
-                <section class="panel studio-profile-panel" aria-labelledby="discipline-details-heading">
-                    <h2 id="discipline-details-heading">Discipline information</h2>
-                    <p>@(string.IsNullOrWhiteSpace(Model.Description) ? "No description" : Model.Description)</p>
+        <div class="profile-workspace-content">
+            <div data-profile-panel="overview" hidden="@(selected != "overview")">
+                <section class="profile-workspace-section" aria-labelledby="discipline-details-heading">
+                    @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel("discipline-details-heading", "Description"))
+                    <dl class="profile-workspace-facts">
+                        <div>
+                            <dd>@(string.IsNullOrWhiteSpace(Model.Description) ? "No description" : Model.Description)</dd>
+                        </div>
+                    </dl>
                 </section>
-                <section class="panel studio-profile-panel studio-management-panel" aria-labelledby="discipline-management-heading">
-                    <h2 id="discipline-management-heading">Delete discipline</h2>
-                    <p>@(hasAssignments ? "Reassign its agents and team members before deleting it." : "Remove this discipline from the directory. Its record is retained.")</p>
-                    <div class="mcp-management-actions">
-                        <span title="@(hasAssignments ? "Reassign its agents and team members before deleting it." : null)">
-                            <button type="button" class="btn studio-danger"
-                                    data-discipline-dialog="discipline-delete"
-                                    aria-haspopup="dialog"
-                                    aria-controls="discipline-delete"
-                                    disabled="@hasAssignments">
-                                Delete discipline
-                            </button>
-                        </span>
+                <section class="profile-workspace-section" aria-labelledby="discipline-assignment-heading">
+                    @await Html.PartialAsync("_ProfileSectionHeading", new ProfileSectionHeadingModel(
+                        "discipline-assignment-heading", "Delete discipline", "Reassign its agents and team members before deleting it."))
+                    <div class="profile-workspace-section-action">
+                        <button type="button" class="btn studio-danger" data-discipline-dialog="discipline-delete"
+                                aria-haspopup="dialog" aria-controls="discipline-delete" disabled="@hasAssignments">
+                            @await Html.PartialAsync("_SidebarIcon", "trash") Delete discipline
+                        </button>
                     </div>
                 </section>
             </div>
             <div data-profile-panel="agents" hidden="@(selected != "agents")">
-                <section class="panel studio-profile-panel studio-roster" aria-labelledby="discipline-agents-heading">
-                    <div class="studio-profile-panel-heading">
-                        <div class="studio-profile-heading-copy">
-                            <h2 id="discipline-agents-heading">Agents</h2>
-                            <p class="studio-profile-description">Agents assigned to this discipline.</p>
-                        </div>
-                        <p class="studio-card-role">@Model.Agents.Count assigned</p>
+                @if (Model.Agents.Count == 0)
+                {
+                    <div class="studio-empty mcp-server-empty">
+                        <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
+                        <h2>No agents assigned</h2>
                     </div>
-                    @if (Model.Agents.Count == 0)
-                    {
-                        <div class="panel studio-empty">
-                            <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
-                            <h2>No agents assigned</h2>
-                            <p>Agents associated with this discipline.</p>
+                }
+                else
+                {
+                    <section class="studio-roster directory-list profile-agent-directory" aria-labelledby="discipline-agents-heading">
+                        <div class="studio-group-heading">
+                            <h2 id="discipline-agents-heading">Assigned agents</h2>
+                            <div class="studio-roster-controls">
+                                <span>@Model.Agents.Count @(Model.Agents.Count == 1 ? "agent" : "agents")</span>
+                            </div>
                         </div>
-                    }
-                    else
-                    {
-                        <ul class="studio-card-grid" role="list" aria-label="Discipline agents">
-                            @foreach (var agent in Model.Agents)
-                            {
-                                <li class="panel studio-agent-card mcp-server-card">
-                                    <div class="studio-person">
-                                        <span class="studio-icon" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "agents")</span>
-                                        <div class="mcp-server-identity">
-                                            <h3><a asp-controller="Agents" asp-action="Profile" asp-route-id="@agent.Id">@agent.Name</a></h3>
-                                        </div>
-                                    </div>
-                                    <div class="studio-card-footer">
-                                        <div class="mcp-card-badges">
-                                            <span class="studio-model-badge">@(agent.ActiveModel is { } model ? $"Model: {model}" : "Model: None")</span>
-                                            <span class="studio-model-badge">@(agent.ActiveVersionNumber is int version ? $"Version: {version}" : "Version: None")</span>
-                                        </div>
-                                    </div>
-                                </li>
-                            }
-                        </ul>
-                    }
-                </section>
+                        @await Html.PartialAsync("_ServerGrid", GridViewModel.ForCatalog(
+                            "discipline-agents-heading", new[] { "Name", "Scope" },
+                            "_DisciplineAgentRow", Model.Agents.Cast<object>()))
+                    </section>
+                }
             </div>
         </div>
     </profile-layout>
@@ -126,7 +103,7 @@
             @await Html.PartialAsync("_DeleteNameConfirmation", ("discipline-confirmation-name", Model.Name, "discipline"))
             <modal-footer>
                 <button type="button" class="btn" data-close-discipline-dialog>Cancel</button>
-                <partial name="_ActionButton" model='ActionButtonModel.Delete("Delete discipline")' />
+                <partial name="_ActionButton" model='(ActionButtonModel.Confirm("Confirm delete", "Deleting…") with { Variant = "studio-danger" })' />
             </modal-footer>
         </form>
     </shared-modal>

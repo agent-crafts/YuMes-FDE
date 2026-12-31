@@ -1,0 +1,28 @@
+@model YuMes.Domain.Entities.McpServer
+@{
+    var projectId = ViewData["ProjectId"] as Guid?;
+    var statuses = ViewData["IntegrationStatuses"] as IReadOnlyDictionary<Guid, bool> ?? new Dictionary<Guid, bool>();
+    var counts = ViewData["IntegrationCounts"] as IReadOnlyDictionary<Guid, YuMes.Domain.Repositories.IntegrationCatalogCounts> ?? new Dictionary<Guid, YuMes.Domain.Repositories.IntegrationCatalogCounts>();
+    var credentials = ViewData["IntegrationCredentials"] as IReadOnlyDictionary<Guid, YuMes.Domain.Repositories.ProjectMcpServerItem> ?? new Dictionary<Guid, YuMes.Domain.Repositories.ProjectMcpServerItem>();
+    var active = statuses.GetValueOrDefault(Model.Id);
+    var hasCount = counts.TryGetValue(Model.Id, out var count);
+}
+<tr>
+    <td>
+        @await Html.PartialAsync("_DirectoryName", new YuMes.Web.ViewModels.Shared.DirectoryNameModel(Model.Name, Url.Action("Profile", "McpServers", new { id = Model.Id })!, "_McpServerIcon", Model.Icon, new Uri(Model.Endpoint).Host))
+    </td>
+    <td>
+        @if (projectId.HasValue)
+        {
+            <span class="studio-pill" data-status="@(active ? "Active" : "Disabled")">@(active ? "Enabled" : "Disabled")</span>
+            @if (Model.AuthenticationType != YuMes.Domain.Enums.McpAuthenticationType.None)
+            {
+                var credential = credentials.GetValueOrDefault(Model.Id) ?? new YuMes.Domain.Repositories.ProjectMcpServerItem(Model.Id, Model.Name, Model.Icon, false, "", Model.AuthenticationType, false, null);
+                @await Html.PartialAsync("_McpCredentialExpirationBadge", credential)
+            }
+        }
+        else { <span class="directory-muted">—</span> }
+    </td>
+    <td>@(hasCount ? count!.AgentCount.ToString() : "—")</td>
+    <td>@(hasCount ? count!.ToolCount.ToString() : "—")</td>
+</tr>

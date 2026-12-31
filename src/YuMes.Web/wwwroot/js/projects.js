@@ -159,3 +159,33 @@ document.querySelectorAll('[data-project-role-change]').forEach(select => {
     });
     dialog.addEventListener('close', () => { select.value = 'User'; });
 });
+
+// Filter the project integration directory without leaving the active profile tab.
+document.querySelectorAll('.project-integration-roster').forEach(directory => {
+    const filter = directory.querySelector('[data-project-integration-filter]');
+    if (!filter) return;
+    const rows = [...directory.querySelectorAll('[data-project-integration-status]')];
+    const grid = directory.querySelector('.server-grid-scroll');
+    const empty = directory.querySelector('[data-project-integration-empty]');
+    const count = directory.querySelector('[data-project-integration-count]');
+    const update = () => {
+        let visible = 0;
+        for (const row of rows) {
+            const matches = filter.value === 'all' || row.dataset.projectIntegrationStatus === filter.value;
+            row.hidden = !matches;
+            if (matches) visible++;
+        }
+        if (grid) grid.hidden = visible === 0;
+        if (empty) empty.hidden = visible !== 0;
+        if (count) count.textContent = filter.value === 'all'
+            ? visible + (visible === 1 ? ' integration' : ' integrations')
+            : visible + ' of ' + rows.length + ' integrations';
+    };
+    filter.addEventListener('change', update);
+    directory.querySelector('[data-project-integration-clear]')?.addEventListener('click', () => {
+        filter.value = 'all';
+        update();
+        filter.focus();
+    });
+    update();
+});

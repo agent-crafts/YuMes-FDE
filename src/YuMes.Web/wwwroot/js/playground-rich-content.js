@@ -112,7 +112,7 @@ async function renderBlock(code) {
         panel.append(canvas);
         if (!pre.isConnected) return;
         pre.replaceWith(panel);
-        new Chart(canvas, { type: data.type, data: { labels: data.labels, datasets: [{ label: 'Value', data: data.values, backgroundColor: '#819b85', borderColor: '#315c40' }] }, options: { animation: false, responsive: true } });
+        new Chart(canvas, { type: data.type, data: { labels: data.labels, datasets: [{ label: 'Value', data: data.values, backgroundColor: '#a3a3a3', borderColor: '#0f766e' }] }, options: { animation: false, responsive: true } });
         return;
     } else if (language === 'ui') {
         const data = JSON.parse(source);
