@@ -167,3 +167,26 @@
     .ask-yumes-composer { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); }
     .ask-yumes-expand { display: none !important; }
 }
+
+.ask-yumes-message-body { min-width: 0; }
+.ask-yumes-message-body ol { margin: 10px 0; padding-inline-start: 24px; line-height: 1.65; }
+.ask-yumes-message-body li + li { margin-top: 6px; }
+.ask-yumes-message-body > p + p { margin-top: 10px; }
+.ask-yumes-followups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+.ask-yumes-followups button {
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--accent);
+    font: inherit;
+    font-size: 13px;
+    text-align: start;
+    cursor: pointer;
+}
+.ask-yumes-followups button:hover { background: var(--subtle); }
