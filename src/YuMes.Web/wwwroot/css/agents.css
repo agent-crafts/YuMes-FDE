@@ -992,11 +992,15 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 .playground-header {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     padding: 16px 20px;
     border-bottom: 1px solid var(--line);
     flex: none;
 }
+
+    .playground-header .studio-icon-button {
+        flex-shrink: 0;
+    }
 
 .playground-identity {
     flex: 1;
@@ -3777,7 +3781,8 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 }
 
 .studio-playground .playground-message-body,
-.studio-playground .playground-composer textarea {
+.studio-playground .playground-composer textarea,
+.studio-playground .playground-message-body p {
     font-size: 15px;
     line-height: 1.65;
 }
