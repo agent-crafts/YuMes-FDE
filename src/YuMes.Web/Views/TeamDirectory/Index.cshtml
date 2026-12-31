@@ -27,22 +27,17 @@
     var unplaced = Model.Directory.Members.Where(m => !visited.Contains(m.Id)).ToList();
 }
 <section class="td-page agent-studio" aria-labelledby="td-title">
-    <div class="panel studio-roster-header">
-        <div class="panelhead flex-wrap border-0">
-            <div class="flex items-center gap-[12px]">
-                <span class="tile" aria-hidden="true">@await Html.PartialAsync("_SidebarIcon", "directory")</span>
-                <div>
-                    <h1 id="td-title" class="m-0 text-[18px] tracking-tight">Team Directory</h1>
-                    <p class="studio-roster-description">Manage your engineering team.</p>
-                </div>
-            </div>
-            @if (Model.CanManage)
-            {
-                <a class="btn primary studio-add-agent studio-icon-button" aria-label="Add member" title="Add member" asp-action="MemberForm" data-member-dialog-link>@await Html.PartialAsync("_SidebarIcon", "plus")</a>
-            }
-        </div>
+    <div class="directory-page-header">
+        @await Html.PartialAsync("_DirectoryHeading", new DirectoryHeadingModel(
+            "td-title", "Team Directory", "Workspace", "Explore your team and its reporting structure."))
+        @if (Model.CanManage)
+        {
+            <a class="btn primary directory-header-action" aria-label="Add member" title="Add member"
+               asp-action="MemberForm" data-member-dialog-link>
+                @await Html.PartialAsync("_SidebarIcon", "plus") <span class="directory-action-label">Add member</span>
+            </a>
+        }
     </div>
-    
     @if (TempData["DirectoryNotice"] is string notice)
     {
         var error = TempData["DirectoryNoticeError"] is true;
@@ -52,8 +47,8 @@
     {
         <p>No disciplines registered. @if (Model.CanManage) { <a asp-controller="Disciplines" asp-action="Index">Manage disciplines in Settings.</a> }</p>
     }
-    <section class="panel" aria-labelledby="td-chart-title">
-        <div class="panelhead td-toolbar">
+    <section class="td-chart-panel" aria-labelledby="td-chart-title">
+        <div class="td-toolbar">
             <div><h2 id="td-chart-title">Organization chart</h2><p class="sub">@Model.Directory.Members.Count members · @Model.Directory.Disciplines.Count disciplines</p></div>
             <div class="td-controls"><button type="button" class="btn" data-td-action="expand">Expand all</button><button type="button" class="btn" data-td-action="collapse">Collapse all</button></div>
         </div>
@@ -94,12 +89,12 @@
         {
             <dialog id="member-delete-@member.Id" class="studio-profile-dialog" aria-labelledby="member-delete-title-@member.Id">
                 <form class="studio-form" asp-action="Delete" asp-route-id="@member.Id" method="post" data-agent-save>
-                    <div class="studio-dialog-heading"><h2 id="member-delete-title-@member.Id">Delete member?</h2></div>
+                    <partial name="_ModalHeading" model='new ModalModel($"member-delete-title-{member.Id}", "Delete member?", "trash")' />
                     @await Html.PartialAsync("_DeleteConfirmationDetails", ("Removes the team member from the directory. Its record is retained, but it can no longer be edited. Members with active reports cannot be deleted.", member.Name))
                     @await Html.PartialAsync("_DeleteNameConfirmation", ($"member-confirmation-{member.Id}", member.Name, "team member"))
                     <div class="studio-footer">
                         <button type="button" class="btn" data-close-member-dialog>Cancel</button>
-                        <button type="submit" class="btn studio-danger"><partial name="_SaveButtonIndicator" /> Delete member</button>
+                        <partial name="_ActionButton" model='(ActionButtonModel.Confirm("Confirm delete", "Deleting…") with { Variant = "studio-danger", Disabled = true })' />
                     </div>
                 </form>
             </dialog>
