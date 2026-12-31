@@ -1020,12 +1020,45 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     }
 
 .playground-conversation-picker {
-    position: relative;
     flex: 0 1 220px;
     min-width: 0;
 }
 
-.playground-conversation-picker::after {
+.playground-header {
+    position: relative;
+    z-index: 2;
+}
+
+.playground-conversation-picker > select[hidden],
+.playground-conversation-options[hidden] {
+    display: none !important;
+}
+
+.playground-conversation-trigger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 7px 30px 7px 10px;
+    border: 1px solid var(--control-line);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.playground-conversation-trigger span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.playground-conversation-trigger::after {
     content: "";
     position: absolute;
     right: 12px;
@@ -1035,32 +1068,61 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
     transform: translateY(-75%) rotate(45deg);
-    pointer-events: none;
 }
 
-/* Override the shared base-select enhancement for this compact header control. */
-.playground-conversation-picker select:not([multiple]):not([size]) {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    -webkit-appearance: none;
-    appearance: none;
-    background-image: none;
-    padding-right: 30px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.playground-conversation-trigger:disabled {
+    cursor: default;
+    opacity: .65;
 }
 
-.playground-conversation-picker select::picker-icon {
-    display: none;
+.playground-conversation-trigger:focus-visible,
+.playground-conversation-options:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Anchor the list to the header so it stays inside the Playground dialog. */
+.playground-conversation-options {
+    position: absolute;
+    top: calc(100% - 4px);
+    left: 12px;
+    right: 12px;
+    max-height: min(320px, 45dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 6px 20px #13231d26;
+}
+
+.playground-conversation-options [role="option"] {
+    padding: 8px 10px;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.playground-conversation-options [aria-selected="true"] {
+    font-weight: 600;
+}
+
+.playground-conversation-options .is-active,
+.playground-conversation-options [role="option"]:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
 @media (forced-colors: active) {
-    .playground-conversation-picker::after {
-        border-color: ButtonText;
+    .playground-conversation-options .is-active {
+        outline: 1px solid Highlight;
     }
+}
+
+@media (pointer: coarse) {
+    .playground-conversation-trigger { min-height: 44px; }
 }
 
 .playground-upgrade {
