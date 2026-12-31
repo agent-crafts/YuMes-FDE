@@ -1020,6 +1020,7 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     }
 
 .playground-conversation-picker {
+    position: relative;
     flex: 0 1 220px;
     min-width: 0;
 }
@@ -1081,12 +1082,12 @@ dialog:not(.studio-playground) .studio-fieldset legend {
     outline-offset: 2px;
 }
 
-/* Anchor the list to the header so it stays inside the Playground dialog. */
+/* Keep the list compact and aligned with the conversation button. */
 .playground-conversation-options {
     position: absolute;
-    top: calc(100% - 4px);
-    left: 12px;
-    right: 12px;
+    top: calc(100% + 6px);
+    right: 0;
+    width: min(360px, 75vw);
     max-height: min(320px, 45dvh);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -1118,6 +1119,18 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 @media (forced-colors: active) {
     .playground-conversation-options .is-active {
         outline: 1px solid Highlight;
+    }
+}
+
+@media (max-width: 600px) {
+    .playground-conversation-picker {
+        position: static;
+    }
+
+    .playground-conversation-options {
+        top: calc(100% - 4px);
+        right: 12px;
+        width: min(360px, calc(100% - 24px));
     }
 }
 
