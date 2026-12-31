@@ -14,6 +14,40 @@
     let history = [];
     let request = null;
 
+    function renderAnswer(message, answer) {
+        const block = message.querySelector('.ask-yumes-message-body');
+        block.querySelector('p').textContent = answer.intro;
+        if (answer.steps.length) {
+            const steps = document.createElement('ol');
+            answer.steps.forEach(step => {
+                const item = document.createElement('li');
+                item.textContent = step;
+                steps.append(item);
+            });
+            block.append(steps);
+        }
+        if (answer.closing) {
+            const closing = document.createElement('p');
+            closing.textContent = answer.closing;
+            block.append(closing);
+        }
+        if (answer.suggestions.length) {
+            const suggestions = document.createElement('div');
+            suggestions.className = 'ask-yumes-followups';
+            answer.suggestions.forEach(suggestion => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = suggestion;
+                button.addEventListener('click', () => {
+                    question.value = suggestion;
+                    form.requestSubmit();
+                });
+                suggestions.append(button);
+            });
+            block.append(suggestions);
+        }
+    }
+
     function addMessage(author, content) {
         const message = document.createElement('div');
         message.className = 'ask-yumes-message ' + (author === 'You' ? 'ask-yumes-user' : 'ask-yumes-assistant');
@@ -101,11 +135,13 @@
             });
             if (!response.ok || response.redirected) throw new Error('Request failed');
             const result = await response.json();
-            if (typeof result.answer !== 'string' || !result.answer.trim()) throw new Error('Empty answer');
+            if (typeof result.intro !== 'string' || !result.intro.trim() ||
+                !Array.isArray(result.steps) || !Array.isArray(result.suggestions)) throw new Error('Invalid answer');
             if (request !== current) return;
 
-            pending.querySelector('p').textContent = result.answer;
-            history.push({ user: text, assistant: result.answer.slice(0, 4000) });
+            renderAnswer(pending, result);
+            const answerText = [result.intro, ...result.steps, result.closing].filter(Boolean).join('\n');
+            history.push({ user: text, assistant: answerText.slice(0, 4000) });
             while (history.length > 8 ||
                 history.reduce((total, turn) => total + turn.user.length + turn.assistant.length, 0) > 24000) {
                 history.shift();
