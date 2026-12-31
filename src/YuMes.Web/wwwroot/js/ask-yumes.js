@@ -55,13 +55,11 @@
     function addMessage(author, content) {
         const message = document.createElement('div');
         message.className = 'ask-yumes-message ' + (author === 'You' ? 'ask-yumes-user' : 'ask-yumes-assistant');
-        const label = document.createElement('strong');
-        label.textContent = author;
         const body = document.createElement('p');
         body.textContent = content;
         const contentBlock = document.createElement('div');
         contentBlock.className = 'ask-yumes-message-body';
-        contentBlock.append(label, body);
+        contentBlock.append(body);
         if (author !== 'You') {
             message.append(dialog.querySelector('[data-ask-avatar]').content.cloneNode(true));
         }
