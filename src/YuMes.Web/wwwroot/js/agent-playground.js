@@ -515,6 +515,7 @@
                 status.textContent = idleStatus;
                 if (persistent && conversationId) refreshConversations(conversationId);
             } finally {
+                document.dispatchEvent(new Event('ai-usage-changed'));
                 current = null;
                 send.disabled = reset.disabled = !!loadingConversation;
                 if (picker) picker.disabled = !!loadingConversation;

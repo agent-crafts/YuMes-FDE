@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IAiUsageRepository, AiUsageRepository>();
         services.AddScoped<IAgentRepository, AgentRepository>();
         services.AddScoped<IToolRepository, ToolRepository>();
         services.AddScoped<IProjectAgentToolRepository, ProjectAgentToolRepository>();

@@ -26,7 +26,10 @@
         {
             <td class="@cell"><span class="@pill @roleColor">@user.Role</span></td>
             <td class="@cell"><span class="@pill @statusColor">@(user.IsActive ? "Active" : "Inactive")</span></td>
-            <td class="@cell"><small>Your account</small></td>
+            <td class="@cell">
+                <small>Your account</small>
+                <a class="btn" asp-controller="UserAiUsage" asp-action="Index" asp-route-userId="@user.Id">AI usage</a>
+            </td>
         }
         else
         {
@@ -45,6 +48,7 @@
                         <partial name="_SaveButtonIndicator" />
                     </button>
                 </form>
+                <a class="btn" asp-controller="UserAiUsage" asp-action="Index" asp-route-userId="@user.Id">AI usage</a>
             </td>
         }
     </tr>

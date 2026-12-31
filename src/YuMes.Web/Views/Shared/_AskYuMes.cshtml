@@ -40,6 +40,7 @@
             </button>
         </div>
         <p class="ask-yumes-disclaimer">Conversation clears when you close this window.</p>
+        <p class="ask-yumes-disclaimer" data-ai-usage-url="@Url.Action("Me", "AiUsage")" aria-live="polite"></p>
         <p class="ask-yumes-error" role="alert" hidden></p>
     </form>
     <template data-ask-avatar><span class="ask-yumes-avatar" aria-hidden="true">@await Html.PartialAsync("_YuMesMark", 18)</span></template>

@@ -1,3 +1,4 @@
+using YuMes.Application.AiUsage;
 using YuMes.Application.ProviderModels.Queries;
 using YuMes.Application.ProjectAgents.Queries;
 using YuMes.Application.ProjectAgents.Commands;
@@ -313,6 +314,10 @@ public sealed class AgentsController(
                 _ => BadRequest(new { error = "Invalid prompt or conversation history." })
             };
         }
+        catch (AiUsageDeniedException exception)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { error = exception.Message });
+        }
         catch (Exception exception) when (!token.IsCancellationRequested &&
             ((exception is OperationCanceledException && timeout.IsCancellationRequested) ||
              (exception is TimeoutException && exception.Data["YuMes.ExecutionDeadlineExceeded"] is true)))
@@ -410,6 +415,10 @@ public sealed class AgentsController(
                 PlaygroundResultStatus.DraftRequired => BadRequest(new { error = "Published agents run through saved conversations. Reopen Playground." }),
                 _ => BadRequest(new { error = "Invalid prompt or conversation history. Start a new chat if the history limit was reached." })
             };
+        }
+        catch (AiUsageDeniedException exception)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { error = exception.Message });
         }
         catch (Exception exception) when (!token.IsCancellationRequested &&
             ((exception is OperationCanceledException && timeout.IsCancellationRequested) ||
@@ -582,6 +591,10 @@ public sealed class AgentsController(
                 ConversationStatus.InvalidResponse => StatusCode(502, new { error = "The agent returned no usable response. Nothing was saved." }),
                 _ => BadRequest(new { error = "Invalid prompt." })
             };
+        }
+        catch (AiUsageDeniedException exception)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { error = exception.Message });
         }
         catch (Exception exception) when (!token.IsCancellationRequested &&
             ((exception is OperationCanceledException && timeout.IsCancellationRequested) ||

@@ -22,6 +22,52 @@ namespace YuMes.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("YuMes.Domain.AiUsage.AiUsagePolicy", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("DailyLimit")
+                        .HasColumnType("integer")
+                        .HasColumnName("daily_limit");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enabled");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_ai_usage_policies");
+
+                    b.ToTable("ai_usage_policies", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ai_usage_policies_limit", "daily_limit >= 0 AND daily_limit <= 10000");
+                        });
+                });
+
+            modelBuilder.Entity("YuMes.Domain.AiUsage.AiUsageEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("UsageDate")
+                        .HasColumnType("date")
+                        .HasColumnName("usage_date");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ai_usage_entries");
+
+                    b.HasIndex("UserId", "UsageDate")
+                        .HasDatabaseName("ix_ai_usage_entries_user_date");
+
+                    b.ToTable("ai_usage_entries", (string)null);
+                });
+
             modelBuilder.Entity("YuMes.Domain.Entities.Agent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1350,6 +1396,26 @@ namespace YuMes.Infrastructure.Migrations
                         .HasForeignKey("ToolId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("YuMes.Domain.AiUsage.AiUsagePolicy", b =>
+                {
+                    b.HasOne("YuMes.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ai_usage_policies_users");
+                });
+
+            modelBuilder.Entity("YuMes.Domain.AiUsage.AiUsageEntry", b =>
+                {
+                    b.HasOne("YuMes.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ai_usage_entries_users");
                 });
 
             modelBuilder.Entity("YuMes.Domain.Entities.Agent", b =>

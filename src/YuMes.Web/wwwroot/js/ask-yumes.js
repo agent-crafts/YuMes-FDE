@@ -135,7 +135,10 @@
                 },
                 body: JSON.stringify({ question: text, history })
             });
-            if (!response.ok || response.redirected) throw new Error('Request failed');
+            if (!response.ok || response.redirected) {
+                const failure = await response.json().catch(() => null);
+                throw new Error(response.status === 429 && failure?.error ? failure.error : 'Request failed');
+            }
             const result = await response.json();
             if (typeof result.intro !== 'string' || !result.intro.trim() ||
                 !Array.isArray(result.steps) || !Array.isArray(result.suggestions)) throw new Error('Invalid answer');
@@ -154,9 +157,10 @@
             userMessage.remove();
             if (!messages.querySelector('.ask-yumes-message')) messages.append(welcome);
             question.value = text;
-            error.textContent = 'Could not get an answer. Please try again.';
+            error.textContent = exception.message === 'Request failed' ? 'Could not get an answer. Please try again.' : exception.message;
             error.hidden = false;
         } finally {
+            document.dispatchEvent(new Event('ai-usage-changed'));
             if (request === current) {
                 request = null;
                 submit.disabled = false;
