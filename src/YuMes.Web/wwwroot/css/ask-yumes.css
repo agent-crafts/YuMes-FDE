@@ -35,9 +35,9 @@
 }
 .ask-yumes-icon { width: 36px; height: 36px; }
 .ask-yumes-identity { flex: 1; min-width: 0; }
-.ask-yumes-heading h2, .ask-yumes-welcome h3 { margin: 0; font-size: 18px; }
+.ask-yumes-heading h2, .ask-yumes-welcome h3 { margin: 0; font-size: 16px; }
 .ask-yumes-heading p, .ask-yumes-welcome p {
-    margin: 3px 0 0;
+    margin: 0px 0 0;
     color: var(--muted);
     font-size: 14px;
 }
