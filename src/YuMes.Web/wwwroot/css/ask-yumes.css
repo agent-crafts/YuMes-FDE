@@ -181,17 +181,38 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 14px;
+    margin-top: 18px;
+}
+.ask-yumes-followups-title {
+    flex-basis: 100%;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
 }
 .ask-yumes-followups button {
-    padding: 7px 12px;
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    background: var(--surface);
-    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid #86a594;
+    border-radius: 10px;
+    background: #e7f0e9;
+    color: #173d2b;
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 500;
     text-align: start;
     cursor: pointer;
 }
-.ask-yumes-followups button:hover { background: var(--subtle); }
+.ask-yumes-followups button::after {
+    content: "→";
+    flex: none;
+    font-size: 18px;
+    line-height: 1;
+}
+.ask-yumes-followups button:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: white;
+}
