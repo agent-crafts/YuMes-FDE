@@ -3727,9 +3727,6 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
     height: 30px;
     object-fit: contain;
 }
-.project-workspace-profile .project-integration-roster .server-grid-scroll {
-    margin-top: 14px;
-}
 .project-workspace-profile .directory-table {
     min-width: 460px;
 }
