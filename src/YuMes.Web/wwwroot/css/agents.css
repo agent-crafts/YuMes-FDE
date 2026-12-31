@@ -992,11 +992,15 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 .playground-header {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     padding: 16px 20px;
     border-bottom: 1px solid var(--line);
     flex: none;
 }
+
+    .playground-header .studio-icon-button {
+        flex-shrink: 0;
+    }
 
 .playground-identity {
     flex: 1;
@@ -1015,9 +1019,124 @@ dialog:not(.studio-playground) .studio-fieldset legend {
         font-size: 12px;
     }
 
-.playground-conversation-select {
+.playground-conversation-picker {
+    position: relative;
     flex: 0 1 220px;
     min-width: 0;
+}
+
+.playground-header {
+    position: relative;
+    z-index: 2;
+}
+
+.playground-conversation-picker > select[hidden],
+.playground-conversation-options[hidden] {
+    display: none !important;
+}
+
+.playground-conversation-trigger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 7px 30px 7px 10px;
+    border: 1px solid var(--control-line);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.playground-conversation-trigger span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.playground-conversation-trigger::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-75%) rotate(45deg);
+}
+
+.playground-conversation-trigger:disabled {
+    cursor: default;
+    opacity: .65;
+}
+
+.playground-conversation-trigger:focus-visible,
+.playground-conversation-options:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Keep the list compact and aligned with the conversation button. */
+.playground-conversation-options {
+    position: absolute;
+    top: calc(100% + 6px);
+    width: min(360px, 75vw);
+    max-height: min(320px, 45dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 6px 20px #13231d26;
+}
+
+.playground-conversation-options [role="option"] {
+    padding: 8px 10px;
+    border-radius: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.playground-conversation-options [aria-selected="true"] {
+    font-weight: 600;
+}
+
+.playground-conversation-options .is-active,
+.playground-conversation-options [role="option"]:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+@media (forced-colors: active) {
+    .playground-conversation-options .is-active {
+        outline: 1px solid Highlight;
+    }
+}
+
+@media (max-width: 600px) {
+    .playground-conversation-picker {
+        position: static;
+    }
+
+    .playground-conversation-options {
+        top: calc(100% - 4px);
+        right: 12px;
+        width: min(360px, calc(100% - 24px));
+    }
+}
+
+@media (pointer: coarse) {
+    .playground-conversation-trigger { min-height: 44px; }
 }
 
 .playground-upgrade {
@@ -3745,7 +3864,8 @@ dialog:not(.studio-playground) .studio-field :is(input:not([type="checkbox"]):no
 }
 
 .studio-playground .playground-message-body,
-.studio-playground .playground-composer textarea {
+.studio-playground .playground-composer textarea,
+.studio-playground .playground-message-body p {
     font-size: 15px;
     line-height: 1.65;
 }

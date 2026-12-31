@@ -78,6 +78,117 @@
         const persistent = form.dataset.persistent === 'true';
         const conversationsUrl = form.dataset.conversationsUrl;
         const picker = document.getElementById('playground-conversation-select');
+        const pickerTrigger = picker?.parentElement.querySelector('.playground-conversation-trigger');
+        const pickerPanel = picker?.parentElement.querySelector('.playground-conversation-options');
+        let activeOption = -1;
+
+        function closePicker(restoreFocus = false) {
+            if (!pickerPanel || pickerPanel.hidden) return;
+            pickerPanel.hidden = true;
+            pickerTrigger.setAttribute('aria-expanded', 'false');
+            pickerPanel.removeAttribute('aria-activedescendant');
+            if (restoreFocus && !pickerTrigger.disabled) pickerTrigger.focus();
+        }
+
+        function syncPicker() {
+            if (!pickerTrigger) return;
+            const label = picker.selectedOptions[0]?.textContent || 'New conversation';
+            pickerTrigger.querySelector('span').textContent = label;
+            pickerTrigger.title = label;
+            pickerTrigger.setAttribute('aria-label', 'Conversation: ' + label);
+            pickerTrigger.disabled = picker.disabled;
+            if (picker.disabled) closePicker();
+        }
+
+        function setPickerValue(value) {
+            if (!picker) return;
+            picker.value = value;
+            syncPicker();
+        }
+
+        function setPickerDisabled(disabled) {
+            if (!picker) return;
+            picker.disabled = disabled;
+            syncPicker();
+        }
+
+        function activateOption(index) {
+            const options = [...pickerPanel.children];
+            if (!options.length) return;
+            activeOption = Math.max(0, Math.min(index, options.length - 1));
+            options.forEach((option, i) => option.classList.toggle('is-active', i === activeOption));
+            const active = options[activeOption];
+            pickerPanel.setAttribute('aria-activedescendant', active.id);
+            if (active.offsetTop < pickerPanel.scrollTop)
+                pickerPanel.scrollTop = active.offsetTop;
+            else if (active.offsetTop + active.offsetHeight > pickerPanel.scrollTop + pickerPanel.clientHeight)
+                pickerPanel.scrollTop = active.offsetTop + active.offsetHeight - pickerPanel.clientHeight;
+        }
+
+        function openPicker() {
+            if (!picker || picker.disabled) return;
+            pickerPanel.replaceChildren(...[...picker.options].map((option, index) => {
+                const row = document.createElement('div');
+                row.id = 'playground-conversation-option-' + index;
+                row.setAttribute('role', 'option');
+                row.setAttribute('aria-selected', String(option.selected));
+                row.textContent = option.textContent;
+                return row;
+            }));
+            pickerPanel.hidden = false;
+            pickerTrigger.setAttribute('aria-expanded', 'true');
+            activateOption(Math.max(0, picker.selectedIndex));
+            pickerPanel.focus();
+        }
+
+        function chooseOption(index) {
+            if (!picker || picker.disabled || !picker.options[index]) return;
+            const changed = picker.selectedIndex !== index;
+            picker.selectedIndex = index;
+            syncPicker();
+            closePicker(true);
+            if (changed) picker.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        if (pickerTrigger && pickerPanel) {
+            const events = new AbortController();
+            dialog.addEventListener('close', () => events.abort(), { once: true });
+            pickerTrigger.addEventListener('click', () => {
+                if (pickerPanel.hidden) openPicker();
+                else closePicker(true);
+            });
+            pickerTrigger.addEventListener('keydown', event => {
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    openPicker();
+                }
+            });
+            pickerPanel.addEventListener('click', event => {
+                const row = event.target.closest('[role="option"]');
+                if (row && pickerPanel.contains(row)) chooseOption([...pickerPanel.children].indexOf(row));
+            });
+            pickerPanel.addEventListener('keydown', event => {
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+                    event.preventDefault();
+                    const index = event.key === 'Home' ? 0 : event.key === 'End' ? pickerPanel.children.length - 1
+                        : activeOption + (event.key === 'ArrowDown' ? 1 : -1);
+                    activateOption(index);
+                } else if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    chooseOption(activeOption);
+                } else if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    closePicker(true);
+                } else if (event.key === 'Tab') {
+                    closePicker(true);
+                }
+            });
+            dialog.addEventListener('pointerdown', event => {
+                if (!pickerTrigger.contains(event.target) && !pickerPanel.contains(event.target)) closePicker();
+            }, { signal: events.signal });
+            syncPicker();
+        }
         const idleStatus = persistent ? 'Playground · Saved conversation' : 'Playground · Temporary conversation';
         let conversationId = null;
         const versionLabel = document.getElementById('playground-version');
@@ -105,7 +216,7 @@
         function setLoading(controller) {
             loadingConversation = controller;
             send.disabled = reset.disabled = !!controller || !!current;
-            if (picker) picker.disabled = !!controller || !!current;
+            setPickerDisabled(!!controller || !!current);
         }
 
         const upgradeBanner = document.getElementById('playground-upgrade');
@@ -201,7 +312,7 @@
             oldestSequence = null;
             showVersion(null);
             showUpgrade(null);
-            if (picker) picker.value = '';
+            setPickerValue('');
             messages.replaceChildren(welcome.cloneNode(true));
             prompt.value = '';
             resizePrompt();
@@ -262,8 +373,8 @@
                         : 'New conversation';
                     picker.append(new Option(label, item.id));
                 });
-                picker.value = selectedId && items.some(item => item.id === selectedId) ? selectedId : '';
-                picker.disabled = !!current || !!loadingConversation;
+                setPickerValue(selectedId && items.some(item => item.id === selectedId) ? selectedId : '');
+                setPickerDisabled(!!current || !!loadingConversation);
                 const selected = items.find(item => item.id === picker.value);
                 if (selected) showVersion(selected.versionNumber, selected.model, selected.reasoningEffort);
                 return items;
@@ -366,7 +477,7 @@
         if (persistent && picker) {
             picker.addEventListener('change', async () => {
                 if (current || loadingConversation) {
-                    picker.value = conversationId || '';
+                    setPickerValue(conversationId || '');
                     return;
                 }
                 const id = picker.value;
@@ -379,7 +490,7 @@
                 } catch (error) {
                     if (error.name === 'AbortError') return;
                     status.textContent = error.message;
-                    picker.value = conversationId || '';
+                    setPickerValue(conversationId || '');
                 }
             });
             // Reopening the modal lists conversation summaries only. "New conversation" stays selected until the
@@ -453,7 +564,7 @@
             const controller = new AbortController();
             current = controller;
             send.disabled = reset.disabled = true;
-            if (picker) picker.disabled = true;
+            setPickerDisabled(true);
             stop.disabled = false;
             stop.hidden = false;
             send.hidden = true;
@@ -517,7 +628,7 @@
             } finally {
                 current = null;
                 send.disabled = reset.disabled = !!loadingConversation;
-                if (picker) picker.disabled = !!loadingConversation;
+                setPickerDisabled(!!loadingConversation);
                 stop.disabled = true;
                 stop.hidden = true;
                 send.hidden = false;
