@@ -60,6 +60,27 @@ guide should say when the README does not cover a question.
 - **Administration** provides Users, Models and Disciplines for workspace owners.
 - **Skills** and **Workflows** currently show planned capabilities.
 
+### Getting started
+
+1. Open **Overview** to see the team directory status and the virtual support team.
+   Select a teammate to inspect the available directory details.
+2. Use **Projects** or **Project Details** to open a project you can access.
+   Managers can review its assigned agents, integrations and members.
+3. In **Agent Studio**, open **Agents** to review an agent's discipline,
+   configuration and assigned tools. Use the profile's edit and version controls
+   when your role allows them. Open **Playground** where available to test an agent.
+4. Open **Integrations** to review connections and their tools. Project managers
+   can manage project connection settings where authorized. **Tools** shows the
+   tool catalog and the agents associated with each tool.
+5. Workspace owners can use **Administration** to manage users, models and
+   disciplines. Use the relevant profile to review details and available actions.
+
+If a page or action is unavailable, check your role and project assignment with
+the workspace owner. Ask YuMes cannot change permissions or verify live records.
+
+The README is embedded in the application at build time. Rebuild after editing
+this guide so Ask YuMes uses the updated reference.
+
 ## Engineering architecture
 
 YuMes is built with .NET 10, ASP.NET Core MVC, EF Core, and PostgreSQL. The application follows a clean architecture with CQRS and vertical slices in the Application layer.
