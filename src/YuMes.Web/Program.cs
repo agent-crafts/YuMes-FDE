@@ -85,7 +85,7 @@ app.Use(async (context, next) =>
 });
 app.UseMiddleware<ProjectContextMiddleware>();
 app.MapStaticAssets();
-app.MapControllerRoute("hq", "hq", new { controller = "Home", action = "Index" });
+app.MapControllerRoute("overview", "overview", new { controller = "Home", action = "Index" });
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}")
     .RequireAuthorization();
 app.Run();
