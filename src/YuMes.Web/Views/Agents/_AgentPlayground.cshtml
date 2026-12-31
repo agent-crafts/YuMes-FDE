@@ -20,9 +20,11 @@
         </div>
         @if (available && !isDraftPreview && !temporary)
         {
-            <select id="playground-conversation-select" class="studio-role-filter playground-conversation-select" aria-label="Conversation" disabled>
-                <option value="">New conversation</option>
-            </select>
+            <div class="playground-conversation-picker">
+                <select id="playground-conversation-select" class="studio-role-filter playground-conversation-select" aria-label="Conversation" disabled>
+                    <option value="">New conversation</option>
+                </select>
+            </div>
         }
         <button type="button" class="btn studio-icon-button" data-playground-new title="New chat" aria-label="New chat">＋</button>
         <button type="button" class="btn studio-icon-button" data-playground-expand title="Expand" aria-label="Expand" aria-pressed="false">⛶</button>
