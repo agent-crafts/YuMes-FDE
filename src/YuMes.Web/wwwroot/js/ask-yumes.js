@@ -1,0 +1,106 @@
+(() => {
+    'use strict';
+
+    const dialog = document.getElementById('ask-yumes-dialog');
+    const opener = document.querySelector('[data-ask-yumes-open]');
+    if (!dialog || !opener) return;
+
+    const form = dialog.querySelector('form');
+    const question = form.querySelector('textarea');
+    const submit = form.querySelector('[type="submit"]');
+    const messages = dialog.querySelector('[role="log"]');
+    const welcome = messages.querySelector('.ask-yumes-welcome');
+    const error = form.querySelector('[role="alert"]');
+    let history = [];
+    let request = null;
+
+    function addMessage(author, content) {
+        const message = document.createElement('div');
+        message.className = 'ask-yumes-message';
+        const label = document.createElement('strong');
+        label.textContent = author;
+        const body = document.createElement('p');
+        body.textContent = content;
+        message.append(label, body);
+        messages.append(message);
+        messages.scrollTop = messages.scrollHeight;
+        return message;
+    }
+
+    opener.addEventListener('click', () => {
+        dialog.showModal();
+        question.focus();
+    });
+    dialog.querySelector('[data-ask-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+        request?.abort();
+        request = null;
+        history = [];
+        messages.replaceChildren(welcome);
+        form.reset();
+        error.hidden = true;
+        submit.disabled = false;
+        opener.focus();
+    });
+
+    dialog.querySelectorAll('[data-ask-suggestion]').forEach(button => {
+        button.addEventListener('click', () => {
+            question.value = button.textContent.trim();
+            form.requestSubmit();
+        });
+    });
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const text = question.value.trim();
+        if (!text || request) return;
+
+        const current = new AbortController();
+        request = current;
+        submit.disabled = true;
+        error.hidden = true;
+        welcome.remove();
+        const userMessage = addMessage('You', text);
+        const pending = addMessage('Ask YuMes', 'Thinking…');
+        question.value = '';
+
+        try {
+            const response = await fetch(dialog.dataset.endpoint, {
+                method: 'POST',
+                credentials: 'same-origin',
+                signal: current.signal,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': form.querySelector('[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify({ question: text, history })
+            });
+            if (!response.ok || response.redirected) throw new Error('Request failed');
+            const result = await response.json();
+            if (typeof result.answer !== 'string' || !result.answer.trim()) throw new Error('Empty answer');
+            if (request !== current) return;
+
+            pending.querySelector('p').textContent = result.answer;
+            history.push({ user: text, assistant: result.answer.slice(0, 4000) });
+            while (history.length > 8 ||
+                history.reduce((total, turn) => total + turn.user.length + turn.assistant.length, 0) > 24000) {
+                history.shift();
+            }
+        } catch (exception) {
+            if (request !== current || current.signal.aborted) return;
+            pending.remove();
+            userMessage.remove();
+            if (!messages.querySelector('.ask-yumes-message')) messages.append(welcome);
+            question.value = text;
+            error.textContent = 'Could not get an answer. Please try again.';
+            error.hidden = false;
+        } finally {
+            if (request === current) {
+                request = null;
+                submit.disabled = false;
+                question.focus();
+                messages.scrollTop = messages.scrollHeight;
+            }
+        }
+    });
+})();
