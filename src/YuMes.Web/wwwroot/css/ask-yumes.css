@@ -45,10 +45,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     min-height: 0;
     padding: 0;
+}
+.ask-yumes-dialog .ask-yumes-icon-button svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2;
 }
 .ask-yumes-messages {
     display: flex;
