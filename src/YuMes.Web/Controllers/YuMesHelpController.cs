@@ -22,7 +22,7 @@ public sealed class YuMesHelpController(ISender sender, ILogger<YuMesHelpControl
             var answer = await sender.Send(new AskYuMesCommand(input.Question, input.History), token);
             return answer is null
                 ? BadRequest(new { error = "Enter a question within the allowed length." })
-                : Json(new { answer });
+                : Json(answer);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
