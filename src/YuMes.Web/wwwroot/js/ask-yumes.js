@@ -16,12 +16,18 @@
 
     function addMessage(author, content) {
         const message = document.createElement('div');
-        message.className = 'ask-yumes-message';
+        message.className = 'ask-yumes-message ' + (author === 'You' ? 'ask-yumes-user' : 'ask-yumes-assistant');
         const label = document.createElement('strong');
         label.textContent = author;
         const body = document.createElement('p');
         body.textContent = content;
-        message.append(label, body);
+        const contentBlock = document.createElement('div');
+        contentBlock.className = 'ask-yumes-message-body';
+        contentBlock.append(label, body);
+        if (author !== 'You') {
+            message.append(dialog.querySelector('[data-ask-avatar]').content.cloneNode(true));
+        }
+        message.append(contentBlock);
         messages.append(message);
         messages.scrollTop = messages.scrollHeight;
         return message;
@@ -32,7 +38,8 @@
         question.focus();
     });
     dialog.querySelector('[data-ask-close]').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => {
+    const expand = dialog.querySelector('[data-ask-expand]');
+    function resetChat() {
         request?.abort();
         request = null;
         history = [];
@@ -40,6 +47,23 @@
         form.reset();
         error.hidden = true;
         submit.disabled = false;
+    }
+    dialog.querySelector('[data-ask-new]').addEventListener('click', () => {
+        resetChat();
+        question.focus();
+    });
+    expand.addEventListener('click', () => {
+        const expanded = dialog.classList.toggle('is-expanded');
+        expand.setAttribute('aria-pressed', String(expanded));
+        expand.title = expanded ? 'Restore chat size' : 'Expand chat';
+        expand.setAttribute('aria-label', expand.title);
+    });
+    dialog.addEventListener('close', () => {
+        resetChat();
+        dialog.classList.remove('is-expanded');
+        expand.setAttribute('aria-pressed', 'false');
+        expand.title = 'Expand chat';
+        expand.setAttribute('aria-label', 'Expand chat');
         opener.focus();
     });
 
