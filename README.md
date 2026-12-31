@@ -35,6 +35,31 @@ YuMes complements existing systems rather than replacing them.
 
 Specific integrations, ownership of synchronized records, and application-to-project mapping remain design decisions.
 
+## Ask YuMes
+
+Ask YuMes is an in-app guide for signed-in users. Open **Ask YuMes** in the header to
+ask what YuMes does, where to find a feature, or how to use it. Follow-up questions
+use the current chat context. Closing the window clears the conversation from the
+page. The application does not save a chat history.
+
+The guide answers from this README. It does not inspect project records, execute
+tools, change settings, or grant access. Available navigation depends on the
+user's role and project assignments. Model responses may be incomplete, and the
+guide should say when the README does not cover a question.
+
+### Workspace navigation
+
+- **Overview** shows the support team workspace and directory-based status.
+  Activity tracking and approval requests are not connected in the overview yet.
+- **Projects / Project Details** opens the projects available to the user.
+  Authorized managers can review project agents, integrations and members.
+- **Teams** opens the organization chart for users with team management access.
+- **Agent Studio** provides Agents, Tools and Integrations for authorized users.
+  Open an agent profile to review its configuration and assigned tools.
+  Use Playground where available to test an agent.
+- **Administration** provides Users, Models and Disciplines for workspace owners.
+- **Skills** and **Workflows** currently show planned capabilities.
+
 ## Engineering architecture
 
 YuMes is built with .NET 10, ASP.NET Core MVC, EF Core, and PostgreSQL. The application follows a clean architecture with CQRS and vertical slices in the Application layer.
