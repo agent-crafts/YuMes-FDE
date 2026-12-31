@@ -1,0 +1,54 @@
+.ask-yumes-dialog {
+    width: min(520px, calc(100% - 24px));
+    max-height: min(720px, calc(100dvh - 32px));
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 12px 40px #13231d26;
+}
+.ask-yumes-dialog[open] { display: flex; flex-direction: column; }
+.ask-yumes-dialog::backdrop { background: #13231d80; }
+.ask-yumes-heading, .ask-yumes-composer { padding: 16px 20px; }
+.ask-yumes-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+}
+.ask-yumes-heading h2, .ask-yumes-welcome h3 { margin: 0; font-size: 18px; }
+.ask-yumes-heading p, .ask-yumes-welcome p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+.ask-yumes-messages { min-height: 180px; overflow-y: auto; padding: 18px 20px; }
+.ask-yumes-suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ask-yumes-suggestions button {
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--subtle);
+    color: var(--accent);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+}
+.ask-yumes-message { padding: 10px 12px; margin-bottom: 10px; border-radius: 8px; background: var(--subtle); }
+.ask-yumes-message strong { color: var(--accent); font-size: 12px; }
+.ask-yumes-message p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ask-yumes-composer { border-top: 1px solid var(--line); }
+.ask-yumes-composer label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.ask-yumes-composer textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: 58px;
+    max-height: 140px;
+    border: 1px solid var(--control-line);
+    border-radius: 8px;
+    padding: 10px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+}
+.ask-yumes-composer-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+.ask-yumes-composer-actions span { color: var(--muted); font-size: 12px; }
+.ask-yumes-error { color: #96352c; font-size: 13px; }
