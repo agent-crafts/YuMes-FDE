@@ -1102,7 +1102,9 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 .playground-conversation-options [role="option"] {
     padding: 8px 10px;
     border-radius: 5px;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     cursor: pointer;
 }
 
