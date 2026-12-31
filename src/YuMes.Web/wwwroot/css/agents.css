@@ -1086,7 +1086,6 @@ dialog:not(.studio-playground) .studio-fieldset legend {
 .playground-conversation-options {
     position: absolute;
     top: calc(100% + 6px);
-    right: 0;
     width: min(360px, 75vw);
     max-height: min(320px, 45dvh);
     overflow-y: auto;
